@@ -127,7 +127,11 @@ export default function App(){
   const[aPx,setAPx]=useState(Px);const[anim,setAnim]=useState(false);
   const rafRef=useRef(null);
 
-  const D=useMemo(()=>compute(M,Px,Py,Pn,A,B),[M,Px,Py,Pn,A,B]);
+  const Dnow=useMemo(()=>compute(M,Px,Py,Pn,A,B),[M,Px,Py,Pn,A,B]);
+  const lastD=useRef(null);
+  if(Dnow) lastD.current=Dnow;
+  const D=Dnow||lastD.current;
+  const invalid=!Dnow;
   const axes=useMemo(()=>D?calcAxes(D,A,B):{XM:6,YM:12},[D,A,B]);
   const{XM,YM}=axes;
 
@@ -181,7 +185,7 @@ export default function App(){
     `SE=0 (레온티에프 무대체): IC 꺾임에서 항상 소비. 가격변화의 전부가 소득효과. 수요곡선 미니차트를 확인하세요.`,
   ][step]:"";
 
-  if(!D) return(<div style={{background:T.bg,color:T.red,padding:20}}>파라미터 오류: A&gt;1, B&gt;0 확인</div>);
+
 
   return(
   <div style={{background:T.bg,color:T.text,
@@ -205,6 +209,7 @@ export default function App(){
         🔴 기펜재 — ∂x/∂Pₓ = {D.dxdPx.toFixed(3)} &gt; 0
       </span>
     </header>
+    {invalid&&<div style={{background:"rgba(248,113,113,0.12)",border:"1px solid rgba(248,113,113,0.5)",color:T.red,padding:"8px 14px",fontSize:14,fontWeight:700}}>⚠️ 이 조합에서는 기펜재 균형이 없습니다. 직전 그래프를 보여 줍니다 — 슬라이더를 되돌려 주세요.</div>}
 
     <div style={{padding:"6px 8px",display:"flex",flexDirection:"column",gap:6}}>
     <div className="hs-main" style={{display:"grid",gridTemplateColumns:"1fr 305px",gap:6,alignItems:"start"}}>

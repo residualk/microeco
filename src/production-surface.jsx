@@ -646,7 +646,7 @@ export default function UtilitySurface() {
             icon:"✂️", col:"#60a5fa",
             title:"수평 절단 = 등량곡선(IQ)",
             body:selU>0
-              ? `효용 U=${selU.toFixed(1)} 에서 수평으로 자른\n단면의 경계선 = 등량곡선(IQ)\nxy = ${mode.xy_of_k(selU).toFixed(2)}`
+              ? `산출량 Q=${selU.toFixed(1)} 에서 수평으로 자른\n단면의 경계선 = 등량곡선(IQ)\nLK = ${mode.xy_of_k(selU).toFixed(2)}`
               : "산출량 수준을 높이면\n수평 절단면이 나타납니다",
           },
           {

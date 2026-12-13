@@ -101,7 +101,11 @@ export default function App(){
   const[aPx,setAPx]=useState(Px);const[anim,setAnim]=useState(false);
   const rafRef=useRef(null);
 
-  const D=useMemo(()=>compute(M,Px,Py,Pn,th),[M,Px,Py,Pn,th]);
+  const Dnow=useMemo(()=>compute(M,Px,Py,Pn,th),[M,Px,Py,Pn,th]);
+  const lastD=useRef(null);
+  if(Dnow) lastD.current=Dnow;
+  const D=Dnow||lastD.current;
+  const invalid=!Dnow;
   const axes=useMemo(()=>D?calcAxes(D):{XM:15,YM:8},[D]);
   const{XM,YM}=axes;
   const{p1,p3,lbl1,lbl3}=useMemo(()=>{
@@ -150,15 +154,13 @@ export default function App(){
     `BL₂ 회전 완료. ②번으로 새 균형점을 확인하세요.`,
     `E₃(${D.x3.toFixed(2)},${D.y3.toFixed(2)}) — 가격↓ → x 수요↑ (PE=+${D.PE.toFixed(3)}, 수요법칙 성립). 단 소득효과는 음(열등재). ③으로 힉스 분해.`,
     D.corner
-      ?`힉스 E₂ = (${D.x2.toFixed(2)},0) 코너해: 보상소득으로 y를 전혀 사지 않음. SE=+${D.SE.toFixed(3)} (대체효과 매우 큼), IE=${D.IE.toFixed(3)} (소득효과 음).`
+      ?`힉스 E₂ = (${D.x2.toFixed(2)},0) 코너해: 보상소득으로 y를 전혀 사지 않음. SE=+${D.SE.toFixed(3)} (대체효과 매우 큼), IE=${D.IE>=0?"+":""}${D.IE.toFixed(3)} ${D.IE<0?"(소득효과 음)":"(코너에서는 늘어난 소득이 모두 x로 가므로 x가 정상재처럼 움직임)"}.`
       :`힉스 E₂=(${D.x2.toFixed(2)},${D.y2.toFixed(2)}) 내부해. SE=+${D.SE.toFixed(3)}, IE=${D.IE.toFixed(3)}, PE=+${D.PE.toFixed(3)}. |IE|<SE → 수요법칙 유지.`,
   ][step]:"";
 
   const panel={background:T.surface,border:`1px solid ${T.border}`,borderRadius:8};
 
-  if(!D) return(<div style={{background:T.bg,color:T.red,padding:20}}>
-    파라미터 오류: Py &gt; Px 이어야 하고 θ 범위를 확인하세요.
-  </div>);
+
 
   return(
   <div style={{background:T.bg,color:T.text,
@@ -182,6 +184,7 @@ export default function App(){
         ⚠️ 열등재 — ∂x/∂M = {D.dxdM.toFixed(3)} &lt; 0
       </span>
     </header>
+    {invalid&&<div style={{background:"rgba(248,113,113,0.12)",border:"1px solid rgba(248,113,113,0.5)",color:T.red,padding:"8px 14px",fontSize:14,fontWeight:700}}>⚠️ 이 조합에서는 열등재 균형이 없습니다 (Pᵧ &gt; Pₓ, 유효 θ 범위 확인). 직전 그래프를 보여 줍니다 — 슬라이더를 되돌려 주세요.</div>}
 
     <div style={{padding:"6px 8px",display:"flex",flexDirection:"column",gap:6}}>
     <div className="hs-main" style={{display:"grid",gridTemplateColumns:"1fr 305px",gap:6,alignItems:"start"}}>

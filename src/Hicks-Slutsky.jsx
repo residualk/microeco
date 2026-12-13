@@ -179,7 +179,7 @@ export default function App(){
     `BL₂가 y절편(${(M/Py).toFixed(1)})을 축으로 ${pct<1?"바깥":"안쪽"}으로 회전. ② 버튼으로 새 균형점 E₃를 확인하세요.`,
     `새 예산선에서 E₃(${D.x3.toFixed(2)},${D.y3.toFixed(2)}) 확인. ③ 버튼으로 보상예산선을 표시하세요.`,
     method==='hicks'?g3H:g3S,
-    `비교 분석: SE_S(${D.SE_S>=0?"+":""}${D.SE_S.toFixed(2)}) ≥ SE_H(${D.SE_H>=0?"+":""}${D.SE_H.toFixed(2)}) — 슬러츠키 SE가 ${Math.abs(D.SE_S-D.SE_H).toFixed(3)} 더 큼 | PE = ${D.PE>=0?"+":""}${D.PE.toFixed(2)} 동일`,
+    `비교 분석: SE_S(${D.SE_S>=0?"+":""}${D.SE_S.toFixed(2)}) ≥ SE_H(${D.SE_H>=0?"+":""}${D.SE_H.toFixed(2)}) — ${D.PE>=0?"가격 하락: 슬러츠키 SE가":"가격 상승: SE의 크기는 힉스가"} ${Math.abs(D.SE_S-D.SE_H).toFixed(3)} 더 큼 (x₄≥x₂) | PE = ${D.PE>=0?"+":""}${D.PE.toFixed(2)} 동일`,
   ][step]||"";
 
   const panel={background:T.surface,border:`1px solid ${T.border}`,borderRadius:8};
@@ -563,7 +563,7 @@ export default function App(){
               <div style={{background:"rgba(45,212,191,0.07)",border:"1px solid rgba(45,212,191,0.25)",
                 borderRadius:5,padding:"6px 10px",fontSize:13,color:T.teal}}>
                 <b>핵심:</b>{" "}SE_S({D.SE_S>=0?"+":""}{D.SE_S.toFixed(2)}) ≥ SE_H({D.SE_H>=0?"+":""}{D.SE_H.toFixed(2)})
-                {" — "}슬러츠키 SE가 {Math.abs(D.SE_S-D.SE_H).toFixed(3)}만큼 더 크게 추정 (x₄≥x₂)
+                {" — "}{D.PE>=0?"가격 하락: 슬러츠키 SE가":"가격 상승: SE의 크기는 힉스가"} {Math.abs(D.SE_S-D.SE_H).toFixed(3)}만큼 더 큼 (항상 x₄≥x₂)
               </div>
             </div>
           )}
@@ -582,7 +582,7 @@ export default function App(){
           {[
             {ic:"🔄",c:T.green,t:"예산선 회전 ①",b:"Pₓ 변화 → y절편 축 회전. 기울기 -Pₓ/Pᵧ → -Pₓ'/Pᵧ"},
             {ic:"📐",c:T.orange,t:"보상예산선 ③ 토글",b:"힉스(주황): IC₁ 접점 E₂. 슬러츠키(보라): E₁ 통과점 E₄. 항상 x₄≥x₂."},
-            {ic:"⚖️",c:T.purple,t:"비교 분석 ④",b:"SE_S≥SE_H, IE_S≤IE_H, PE 동일. 슬러츠키가 SE를 크게 추정(과대추정)."},
+            {ic:"⚖️",c:T.purple,t:"비교 분석 ④",b:"항상 x₄≥x₂(SE_S≥SE_H, IE_S≤IE_H), PE는 동일. 가격 하락이면 슬러츠키 SE가 더 크고, 가격 상승이면 SE의 크기는 힉스가 더 큽니다."},
           ].map(({ic,c,t,b},i)=>(
             <div key={i} style={{...panel,borderTop:`2px solid ${c}`,padding:"8px 10px"}}>
               <div style={{fontSize:14,marginBottom:3}}>{ic}</div>
