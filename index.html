@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>미시경제학 시각화 자료</title>
+<meta name="description" content="미시경제학 수업에서 쓰는 인터랙티브 시각화 모음입니다. 생산과 비용, 소비자 선택, 일반균형과 후생을 슬라이더와 애니메이션으로 직접 살펴봅니다.">
+<style>
+/* VOICE: 수업 자료실 — 학생이 바로 찾아 여는 곳, 차분하고 분명하게
+   IDEA: 강의계획서의 단원 목차 — 단원별로 묶인 실습 화면
+   PICTURE: 각 단원 머리에 그 단원의 대표 곡선을 그린 작은 그림
+   COLOUR and TYPE: 템플릿과 같은 짙은 남색 바탕과 강조색, Noto Sans KR
+   LAYOUT: 상단 제목·단원 바로가기, 단원별 카드 격자, 좁으면 한 줄 */
+:root{--bg:#0a0f14;--surface:#111820;--border:#1e2d3d;--text:#e8eef4;--muted:#8aa1b6;--faint:#4a6178;
+  --blue:#60a5fa;--green:#34d399;--purple:#a78bfa;--orange:#fb923c;--yellow:#fbbf24;--pink:#f472b6;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 "Noto Sans KR",-apple-system,"Malgun Gothic",sans-serif;overflow-x:clip}
+a{color:inherit}
+a:focus-visible,button:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap">
+</head>
+<body>
+<style>
+.wrap{max-width:1180px;margin:0 auto;padding:40px max(4vw,16px) 56px}
+header h1{font-size:clamp(30px,4.6vw,46px);line-height:1.1;margin:0;font-weight:800;text-wrap:balance}
+header p{color:var(--muted);max-width:62ch;margin:12px 0 0}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 6px}
+nav a{text-decoration:none;font-size:15px;font-weight:600;border:1px solid var(--border);background:var(--surface);border-radius:999px;padding:8px 16px;min-height:40px;display:inline-flex;align-items:center;gap:8px}
+nav a i{width:9px;height:9px;border-radius:50%;background:var(--k)}
+nav a:hover{border-color:var(--k)}
+</style>
+<div class="wrap">
+<header>
+  <h1>미시경제학 시각화 자료</h1>
+  <p>수업에서 본 그래프를 직접 움직여 보는 곳입니다. 슬라이더를 옮기고 ▶ 재생을 눌러 곡선이 어떻게 바뀌는지 확인하세요. 단원별로 묶여 있고, 각 화면은 새 탭에서 열립니다.</p>
+</header>
+<nav id="nav" aria-label="단원 바로가기"></nav>
+
+<style>
+section{padding-top:34px;scroll-margin-top:12px}
+.head{display:grid;grid-template-columns:120px minmax(0,1fr);gap:20px;align-items:center;border-bottom:1px solid var(--border);padding-bottom:14px;margin-bottom:16px}
+.head svg{width:120px;height:84px;display:block}
+.head h2{font-size:26px;margin:0;line-height:1.2}
+.head p{margin:4px 0 0;color:var(--muted);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px 18px 16px;display:flex;flex-direction:column;gap:8px}
+.card h3{margin:0;font-size:19px;line-height:1.3}
+.card p{margin:0;color:var(--muted);font-size:15px;flex:1}
+.row{display:flex;gap:8px;align-items:center;margin-top:6px;flex-wrap:wrap}
+.open{flex:1;text-align:center;text-decoration:none;font-weight:700;font-size:15px;color:var(--bg);background:var(--k);border-radius:8px;padding:10px 14px;min-height:44px;display:flex;align-items:center;justify-content:center}
+.open:hover{filter:brightness(1.1)}
+.copy{font-family:inherit;font-size:14px;font-weight:600;color:var(--muted);background:transparent;border:1px solid var(--border);border-radius:8px;padding:10px 12px;min-height:44px;cursor:pointer}
+.copy:hover{color:var(--text);border-color:var(--muted)}
+.tag{font-size:13px;color:var(--yellow);font-weight:600}
+@media(max-width:600px){.head{grid-template-columns:1fr}.head svg{display:none}}
+footer{margin-top:44px;padding-top:16px;border-top:1px solid var(--border);color:var(--faint);font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--surface);border:1px solid var(--green);color:var(--green);padding:10px 18px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+</style>
+<main id="units"></main>
+<footer><span>경상국립대학교 경제학부 · 미시경제학</span><span>「블로그 코드」는 강의 블로그에 넣을 iframe 코드를 복사합니다</span></footer>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+const U=[
+ {id:'cost',t:'생산과 비용',k:'#60a5fa',d:'생산함수에서 비용최소화, 단기·장기 비용곡선까지',
+  pic:'<path d="M8 76 Q30 20 112 8" stroke="#34d399" stroke-width="3" fill="none"/><path d="M8 76 C20 50 40 40 70 46 S104 30 112 20" stroke="#60a5fa" stroke-width="2.5" fill="none" opacity=".7"/><path d="M8 76 L112 76 M8 76 L8 4" stroke="#2a3f52" stroke-width="2"/>',
+  items:[
+  ['생산곡면과 등량곡선','production-surface.html','3D 생산곡면을 높이별로 잘라 등량곡선을 얻습니다. 규모수익에 따라 간격이 어떻게 달라지는지 비교합니다.',760],
+  ['확장경로 ① 콥-더글라스','expansion-path-cobb-douglas.html','등량곡선과 등비용선이 접하는 점을 이은 선이 왜 원점을 지나는 직선인지 봅니다.',1800],
+  ['확장경로 ② 동조함수','expansion-path-homothetic.html','생산함수를 단조변환해도 확장경로는 그대로라는 것을 두 그래프로 비교합니다.',1700],
+  ['확장경로 ③ 비동조함수','expansion-path-nonhomothetic.html','산출량이 늘수록 K/L 비율이 바뀌어 확장경로가 휘는 경우입니다.',1550],
+  ['단기 생산비용 곡선','short-run-cost.html','TC 접선의 기울기가 MC, 원점 직선의 기울기가 ATC가 되는 과정을 애니메이션으로 봅니다.',1250],
+  ['장기비용곡선과 포락선','long-run-cost.html','여러 시설규모의 단기평균비용곡선을 감싸는 선이 장기평균비용곡선이 되는 과정, 네 단계.',1300]]},
+ {id:'consumer',t:'소비자 선택',k:'#a78bfa',d:'효용곡면과 무차별곡선, 가격 변화의 분해',
+  pic:'<path d="M14 10 Q22 66 112 72" stroke="#a78bfa" stroke-width="3" fill="none"/><path d="M30 6 Q40 50 112 56" stroke="#a78bfa" stroke-width="2" fill="none" opacity=".5"/><path d="M8 40 L96 80" stroke="#fb923c" stroke-width="2" stroke-dasharray="5 4"/><path d="M8 80 L112 80 M8 80 L8 4" stroke="#2a3f52" stroke-width="2"/>',
+  items:[
+  ['효용곡면과 무차별곡선','utility-surface.html','3D 효용곡면을 수평으로 잘라 무차별곡선을 만듭니다. 동차 차수에 따라 곡선 간격이 달라집니다.',760],
+  ['힉스·슬러츠키 분해','hicks-slutsky.html','가격 하락의 효과를 대체효과와 소득효과로 나누고, 두 보상 방식을 나란히 비교합니다.',760],
+  ['열등재','inferior-good.html','소득효과가 음수여도 대체효과가 더 커서 수요법칙이 유지되는 경우입니다.',760,'보충'],
+  ['기펜재','giffen-good.html','대체효과가 0인 L자형 무차별곡선에서 가격이 내리면 수요가 줄어드는 역설입니다.',760,'보충']]},
+ {id:'welfare',t:'일반균형과 후생',k:'#34d399',d:'에지워스 상자로 보는 교환·생산·경제 전체의 파레토 효율',
+  pic:'<rect x="10" y="6" width="100" height="74" fill="none" stroke="#2a3f52" stroke-width="2"/><path d="M10 80 Q50 64 110 6" stroke="#fbbf24" stroke-width="3" fill="none"/><path d="M10 30 Q40 60 90 80" stroke="#60a5fa" stroke-width="2" fill="none" opacity=".7"/><path d="M40 6 Q60 40 110 52" stroke="#f472b6" stroke-width="2" fill="none" opacity=".7"/>',
+  items:[
+  ['에지워스 상자 — 교환','edgeworth-exchange.html','철수와 영희가 사과와 옷을 맞바꾸며 파레토 개선과 계약곡선에 도달합니다. MRS 접선을 켜고 끌 수 있습니다.',1200],
+  ['에지워스 상자 — 생산요소 재배분','edgeworth-production.html','노동과 자본을 두 산업에 다시 나누어 생산의 효율성과 생산계약곡선을 찾습니다.',1100],
+  ['경제 전체의 효율성 — MRT = MRS','economy-wide-efficiency.html','생산가능곡선 위 생산점을 옮기며 생산의 MRT와 소비의 MRS가 같아지는 지점을 찾습니다.',1100]]}
+];
+const BASE=location.href.replace(/[^/]*$/,'');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+document.getElementById('nav').innerHTML=U.map(u=>`<a href="#${u.id}" style="--k:${u.k}"><i></i>${esc(u.t)} <span style="color:var(--faint)">${u.items.length}</span></a>`).join('');
+document.getElementById('units').innerHTML=U.map(u=>`<section id="${u.id}" style="--k:${u.k}">
+ <div class="head"><svg viewBox="0 0 120 84" aria-hidden="true">${u.pic}</svg><div><h2>${esc(u.t)}</h2><p>${esc(u.d)}</p></div></div>
+ <div class="grid">${u.items.map(([t,f,d,h,tag])=>`<article class="card"><h3>${esc(t)}${tag?` <span class="tag">${esc(tag)}</span>`:''}</h3><p>${esc(d)}</p>
+  <div class="row"><a class="open" href="${f}" target="_blank" rel="noopener">화면 열기</a><button class="copy" data-f="${f}" data-t="${esc(t)}" data-h="${h}">블로그 코드</button></div></article>`).join('')}</div>
+</section>`).join('');
+const toast=document.getElementById('toast');let tm;
+function say(m){toast.textContent=m;toast.classList.add('on');clearTimeout(tm);tm=setTimeout(()=>toast.classList.remove('on'),1800)}
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('.copy');if(!b)return;
+  const url=BASE+b.dataset.f;
+  const code=`<iframe class="econviz" src="${url}" title="${b.dataset.t}" width="100%" height="${b.dataset.h}" scrolling="no" style="border:0;border-radius:12px;display:block;background:#0a0f14;" loading="lazy"></iframe>\n<p style="text-align:right;font-size:14px;"><a href="${url}" target="_blank">새 창에서 크게 보기 →</a></p>`;
+  try{await navigator.clipboard.writeText(code);say('블로그 코드를 복사했습니다')}catch(err){say('복사하지 못했습니다 — 브라우저 권한을 확인하세요')}
+});
+}
+</script>
+</body>
+</html>
