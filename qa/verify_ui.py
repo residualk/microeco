@@ -15,7 +15,7 @@ url=f"http://127.0.0.1:{server.server_address[1]}"
 sizes=[(1366,768),(1440,900),(390,844)]
 results=[]
 def inspect(page):
-    return page.evaluate("""()=>({height:document.documentElement.scrollHeight,width:document.documentElement.scrollWidth,viewport:innerWidth,charts:[...document.querySelectorAll('canvas,svg')].filter(e=>e.getBoundingClientRect().width>100&&e.getBoundingClientRect().height>50).length,controls:[...document.querySelectorAll('button,input,select')].filter(e=>e.getBoundingClientRect().width&&e.getBoundingClientRect().height).length})""")
+    return page.evaluate("""()=>({height:document.documentElement.scrollHeight,width:document.documentElement.scrollWidth,viewport_width:innerWidth,viewport_height:innerHeight,charts:[...document.querySelectorAll('canvas,svg')].filter(e=>e.getBoundingClientRect().width>100&&e.getBoundingClientRect().height>50).length,controls:[...document.querySelectorAll('button,input,select')].filter(e=>e.getBoundingClientRect().width&&e.getBoundingClientRect().height).length})""")
 def first_range(page):
     loc=page.locator('input[type=range]:visible:not([disabled])').first
     if not loc.count(): return "no range"
@@ -75,5 +75,7 @@ for r in results:
         fail.append(r)
     elif r["viewport"]!="iframe-760" and r.get("width",0)>int(r["viewport"].split("x")[0])+3:
         fail.append(r)
-print(f"SMOKE: {len(results)} cases, {len(fail)} flagged. Visual review and model-specific numerical checks still required.")
+desktop_overflow=[r for r in results if r["viewport"] in ("1366x768","1440x900") and r.get("height",0)>r.get("viewport_height",0)+3]
+print("DESKTOP_OVERFLOW:",json.dumps([{"file":r["file"],"viewport":r["viewport"],"height":r["height"]} for r in desktop_overflow],ensure_ascii=False))
+print(f"SMOKE: {len(results)} cases, {len(fail)} flagged; {len(desktop_overflow)} desktop layouts exceed viewport. Visual review and model-specific numerical checks still required.")
 raise SystemExit(bool(fail))
