@@ -65,6 +65,23 @@ html.compact.econviz-standalone .rtw-root>.rtw-grid2>div:nth-child(2){grid-colum
 html.compact.econviz-standalone .rtw-root>.rtw-grid2>div:nth-child(2)>div{flex:none;padding:8px!important}
 html.compact.econviz-standalone .rtw-root>.rtw-grid2>div:nth-child(2)>div:nth-child(3){order:-1}
 }</style><script>if(window.self===window.top)document.documentElement.classList.add('econviz-standalone');</script>
+<style id="compact-embed-refinement">@media(min-width:680px){
+html.compact.econviz-embedded #root>.rtw-root{height:710px;min-height:0!important;display:flex;flex-direction:column;overflow:hidden;gap:6px;padding:8px!important}
+html.compact.econviz-embedded .rtw-root>div:first-of-type{flex:none;max-height:90px;overflow:auto;margin:0 auto!important;padding:0!important;width:100%}
+html.compact.econviz-embedded .rtw-root>div:first-of-type>div{margin-block:3px!important;padding-block:4px!important}
+html.compact.econviz-embedded .rtw-root>div:not(:first-of-type):not(.rtw-grid2):not(.rtw-grid-ep){display:none!important}
+html.compact.econviz-embedded .rtw-root>.rtw-grid2,html.compact.econviz-embedded .rtw-root>.rtw-grid-ep{flex:1;min-height:0;width:100%;margin:0!important;gap:6px!important;align-items:stretch!important}
+html.compact.econviz-embedded .rtw-root>.rtw-grid2>div,html.compact.econviz-embedded .rtw-root>.rtw-grid-ep>div{min-height:0;min-width:0;max-height:none!important;overflow:auto}
+html.compact.econviz-embedded .rtw-root svg{max-height:340px!important;height:auto!important;width:100%!important}
+}@media(min-width:680px){
+html.compact.econviz-embedded .rtw-root>.rtw-grid2{grid-template-columns:230px minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)}
+html.compact.econviz-embedded .rtw-root>.rtw-grid2>div:first-child{grid-column:2;grid-row:1;gap:6px!important;padding:0!important}
+html.compact.econviz-embedded .rtw-root>.rtw-grid2>div:first-child>div{min-width:0;padding:6px!important}
+html.compact.econviz-embedded .rtw-root>.rtw-grid2>div:nth-child(2){grid-column:1;grid-row:1;gap:6px!important}
+html.compact.econviz-embedded .rtw-root>.rtw-grid2>div:nth-child(2)>div{flex:none;padding:6px!important}
+html.compact.econviz-embedded .rtw-root>.rtw-grid2>div:nth-child(2)>div:nth-child(3){order:-1}
+html.compact.econviz-embedded .rtw-grid2 svg{max-height:250px!important}
+}</style><script>if(window.self!==window.top)document.documentElement.classList.add('econviz-embedded');</script>
 </head>
 <body>
 <div id="compact-toolbar"><span>미시경제학 · Interactive Lab</span><button type="button" id="compact-toggle">상세 보기</button></div>
