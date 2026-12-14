@@ -30,3 +30,8 @@ PC 1366×768, 1440×900: 자동 검수 허용오차 3px 기준 높이 초과 없
 - https://github.com/residualk/microeco/tree/ui-compact-pilot
 - https://github.com/residualk/ecodpa/tree/ui-compact-pilot
 - 두 과목 총 23개 자료, 템플릿 2개, 기본 검사 100건 통과. 정밀 검수 미완료.
+
+## 2026-12-14 최신 재개 지점
+- UI 최종 기본 검수 커밋: `5bf1fe3f1e508bd5d66ac9b52acf6508f07d7f6d`; [Actions 성공](https://github.com/residualk/microeco/actions/runs/49228386272). 13개 748~752px, 템플릿 887→693px, 56건 통과. PC 높이 허용오차 3px 초과 없음. 두 과목 총 23개 및 템플릿 2개가 iframe 850px 잠정 기준 충족.
+- 보강 QA 커밋: `5091273e0994d1dc6e6c909d038c1fadbdb280e8`; [실행 기록](https://github.com/residualk/microeco/actions/runs/49228668858). 조회 시 실행 중. 1366px PC·390px 모바일·760px iframe에서 compact/detail 왕복, 표시 텍스트·조작 개수, 그래프 크기, 숨김/스크롤 넘침, 높이 메시지와 스크린샷 추가. 진단 경고는 실제 결함 판정과 구별한다.
+- 다음 작업: 보강 QA 결과의 REVIEW_FLAGS 확인, 시각적 가독성 및 콘텐츠 복원 검증, 모형별 수치·조작 검사. main 병합은 사용자 승인 후.
