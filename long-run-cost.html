@@ -120,5 +120,17 @@ if(h!==last&&parent!==window){last=h;parent.postMessage({type:'econviz-height',h
 btn.addEventListener('click',function(){compact=!compact;doc.classList.toggle('compact',compact);btn.textContent=compact?'상세 보기':'한 화면 보기';requestAnimationFrame(apply);});
 window.addEventListener('resize',apply);window.addEventListener('message',function(e){if(e.source===parent&&e.data&&e.data.type==='econviz-ping'){last=0;apply();}});new ResizeObserver(apply).observe(root);new ResizeObserver(apply).observe(bar);apply();
 })();</script>
+<style id="visual-qa-refinement">
+/* Keep all primary charts reachable without a nested graph scroller. */
+@media(min-width:680px) and (max-width:999px){
+html.compact.econviz-embedded #root>.lac-app{height:auto!important;overflow:visible!important}
+html.compact.econviz-embedded .lac-app>.lac-content{flex:none!important;overflow:visible!important}
+html.compact.econviz-embedded .lac-app>.lac-question{max-height:none;overflow:visible;margin-block:4px!important;padding:6px 9px!important}
+html.compact.econviz-embedded .lac-tabs{margin-block:4px!important;padding:4px!important;gap:4px!important}
+html.compact.econviz-embedded .lac-tab{padding:5px!important}
+html.compact.econviz-embedded .lac-curhdr{margin-bottom:5px!important}
+html.compact.econviz-embedded .lac-chartpanel svg{max-height:285px!important}
+}
+</style>
 </body>
 </html>
