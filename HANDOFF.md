@@ -2,6 +2,27 @@
 
 갱신: 2026-12-14 (KST). 아래 현황이 이전 작업 기록에 우선한다.
 
+## 최종 자동 검수 및 사용자 결정
+- 저장소: residualk/microeco; 작업 브랜치: `ui-compact-pilot`. 기존 게시 main SHA: `7553935cb9be6955507ff1a918ca9971d26496f5`. 사용자 명시적 승인 전 병합 금지.
+- 검수된 HEAD: `56469dedc8aa10bf2e8c27d356a4333e656655ab`; [Actions 49276788325](https://github.com/residualk/microeco/actions/runs/49276788325) 성공. 브라우저 56, 독립 수치 78, 게시물 제작기 19, 보험시장 수치·기능 69, 보험시장 화면 36건(합계 258). 두 과목 합계 431건 통과, 실패 0. 검사 범위 내 결과이며 전수 보증 아님.
+- 보험시장 v1.1은 표준화의 최초 원형이며 사용자 직접 검수 완료. 8개 모듈·49개 사례 및 기존 HTML을 그대로 최종 확정한다. 추가 개편 및 별도 시각 검수 종료. 자동 검수 유지.
+- 사용자 결정: 보험시장 iframe 높이 권장치 초과 8건과 기존 미시경제학 6건(economy-wide-efficiency, expansion-path-homothetic, long-run-cost, production-surface, short-run-cost, utility-surface)을 교육 내용상 허용 예외로 확정한다. 높이만으로 추가 수정하지 않는다. 향후 실제 잘림이나 기능 회귀는 별개.
+- 공통 [제작·검수 표준 v1.1](templates/DESIGN-GUIDE.md), [게시물 제작기](templates/tistory-posts.html), CI 연동 완료.
+- 배포 전 비교: main 대비 작업 브랜치 뒤처짐 0, 보험시장 HTML은 main 대비 변경 없음(미시경제학). Pages 설정 API는 현재 연결에서 조회 불가. 실제 티스토리 게시·연동 확인 미완료.
+- 유지관리 경고: Actions Node.js 20 사용 중단 관련 경고. 이번 배포의 기능 실패는 아님.
+
+## 다음 작업
+1. 문서 갱신 후 HEAD 및 CI 대조, 배포 후보 PR 준비(병합하지 않음).
+2. Pages 설정 및 기존 URL·티스토리 게시물 연결 확인 가능한 범위 점검. 실제 공개 배포는 사용자 명시적 승인 후.
+3. 승인 후 main 병합, Pages 배포 및 실제 URL/iframe 확인. 문제 발생 시 기존 게시 기준 SHA를 이용해 복구.
+
+## 이전 기록
+<details><summary>직전 작업 인계 기록 (현재 상태에 우선하지 않음)</summary>
+
+# Interactive Lab — 현재 작업 인계
+
+갱신: 2026-12-14 (KST). 아래 현황이 이전 작업 기록에 우선한다.
+
 ## 현재 상태
 - 저장소: residualk/microeco; 작업 브랜치: `ui-compact-pilot`.
 - 게시용 main은 사용자 승인 전 병합하지 않는다. 기존 게시 기준 SHA: 7553935cb9be6955507ff1a918ca9971d26496f5.
@@ -30,7 +51,10 @@
 4. GitHub Pages 배포 설정 및 실제 티스토리 연동 확인. 사용자 승인 전 main 병합 금지.
 5. 승인 후 게시, 실제 URL 검증, 문제 발생 시 이전 게시 커밋으로 복구.
 
-## 이전 기록
+
+
+</details>
+
 <details><summary>개편 과정의 이전 작업 기록 (현재 상태와 다를 수 있음)</summary>
 
 # 웹 실습자료 개편 — 작업 인계
