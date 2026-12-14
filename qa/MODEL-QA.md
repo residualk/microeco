@@ -26,3 +26,8 @@ Run `python qa/verify_models.py` from the repository root with Playwright Chromi
 - Source audit: both box models and the economy model use fixed 2% displacement to detect improvement lenses, which can miss narrow nonzero lenses. Grid-based individually rational interval endpoints can overshoot constraints. Prefer monotone utility roots along the contract curve and distinguish numerical tolerance from exact efficiency. Tangent endpoints in box models are independently clipped, potentially altering slope.
 - Economy PPF: n near 1 and unequal intercepts can imply extreme LT/KT via nearly singular log-linear inversion; fixed 30-unit factor axes may hide feasible allocations. Need explicit parameter restriction or adaptive factor axes. MRT is currently a finite difference, and the displayed efficiency verdict uses a 0.5% tolerance; distinguish approximate equality. Midpoint of individually rational interval is an illustrative selection, not a competitive equilibrium proof or a guaranteed Pareto-improving dynamic path.
 - Phase 4 tests cover symmetric PPF and representative interior points only; asymmetric intercepts, near-linear technology, narrow lenses and exact boundaries remain outstanding. JSX rebuild equivalence remains outstanding.
+
+
+## 2026-12-14 보험시장 독립 검수
+
+보험시장 QA 69/69 통과: Actions 49275531153 및 49275803347 성공. 기본 사례 49, 경계값 10, 복합 조작 1, 독립 브라우저 컨텍스트 실제 다운로드 8, 브라우저 오류 검사 1. 연속 다운로드 시간 초과 4건은 검사 방식 분리 후 재현되지 않았으나 근본 원인 확정은 아님. 원본 HTML 미변경. 두 과목 기존 검수 포함 395건 통과(서로 다른 성공 실행 합계). 보험시장 화면 검사 36건 및 스크린샷 64장 생성 절차는 CI 커밋 9f99cef로 연동; 실행 및 실제 시각 확인 미완료.
