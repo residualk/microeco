@@ -23,6 +23,9 @@ jobs:
       - name: Run independent numerical model checks
         if: always()
         run: python qa/verify_models.py
+      - name: Verify Tistory lesson post generator
+        if: always()
+        run: python qa/verify_tistory.py
       - name: Save QA report and screenshots
         if: always()
         uses: actions/upload-artifact@v4
