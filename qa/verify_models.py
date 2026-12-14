@@ -473,9 +473,9 @@ def box_trade_case(page,production):
     assert u(xb,yb,b)>u(20-start[0],20-start[1],b)+.01
     confirm.click()
     page.wait_for_timeout(500)
-    assert info_pair(page,"현재 라운드")==[2]
+    assert info_pair(page,"현재 라운드")==[1],"confirm must advance from round 0 to 1"
     page.get_by_role("button",name=re.compile("한 라운드 되돌리기")).click()
-    assert info_pair(page,"현재 라운드")==[1]
+    assert info_pair(page,"현재 라운드")==[0],"undo must restore round 0"
     return {"initial":start,"improved":[x,y],"other":[xb,yb]}
 
 def box_curve_case(page,production):
