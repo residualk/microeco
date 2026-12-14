@@ -117,7 +117,7 @@ Error generating stack: `+o.message+`
 var doc=document.documentElement,fit=document.getElementById('fit'),root=document.getElementById('root'),btn=document.getElementById('compact-toggle'),bar=document.getElementById('compact-toolbar'),last=0,compact=true;
 doc.classList.add('compact');
 function apply(){var w=doc.clientWidth,s=1;
-if(!compact&&w>=680&&w<1100){s=w/1100;root.style.width='1100px';root.style.transform='scale('+s+')';}else{root.style.width='';root.style.transform='';}
+root.style.width='';root.style.transform='';
 doc.style.setProperty('--compact-max',Math.min(520,parent===window?Math.max(260,innerHeight-245):520)+'px');
 var h=Math.ceil(root.offsetHeight*s);fit.style.height=h+'px';h+=bar.offsetHeight;
 if(h!==last&&parent!==window){last=h;parent.postMessage({type:'econviz-height',h:h},'*');}}
@@ -134,5 +134,13 @@ html.compact.econviz-embedded .rtw-root>.rtw-grid2>div:nth-child(2){max-height:6
 html.compact.econviz-embedded .rtw-grid2 svg{max-height:280px!important}
 }
 </style>
-</body>
+<style id="visual-qa-round2">
+@media(max-width:1099px){
+html:not(.compact) #root>.rtw-root{max-width:100%!important;min-width:0!important;overflow-wrap:anywhere}
+html:not(.compact) .rtw-grid2,html:not(.compact) .rtw-grid-ep,html:not(.compact) .rtw-grid3,html:not(.compact) .rtw-bottom3{grid-template-columns:minmax(0,1fr)!important}
+html:not(.compact) .rtw-grid2>div,html:not(.compact) .rtw-grid-ep>div,html:not(.compact) .rtw-grid3>div,html:not(.compact) .rtw-bottom3>div{min-width:0!important;max-width:100%}
+html:not(.compact) .rtw-root svg{max-width:100%;height:auto}
+html:not(.compact) .rtw-root pre,html:not(.compact) .rtw-root .katex-display{max-width:100%;overflow-x:auto}
+}
+</style></body>
 </html>
