@@ -7,12 +7,9 @@
 <meta name="claude:search" content="3D 효용곡면을 수평으로 잘라 무차별곡선을 얻는 과정을 보여 주는 미시경제학 수업용 시각화입니다.">
 <meta name="description" content="3D 효용곡면을 수평으로 잘라 무차별곡선을 얻는 과정을 보여 주는 미시경제학 수업용 시각화입니다.">
 <style>html,body{margin:0;background:#0b0f14;color:#e8eef4}*{box-sizing:border-box}#fit{overflow:hidden}#root{container-type:inline-size;transform-origin:0 0}</style>
-<style>
-/* Compact pilot 1.0 — presentation only; original model and React bundle unchanged. */
-html,body{background:#0b0f14;color:#e8eef4}
-#compact-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#153b45;padding:6px 12px;color:#fff;font:13px system-ui,sans-serif}
+<style>/* Compact pilot 1.1 — preserve the original chart palette and model. */
+#compact-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#153b45;padding:6px 12px;color:#fff;font:13px system-ui,sans-serif;min-height:38px}
 #compact-toolbar button{background:#28515a;color:#fff;border:1px solid #78969d;border-radius:4px;padding:5px 10px;cursor:pointer;font:inherit}
-@media(min-width:900px){
 html.compact .s-wrap{max-width:1440px!important;padding:8px 12px!important;border-radius:0!important;font-family:system-ui,"Malgun Gothic",sans-serif!important}
 html.compact .s-wrap>div:first-of-type{margin-bottom:6px!important}
 html.compact .s-title{font-size:19px!important}
@@ -20,12 +17,7 @@ html.compact .s-sub{font-size:12px!important;margin-top:2px!important;color:#b0b
 html.compact .s-modes{margin-bottom:6px!important;gap:6px!important}
 html.compact .s-mbtn{padding:4px 9px!important;border-radius:5px!important}
 html.compact .s-mlbl,html.compact .s-mh,html.compact .s-mdesc{font-size:12px!important;margin-top:1px!important}
-html.compact .s-main{display:grid!important;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) 230px;gap:8px!important;align-items:start!important}
-html.compact .s-3d{max-width:none!important;padding:6px!important;min-width:0!important}
-html.compact .s-right{display:contents!important}
-html.compact .s-right>div:first-child{min-width:0;padding:6px!important}
-html.compact .s-main svg{width:100%!important;height:auto!important;max-height:calc(100vh - 225px);min-height:180px}
-html.compact .s-ctrl{padding:8px!important;max-height:calc(100vh - 170px);overflow:auto!important}
+html.compact .s-ctrl{padding:8px!important}
 html.compact .s-ctrl button{font-size:13px!important;padding:6px!important}
 html.compact .s-ctrl>div{margin-top:5px!important;margin-bottom:5px!important}
 html.compact .s-cards{margin-top:7px!important;gap:6px!important}
@@ -33,7 +25,18 @@ html.compact .s-cards>div{padding:6px 8px!important}
 html.compact .s-cards>div>div{font-size:12px!important;line-height:1.35!important;margin-bottom:2px!important}
 html.compact .s-main svg text[fill="#52647a"],html.compact .s-main svg text[fill="#3a4a5a"],html.compact .s-main svg text[fill="#3a5570"]{fill:#a2b5ca}
 html.compact .s-main div[style*="color: rgb(89, 100, 117)"],html.compact .s-ctrl span[style*="color: rgb(89, 100, 117)"]{color:#a8bacb!important}
+@media(min-width:900px){
+html.compact .s-main{display:grid!important;grid-template-columns:230px minmax(0,1.15fr) minmax(0,1fr);gap:8px!important;align-items:start!important}
+html.compact .s-3d{grid-column:2;grid-row:1;max-width:none!important;padding:6px!important;min-width:0!important}
+html.compact .s-right{display:contents!important}
+html.compact .s-right>div:first-child{grid-column:3;grid-row:1;min-width:0;padding:6px!important}
+html.compact .s-main svg{width:100%!important;height:auto!important;max-height:var(--compact-chart-max,480px);min-height:0}
+html.compact .s-ctrl{grid-column:1;grid-row:1;max-height:var(--compact-chart-max,480px);overflow:auto!important}
 }
+html.compact .s-mlbl[style*="color: rgb(89, 100, 117)"],html.compact .s-mh[style*="color: rgb(58, 74, 90)"],html.compact .s-mdesc[style*="color: rgb(42, 58, 74)"]{color:#a8bacb!important}
+html.compact .s-ctrl button:not(:disabled)[style*="color: rgb(89, 100, 117)"],html.compact .s-ctrl div[style*="color: rgb(58, 74, 90)"]{color:#a8bacb!important}
+html.compact .s-cards>div>div:last-child{color:#b6c3d0!important}
+@media(max-width:899px){html.compact .s-main{display:grid!important;grid-template-columns:minmax(0,1fr);gap:8px!important}html.compact .s-right{display:contents!important}html.compact .s-ctrl{grid-row:1;max-height:none!important;overflow:visible!important}html.compact .s-3d{grid-row:2;max-width:none!important;width:100%!important}html.compact .s-right>div:first-child{grid-row:3;min-width:0}html.compact .s-cards{display:flex!important}}
 </style>
 </head>
 <body>
@@ -114,6 +117,7 @@ var doc=document.documentElement,fit=document.getElementById('fit'),root=documen
 doc.classList.add('compact');
 function apply(){var w=doc.clientWidth,s=1;
 if(!compact && w>=680&&w<1080){s=w/1080;root.style.width='1080px';root.style.transform='scale('+s+')';}else{root.style.width='';root.style.transform='';}
+var available=parent===window?Math.max(180,window.innerHeight-315):480;doc.style.setProperty('--compact-chart-max',Math.min(480,available)+'px');
 var h=Math.ceil(root.offsetHeight*s);fit.style.height=h+'px';h+=bar.offsetHeight;
 if(h!==last&&parent!==window){last=h;parent.postMessage({type:'econviz-height',h:h},'*');}}
 btn.addEventListener('click',function(){compact=!compact;doc.classList.toggle('compact',compact);btn.textContent=compact?'상세 보기':'한 화면 보기';requestAnimationFrame(apply);});
