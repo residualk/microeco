@@ -1,5 +1,5 @@
 """Independent browser CSV checks for the original insurance lab."""
-import csv, math, json
+import csv, math, json, io
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
@@ -87,8 +87,36 @@ def verify(tab,d):
         for key,v in {"price":price,"q":q,"star":star,"dwl":surplus(star)-surplus(q),"spend":mc*q,"patient":price*q,"insurer":(mc-price)*q}.items():check(key,v)
 
 def exported(page):
-    with page.expect_download() as download: page.locator("#csv").click()
-    with open(download.value.path(),encoding="utf-8-sig",newline="") as f: return dict(csv.reader(f))
+    # Capture the actual Blob produced by the CSV button, independently of Chromium
+    # download throttling. No application calculation functions are called.
+    raw=page.evaluate("""async () => {
+        const original=URL.createObjectURL;
+        let blob=null;
+        URL.createObjectURL=function(value){blob=value;return original.call(URL,value)};
+        try {
+            const linkClick=HTMLAnchorElement.prototype.click;
+            HTMLAnchorElement.prototype.click=function(){
+                if(!this.download) return linkClick.call(this);
+            };
+            try {document.getElementById('csv').click()}
+            finally {HTMLAnchorElement.prototype.click=linkClick}
+            if(!blob) throw Error('CSV button did not generate a Blob');
+            if(!blob.type.includes('text/csv')) throw Error('Unexpected CSV MIME type');
+            return await blob.text();
+        } finally {URL.createObjectURL=original}
+    }""")
+    return dict(csv.reader(io.StringIO(raw.lstrip("\ufeff"))))
+
+def real_download(page):
+    # Fresh browser context: separately verify actual user-visible file delivery.
+    with page.expect_download(timeout=15000) as download:
+        page.locator("#csv").click()
+    item=download.value
+    assert item.suggested_filename.endswith(".csv"),item.suggested_filename
+    with open(item.path(),encoding="utf-8-sig",newline="") as f:
+        data=dict(csv.reader(f))
+    assert data==exported(page), "Downloaded file differs from generated CSV"
+
 
 with sync_playwright() as p:
     browser=p.chromium.launch(headless=True,args=["--no-sandbox"])
@@ -176,10 +204,21 @@ with sync_playwright() as p:
         results.append({"case":"range, reset, compact, lecture and student modes","status":"pass"})
     except Exception as e:
         results.append({"case":"range, reset, compact, lecture and student modes","status":"fail","error":str(e)})
+    # Native download is a distinct check, not a substitute for model validation.
+    for tab in tabs:
+        fresh=browser.new_page(accept_downloads=True,viewport={"width":1366,"height":768})
+        result={"module":tab,"case":"native CSV download in fresh context"}
+        try:
+            fresh.goto((ROOT/"insurance-market.html").as_uri()+"#"+tab)
+            real_download(fresh)
+            result["status"]="pass"
+        except Exception as e: result.update(status="fail",error=str(e))
+        finally: fresh.close()
+        results.append(result)
     browser.close()
 results.append({"case":"browser errors","status":"fail" if errors else "pass","errors":errors})
 (OUT/"insurance-report.json").write_text(json.dumps(results,ensure_ascii=False,indent=2),encoding="utf-8")
 print(json.dumps(results,ensure_ascii=False,indent=2))
 failed=sum(x["status"]=="fail" for x in results)
 print(f"INSURANCE QA: {len(results)} cases, {failed} failed.")
-raise SystemExit(bool(failed) or len(results)!=61)
+raise SystemExit(bool(failed) or len(results)!=69)
