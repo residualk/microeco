@@ -46,6 +46,14 @@ html.compact .lac-cards{gap:6px!important;margin-top:6px!important}
 }
 @media(max-width:899px){html.compact #root>div{padding:8px!important}html.compact .hs-main,html.compact .rtw-main-grid,html.compact .rtw-grid-ep,html.compact .rtw-grid2,html.compact .rtw-grid3{grid-template-columns:minmax(0,1fr)!important}html.compact .ec-body,html.compact .ec-body2{flex-direction:column!important}}
 </style>
+<style id="compact-qa-refinement">@media(min-width:1000px){
+html.compact.econviz-standalone #root>.lac-app{height:calc(100dvh - 40px);display:flex;flex-direction:column;overflow:hidden;gap:4px}
+html.compact.econviz-standalone .lac-app>.lac-content{flex:1;min-height:0;width:100%;overflow:auto}
+html.compact.econviz-standalone .lac-app>.lac-banner{display:none!important}
+html.compact.econviz-standalone .lac-app>.lac-question{max-height:64px;overflow:auto}
+html.compact.econviz-standalone .lac-app>.lac-tabs{flex:none;margin-block:3px!important}
+html.compact.econviz-standalone .lac-chartpanel svg{max-height:clamp(180px,calc(100dvh - 410px),380px)!important}
+}</style><script>if(window.self===window.top)document.documentElement.classList.add('econviz-standalone');</script>
 </head>
 <body>
 <div id="compact-toolbar"><span>미시경제학 · Interactive Lab</span><button type="button" id="compact-toggle">상세 보기</button></div>

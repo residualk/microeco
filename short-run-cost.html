@@ -46,6 +46,15 @@ html.compact .lac-cards{gap:6px!important;margin-top:6px!important}
 }
 @media(max-width:899px){html.compact #root>div{padding:8px!important}html.compact .hs-main,html.compact .rtw-main-grid,html.compact .rtw-grid-ep,html.compact .rtw-grid2,html.compact .rtw-grid3{grid-template-columns:minmax(0,1fr)!important}html.compact .ec-body,html.compact .ec-body2{flex-direction:column!important}}
 </style>
+<style id="compact-qa-refinement">@media(min-width:1000px){
+html.compact.econviz-standalone #root>.rtw-root{height:calc(100dvh - 40px);display:flex;flex-direction:column;overflow:hidden;gap:5px}
+html.compact.econviz-standalone .rtw-root>div:first-of-type{flex:none;margin:0 auto!important;max-height:95px;overflow:auto}
+html.compact.econviz-standalone .rtw-root>div:not(:first-of-type):not(.rtw-main-grid):not(.rtw-tabs){display:none!important}
+html.compact.econviz-standalone .rtw-root>.rtw-tabs{flex:none;margin:0!important}
+html.compact.econviz-standalone .rtw-root>.rtw-main-grid{flex:1;min-height:0;width:100%;margin:0!important;grid-template-columns:300px minmax(0,1fr)!important;align-items:stretch}
+html.compact.econviz-standalone .rtw-main-grid>div{min-height:0;min-width:0;max-height:none!important;overflow:auto}
+html.compact.econviz-standalone .rtw-main-grid svg{max-height:clamp(200px,calc(100dvh - 310px),460px)!important}
+}</style><script>if(window.self===window.top)document.documentElement.classList.add('econviz-standalone');</script>
 </head>
 <body>
 <div id="compact-toolbar"><span>미시경제학 · Interactive Lab</span><button type="button" id="compact-toggle">상세 보기</button></div>

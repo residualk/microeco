@@ -46,6 +46,12 @@ html.compact .lac-cards{gap:6px!important;margin-top:6px!important}
 }
 @media(max-width:899px){html.compact #root>div{padding:8px!important}html.compact .hs-main,html.compact .rtw-main-grid,html.compact .rtw-grid-ep,html.compact .rtw-grid2,html.compact .rtw-grid3{grid-template-columns:minmax(0,1fr)!important}html.compact .ec-body,html.compact .ec-body2{flex-direction:column!important}}
 </style>
+<style id="compact-qa-refinement">@media(min-width:1000px){
+html.compact.econviz-standalone #root>div{height:calc(100dvh - 40px);display:flex!important;flex-direction:column!important;overflow:auto}
+html.compact.econviz-standalone .ec-body2{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start!important;min-height:0}
+html.compact.econviz-standalone .ec-body2>div{min-width:0;max-height:calc(100dvh - 160px);overflow:auto}
+html.compact.econviz-standalone .ec-body2 svg{max-height:clamp(220px,calc(100dvh - 330px),500px)!important}
+}</style><script>if(window.self===window.top)document.documentElement.classList.add('econviz-standalone');</script>
 </head>
 <body>
 <div id="compact-toolbar"><span>미시경제학 · Interactive Lab</span><button type="button" id="compact-toggle">상세 보기</button></div>
