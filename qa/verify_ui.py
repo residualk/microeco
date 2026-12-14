@@ -42,6 +42,16 @@ def snapshot(context):
         for(const e of els){
             if(e.clientHeight<20||e.clientWidth<20)continue;
             const s=getComputedStyle(e),dy=e.scrollHeight-e.clientHeight,dx=e.scrollWidth-e.clientWidth;
+            // A scaled child may have large untransformed scroll dimensions even when fully visible.
+            if(e.id==='fit'||e.id==='hold'){
+                const child=e.querySelector(':scope > #root, :scope > #stage')||e.firstElementChild;
+                if(child&&getComputedStyle(child).transform!=='none'){
+                    const a=e.getBoundingClientRect(),b=child.getBoundingClientRect();
+                    const visualDx=Math.max(0,a.left-b.left,b.right-a.right),visualDy=Math.max(0,a.top-b.top,b.bottom-a.bottom);
+                    if(visualDx>4||visualDy>4)clipped.push({element:selector(e),dy:Math.round(visualDy),dx:Math.round(visualDx),measurement:'transformed-bounds'});
+                    continue;
+                }
+            }
             if(dy>4&&['hidden','clip'].includes(s.overflowY)||dx>4&&['hidden','clip'].includes(s.overflowX))clipped.push({element:selector(e),dy,dx});
             if(dy>4&&['auto','scroll'].includes(s.overflowY)||dx>4&&['auto','scroll'].includes(s.overflowX))scrollable.push({element:selector(e),dy,dx});
         }
