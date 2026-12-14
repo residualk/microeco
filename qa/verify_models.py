@@ -1,4 +1,4 @@
-"""Independent browser-output numerical checks, phases 1 and 2.
+"""Independent browser-output numerical checks, phases 1–3.
 Run from repository root after installing Playwright Chromium.
 Expected values are computed in Python, not imported from the page's model.
 """
@@ -178,7 +178,7 @@ def nonhomothetic_case(page,mode):
     assert any(isinstance(x.get("displayed"),list) and "status" not in x for x in obs),"no in-domain results"
     return {"mode":name,"rows":obs}
 
-def short_cost_case(page,params,mode):
+def short_cost_case(page,params,mode,targets=(2,5,8)):
     FC,A,B,C=params
     page.locator(".rtw-tabs button").nth(mode).click()
     ranges=page.locator("#root input[type=range]")
@@ -188,7 +188,7 @@ def short_cost_case(page,params,mode):
     box=svg.bounding_box()
     assert box,"missing graph"
     obs=[]
-    for target in [2,5,8]:
+    for target in targets:
         svg.hover(position={"x":box["width"]*(54+418*target/11)/500,"y":box["height"]*.5})
         page.wait_for_timeout(100)
         def val(label):
@@ -263,6 +263,158 @@ def phase2(browser):
     check(file,"browser errors",lambda:assert_no_errors(errors))
     page.close()
 
+
+def cost_boundary_case(page):
+    ranges=page.locator("#root input[type=range]")
+    page.locator(".rtw-tabs button").nth(2).click()
+    # Start from a fresh default state; move C to its admissible minimum.
+    set_range(ranges.nth(0),100)
+    set_range(ranges.nth(3),27)
+    def state():
+        values=[float(ranges.nth(i).input_value()) for i in range(4)]
+        _,a,b,c=values
+        assert c+1e-9>=b*b/(3*a),f"inadmissible state {values}"
+        return values
+    assert state()==[100,1,9,27]
+    assert float(ranges.nth(1).get_attribute("min"))==1
+    assert float(ranges.nth(2).get_attribute("max"))==9
+    assert float(ranges.nth(3).get_attribute("min"))==27
+    obs=short_cost_case(page,(100,1,9,27),2,targets=[2,3,5,8])
+    zero=obs["rows"][1]
+    assert zero["Q"]==3 and zero["displayed"]["MC"]==0
+    transitions=[]
+    # Real keyboard interaction at the linked slider bounds.
+    for index,key in [(1,"Home"),(2,"End"),(3,"Home"),(3,"End"),(1,"Home"),(2,"End"),(2,"Home"),(3,"Home"),(1,"End")]:
+        loc=ranges.nth(index)
+        loc.focus()
+        loc.press(key)
+        page.wait_for_timeout(80)
+        transitions.append({"control":index,"key":key,"values":state()})
+    return {"boundary_outputs":obs,"transitions":transitions}
+
+def choose_steps(page,steps):
+    for step in steps:
+        page.get_by_role("button",name=re.compile("^"+step)).click()
+        page.wait_for_timeout(900)
+
+def read_effects(page):
+    result={}
+    for label,key in [("대체효과 SE","SE"),("소득효과 IE","IE"),("가격효과 PE","PE")]:
+        loc=page.get_by_text(label,exact=True)
+        assert loc.count()==1,f"missing or ambiguous {label}"
+        val=loc.evaluate(r"""e=>{let t=e.parentElement.innerText;return t.match(/[-+]?\d+(?:\.\d+)?/)?.[0]}""")
+        assert val is not None,f"missing value for {label}"
+        result[key]=float(val)
+    return result
+
+def compare_effects(actual,expected):
+    for k,v in expected.items():close(actual[k],v,3,k)
+    return {"displayed":actual,"expected":expected}
+
+def giffen_case(page,params):
+    A,B,M,px,py,ratio=params
+    ranges=page.locator("#root input[type=range]")
+    for i,v in enumerate(params):set_range(ranges.nth(i),v)
+    pnew=px*ratio
+    assert 0<pnew<px<py
+    # Independently maximize the piecewise-linear utility on the budget.
+    # Candidate points: both endpoints and the intersection of the two pieces.
+    def optimum(p):
+        def y(x):return (M-p*x)/py
+        def utility(x):return min(y(x)+B,A*(x+y(x)))
+        kink=(B+(1-A)*M/py)/(A+(1-A)*p/py)
+        candidates=[0,M/p]
+        if 0<kink<M/p:candidates.append(kink)
+        best=max(candidates,key=utility)
+        assert best==kink and all(utility(best)>utility(x)+1e-9 for x in candidates if x!=best)
+        return best
+    x1,x3=optimum(px),optimum(pnew)
+    # At these strict interior kinks the Hicks optimum is the same bundle.
+    choose_steps(page,["①","②","③"])
+    obs=compare_effects(read_effects(page),{"SE":0,"IE":x3-x1,"PE":x3-x1})
+    text=page.locator("#root").inner_text()
+    m=re.search(r"∂x/∂Pₓ\s*=\s*([-+]?\d+\.\d+)",text)
+    assert m,"missing price derivative"
+    # Finite-difference check independent of the page's derivative expression.
+    eps=1e-4
+    derivative=(optimum(px+eps)-optimum(px-eps))/(2*eps)
+    close(float(m.group(1)),derivative,3,"price derivative")
+    return {"parameters":params,"x1":x1,"x3":x3,"price_derivative":derivative,**obs}
+
+def golden_max(fn,lo,hi):
+    # Numerical optimization of a concave objective on a closed interval.
+    for _ in range(100):
+        a=lo+(hi-lo)/3
+        b=hi-(hi-lo)/3
+        if fn(a)<fn(b):lo=a
+        else:hi=b
+    return (lo+hi)/2
+
+def inferior_case(page,params):
+    theta,M,px,py,ratio=params
+    ranges=page.locator("#root input[type=range]")
+    for i,v in enumerate(params):set_range(ranges.nth(i),v)
+    pnew=px*ratio
+    def marshall(p):
+        def utility(y):return math.log((M-py*y)/p+y)+theta*y
+        y=golden_max(utility,0,M/py)
+        return (M-py*y)/p,y
+    x1,y1=marshall(px)
+    x3,y3=marshall(pnew)
+    assert min(x1,y1,x3,y3)>1e-5,"test requires interior Marshallian solutions"
+    U=math.log(x1+y1)+theta*y1
+    ymax=bisect_increasing(lambda y:y*math.exp(theta*y),math.exp(U))
+    def x_at(y):return math.exp(U-theta*y)-y
+    def neg_cost(y):return -(pnew*x_at(y)+py*y)
+    y2=golden_max(neg_cost,0,ymax)
+    x2=x_at(y2)
+    choose_steps(page,["①","②","③"])
+    obs=compare_effects(read_effects(page),{"SE":x2-x1,"IE":x3-x2,"PE":x3-x1})
+    return {"parameters":params,"bundles":[[x1,y1],[x2,y2],[x3,y3]],**obs}
+
+def hicks_slutsky_case(page,params):
+    M,px,py,alpha,beta,ratio=params
+    ranges=page.locator("#root input[type=range]")
+    for i,v in enumerate(params):set_range(ranges.nth(i),v)
+    pnew=px*ratio
+    share=alpha/(alpha+beta)
+    x1,y1=share*M/px,(1-share)*M/py
+    x3=share*M/pnew
+    # Expenditure function from Cobb-Douglas cost shares.
+    U=x1**alpha*y1**beta
+    EH=(U/((share/pnew)**alpha*((1-share)/py)**beta))**(1/(alpha+beta))
+    x2=share*EH/pnew
+    ES=pnew*x1+py*y1
+    x4=share*ES/pnew
+    expected={"SE_H":x2-x1,"IE_H":x3-x2,"SE_S":x4-x1,"IE_S":x3-x4}
+    choose_steps(page,["①","②","③","④"])
+    text=page.locator("#root").inner_text()
+    actual={}
+    for key in expected:
+        m=re.search(r"\b"+key+r":\s*([-+]?\d+\.\d+)",text)
+        assert m,f"missing {key}"
+        actual[key]=float(m.group(1))
+    obs=compare_effects(actual,expected)
+    close(actual["SE_H"]+actual["IE_H"],x3-x1,2,"Hicks total")
+    close(actual["SE_S"]+actual["IE_S"],x3-x1,2,"Slutsky total")
+    return {"parameters":params,"PE":x3-x1,"Hicks_expenditure":EH,"Slutsky_expenditure":ES,**obs}
+
+def phase3(browser):
+    suites=[
+        ("giffen-good.html",giffen_case,[(1.5,5,24,3,4,.5),(1.6,6,24,3,4,.8)]),
+        ("inferior-good.html",inferior_case,[(.15,20,2,4,.8),(.15,20,2,4,.9)]),
+        ("hicks-slutsky.html",hicks_slutsky_case,[(40,4,4,.4,.6,.5),(40,4,4,.4,.6,1.5),(40,4,4,.4,.6,1.)])
+    ]
+    for file,fn,cases in suites:
+        for params in cases:
+            page,errors=load(browser,file)
+            def run():
+                obs=fn(page,params)
+                assert_no_errors(errors)
+                return obs
+            check(file,f"consumer choice {params}",run)
+            page.close()
+
 def assert_no_errors(errors):
     assert not errors, str(errors)
     return {"errors":errors}
@@ -284,6 +436,12 @@ try:
             check(file,"browser errors",lambda: assert_no_errors(errors))
             page.close()
         phase2(browser)
+        file="short-run-cost.html"
+        page,errors=load(browser,file)
+        check(file,"linked parameter boundaries",lambda:cost_boundary_case(page))
+        check(file,"boundary browser errors",lambda:assert_no_errors(errors))
+        page.close()
+        phase3(browser)
         browser.close()
 finally:
     server.shutdown()
