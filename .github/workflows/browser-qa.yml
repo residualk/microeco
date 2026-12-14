@@ -26,6 +26,9 @@ jobs:
       - name: Verify original insurance lab presets
         if: always()
         run: python qa/verify_insurance.py
+      - name: Verify insurance layouts and capture screenshots
+        if: always()
+        run: python qa/verify_insurance_ui.py
       - name: Verify Tistory lesson post generator
         if: always()
         run: python qa/verify_tistory.py
