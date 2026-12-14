@@ -48,7 +48,7 @@ def load(browser, file):
     return page, errors
 
 def set_range(loc, value):
-    loc.fill(str(value))
+    loc.fill(format(value, "g"))
     assert abs(float(loc.input_value())-value) < 1e-8, "range input rejected value"
 
 def cobb_case(page, params):
@@ -183,7 +183,8 @@ def short_cost_case(page,params,mode):
     page.locator(".rtw-tabs button").nth(mode).click()
     ranges=page.locator("#root input[type=range]")
     for i,v in enumerate(params):set_range(ranges.nth(i),v)
-    svg=page.locator(".rtw-main-grid svg").first
+    svg=page.locator('.rtw-main-grid svg[viewBox="0 0 500 290"]').first
+    svg.scroll_into_view_if_needed()
     box=svg.bounding_box()
     assert box,"missing graph"
     obs=[]
@@ -192,6 +193,7 @@ def short_cost_case(page,params,mode):
         page.wait_for_timeout(100)
         def val(label):
             loc=page.locator("#root span").filter(has_text=re.compile("^"+re.escape(label)+"$"))
+            assert loc.count(),f"missing label {label}; page text: {page.locator(chr(35)+chr(114)+chr(111)+chr(111)+chr(116)).inner_text()[-1000:]}"
             values=loc.evaluate_all(r"(els)=>els.map(e=>e.nextElementSibling?.textContent).filter(t=>t&&/^[-+]?\d+(\.\d+)?$/.test(t))")
             assert values,f"missing numeric result for {label}"
             return float(values[0])
@@ -211,7 +213,9 @@ def long_cost_case(page):
     page.locator(".lac-tab").nth(1).click()
     page.get_by_role("button",name=re.compile("LAC 그리기")).click()
     page.get_by_role("button",name=re.compile("일시정지")).click()
-    svg=page.locator("#root svg").first
+    svg=page.locator('#root svg[viewBox="0 0 860 400"]')
+    assert svg.count()==1,"unexpected envelope graph count"
+    svg.scroll_into_view_if_needed()
     box=svg.bounding_box()
     assert box,"missing envelope graph"
     obs=[]
