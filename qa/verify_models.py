@@ -527,13 +527,56 @@ def ppf_case(page,n):
         assert lo-tol<=v<=hi+tol,f"{label}={v}, expected range {lo}..{hi}"
     return {"n":n,"AX":a,"allocation":[L,K],"output":[X,Y],"MRT":mrt}
 
+def asymmetric_ppf_case(page,n,xmax,ymax):
+    ranges=page.locator("#root input[type=range]")
+    for j,value in enumerate([n,xmax,ymax]):
+        set_range(ranges.nth(j),value)
+    txt=page.locator("#root").inner_text()
+    a=float(re.search(r"AX\s*=\s*(\d+\.\d+)",txt).group(1))
+    L,K=info_pair(page,"Lx,Kx")
+    X,Y=info_pair(page,"Qx,Qy")
+    mrt=info_pair(page,"MRT")[0]
+    # Independent normalized production and marginal product ratio at Lx/LT=1/2.
+    # Recover AX from the target normalized half-output PPF, not the rounded UI.
+    def kfrac(l,a):
+        return (1-a)**2*l/(a*a*(1-l)+(1-a)**2*l)
+    def half(a):
+        lo,hi=0.,1.
+        for _ in range(65):
+            l=(lo+hi)/2
+            if l**a*kfrac(l,a)**(1-a)<.5:lo=l
+            else:hi=l
+        l=(lo+hi)/2
+        return (1-l)**(1-a)*(1-kfrac(l,a))**a
+    target=(1-.5**n)**(1/n)
+    lo,hi=.5,.995
+    for _ in range(65):
+        m=(lo+hi)/2
+        if half(m)<target:lo=m
+        else:hi=m
+    alpha=(lo+hi)/2
+    close(a,alpha,3,"AX")
+    det=2*alpha-1
+    LT=math.exp((alpha*math.log(xmax)-(1-alpha)*math.log(ymax))/det)
+    KT=math.exp((alpha*math.log(ymax)-(1-alpha)*math.log(xmax))/det)
+    k=kfrac(.5,alpha)
+    qx=xmax*.5**alpha*k**(1-alpha)
+    qy=ymax*.5**(1-alpha)*(1-k)**alpha
+    for v,e,d,label in [(L,LT/2,2,"Lx"),(K,KT*k,2,"Kx"),(X,qx,2,"Qx"),(Y,qy,2,"Qy"),(mrt,(1-alpha)/alpha*qy/qx,3,"MRT")]:
+        close(v,e,d,label)
+    # Verify the allocation and resource-box outline remain within the SVG.
+    svg=page.locator("#root svg").first
+    geometry=svg.evaluate("""el=>{const r=Array.from(el.querySelectorAll('rect')).find(r=>r.getAttribute('stroke-width')==='1.6');return r?{x:+r.getAttribute('x'),y:+r.getAttribute('y'),w:+r.getAttribute('width'),h:+r.getAttribute('height')}:null}""")
+    assert geometry and geometry["x"]>=0 and geometry["y"]>=0 and geometry["x"]+geometry["w"]<=480 and geometry["y"]+geometry["h"]<=460, str(geometry)
+    return {"n":n,"intercepts":[xmax,ymax],"factor_totals":[LT,KT],"output":[X,Y],"MRT":mrt}
+
 def economy_convergence(page):
     page.get_by_role("button",name=re.compile("^② MRT")).click()
     initial=info_pair(page,"차이 |MRT−MRS|")[0]
     button=page.get_by_role("button",name=re.compile("자동으로 균형 찾기"))
     if button.is_enabled():
         button.click()
-        page.get_by_text("MRT = MRS — 경제 전체가 파레토 효율적입니다!",exact=False).wait_for(timeout=35000)
+        page.get_by_text("MRT ≈ MRS — 효율조건에 근접",exact=False).wait_for(timeout=35000)
         page.wait_for_timeout(500)
     X,Y=info_pair(page,"Qx,Qy")
     mrt=info_pair(page,"MRT")[0]
@@ -564,8 +607,8 @@ def economy_convergence(page):
     assert low<high
     cx=(low+high)/2
     expected=a/(1-a)*box_contract(a,b,cx,1,1)/cx*Y/X
-    # Existing segment search uses a 200-point grid; allow its discretization.
-    assert abs(mrs-expected)<=.005*max(expected,1),f"MRS {mrs}, exact midpoint {expected}"
+    # Allow only display rounding of Qx, Qy and MRS.
+    assert abs(mrs-expected)<=.00051+expected*(.005/max(X-.005,.001)+.005/max(Y-.005,.001)),f"MRS {mrs}, exact midpoint {expected}"
     return {"initial_gap":initial,"final_gap":gap,"output":[X,Y],"MRT":mrt,"MRS":mrs,"exact_midpoint_MRS":expected}
 
 def phase4(browser):
@@ -579,6 +622,8 @@ def phase4(browser):
     page,errors=open_box(browser,file)
     for n in [2,3,5]:
         check(file,f"symmetric PPF n={n}",lambda n=n:ppf_case(page,n))
+    for n,x,y in [(1.1,30,6),(1.1,6,30),(2,30,10),(5,10,30)]:
+        check(file,f"asymmetric PPF n={n}, intercepts={x}/{y}",lambda n=n,x=x,y=y:asymmetric_ppf_case(page,n,x,y))
     check(file,"MRT-MRS convergence and independent midpoint",lambda:economy_convergence(page))
     check(file,"browser errors",lambda:assert_no_errors(errors))
     page.close()
