@@ -104,6 +104,32 @@ def probe_modes(context, page, row, stem, suffix, embedded=False):
         if detail["body_height"]>before["body_height"]+3 and len(row["detail_messages"])<=len(row["compact_messages"]):row["review_flags"].append("detail_height_message_missing")
 
 
+def template_controls(page,stem):
+    micro=stem.startswith("microeco")
+    default=60 if micro else 25
+    r=page.locator("#range");v=page.locator("#value")
+    def check(n):
+        assert float(r.input_value())==n and float(v.input_value())==n
+        expected=n/2 if micro else 20/n**.5
+        assert abs(float(page.locator("#kpi2").inner_text())-expected)<=.00501
+    page.locator('[data-ui="reset"]').click();check(default)
+    v.fill("80");v.press("Tab");check(80)
+    r.focus();r.press("ArrowLeft");check(79)
+    v.fill("");v.press("Tab");check(79)
+    v.fill("999");v.press("Tab");check(100)
+    d=page.locator(".lab-details");b=page.locator('[data-ui="detail"]')
+    assert not d.evaluate("e=>e.open")
+    b.click();assert d.evaluate("e=>e.open")
+    b.click();assert not d.evaluate("e=>e.open")
+    d.locator("summary").click();b.click();b.click();assert d.evaluate("e=>e.open")
+    d.locator("summary").click()
+    large=page.locator('[data-ui="large"]')
+    old=page.evaluate("getComputedStyle(document.documentElement).fontSize")
+    large.click();assert page.evaluate("getComputedStyle(document.documentElement).fontSize")!=old
+    large.click();assert page.evaluate("getComputedStyle(document.documentElement).fontSize")==old
+    page.locator('[data-ui="reset"]').click();check(default)
+    return "pass"
+
 with sync_playwright() as p:
     browser=p.chromium.launch(headless=True,args=['--no-sandbox'])
     for f in files:
@@ -119,6 +145,7 @@ with sync_playwright() as p:
                 row["toggle"]=toggle(page)
                 if w in (1366,390):
                     probe_modes(page,page,row,f.stem,str(w))
+                if f.stem.endswith("-template"):row["template_controls"]=template_controls(page,f.stem)
                 row["errors"]=errors
             except Exception as e:row["exception"]=str(e);row["errors"]=errors
             results.append(row);page.close()
