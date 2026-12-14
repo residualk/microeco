@@ -53,6 +53,11 @@ html.compact.econviz-standalone .ec-body>div:first-child{max-height:calc(100dvh 
 html.compact.econviz-standalone .ec-body>div:nth-child(2){flex-basis:315px!important;max-height:calc(100dvh - 175px)!important}
 html.compact.econviz-standalone .ec-body svg{max-height:clamp(220px,calc(100dvh - 340px),500px)!important}
 }</style><script>if(window.self===window.top)document.documentElement.classList.add('econviz-standalone');</script>
+<style id="compact-embed-refinement">@media(min-width:680px) and (max-width:999px){html.compact.econviz-embedded #root>div{height:710px;min-height:0!important;display:flex!important;flex-direction:column!important;overflow:auto;padding:8px!important;gap:5px}
+html.compact.econviz-embedded .ec-body{display:flex!important;flex-direction:row-reverse!important;align-items:stretch!important;gap:6px!important;flex:1 0 auto;min-height:0}
+html.compact.econviz-embedded .ec-body>div:first-child{flex:1 1 0!important;min-width:0;max-height:550px;overflow:auto}
+html.compact.econviz-embedded .ec-body>div:nth-child(2){flex:0 0 245px!important;max-height:550px;overflow:auto}
+html.compact.econviz-embedded .ec-body svg{width:100%;height:auto;max-height:365px!important}}</style><script>if(window.self!==window.top)document.documentElement.classList.add('econviz-embedded');</script>
 </head>
 <body>
 <div id="compact-toolbar"><span>미시경제학 · Interactive Lab</span><button type="button" id="compact-toggle">상세 보기</button></div>

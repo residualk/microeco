@@ -54,6 +54,14 @@ html.compact.econviz-standalone .lac-app>.lac-question{max-height:64px;overflow:
 html.compact.econviz-standalone .lac-app>.lac-tabs{flex:none;margin-block:3px!important}
 html.compact.econviz-standalone .lac-chartpanel svg{max-height:clamp(180px,calc(100dvh - 410px),380px)!important}
 }</style><script>if(window.self===window.top)document.documentElement.classList.add('econviz-standalone');</script>
+<style id="compact-embed-refinement">@media(min-width:680px) and (max-width:999px){html.compact.econviz-embedded #root>div{height:710px;min-height:0!important;display:flex!important;flex-direction:column!important;overflow:auto;padding:8px!important;gap:5px}
+html.compact.econviz-embedded .lac-app>.lac-content{flex:1;min-height:0;width:100%;overflow:auto}
+html.compact.econviz-embedded .lac-app>.lac-banner{display:none!important}
+html.compact.econviz-embedded .lac-app>.lac-question{max-height:64px;overflow:auto}
+html.compact.econviz-embedded .lac-app>.lac-tabs{flex:none;margin-block:3px!important}
+html.compact.econviz-embedded .lac-chartrow{gap:5px!important}
+html.compact.econviz-embedded .lac-chartpanel{flex:1 1 260px!important;min-width:0;padding:6px!important}
+html.compact.econviz-embedded .lac-chartpanel svg{max-height:285px!important}}</style><script>if(window.self!==window.top)document.documentElement.classList.add('econviz-embedded');</script>
 </head>
 <body>
 <div id="compact-toolbar"><span>미시경제학 · Interactive Lab</span><button type="button" id="compact-toggle">상세 보기</button></div>

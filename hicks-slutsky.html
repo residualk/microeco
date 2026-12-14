@@ -55,6 +55,14 @@ html.compact.econviz-standalone .hs-main svg{max-height:clamp(230px,calc(100dvh 
 html.compact.econviz-standalone .hs-main>div:nth-child(2){max-height:calc(100dvh - 200px)!important}
 html.compact.econviz-standalone .hs-cards>div{padding:6px 8px!important}
 }</style><script>if(window.self===window.top)document.documentElement.classList.add('econviz-standalone');</script>
+<style id="compact-embed-refinement">@media(min-width:680px) and (max-width:999px){html.compact.econviz-embedded #root>div{height:710px;min-height:0!important;display:flex!important;flex-direction:column!important;overflow:auto;padding:8px!important;gap:5px}
+html.compact.econviz-embedded #root>div>header{flex:none}
+html.compact.econviz-embedded #root>div>div:has(>.hs-main){flex:1;min-height:0;overflow:auto}
+html.compact.econviz-embedded .hs-main{display:grid!important;grid-template-columns:245px minmax(0,1fr)!important;align-items:start!important;gap:6px!important}
+html.compact.econviz-embedded .hs-main>div:first-child{grid-column:2;grid-row:1;min-width:0}
+html.compact.econviz-embedded .hs-main>div:nth-child(2){grid-column:1;grid-row:1;min-width:0;max-height:480px;overflow:auto}
+html.compact.econviz-embedded .hs-main svg{width:100%;height:auto;max-height:340px!important}
+html.compact.econviz-embedded .hs-cards>div{padding:5px 7px!important}}</style><script>if(window.self!==window.top)document.documentElement.classList.add('econviz-embedded');</script>
 </head>
 <body>
 <div id="compact-toolbar"><span>미시경제학 · Interactive Lab</span><button type="button" id="compact-toggle">상세 보기</button></div>

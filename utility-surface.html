@@ -38,6 +38,14 @@ html.compact .s-ctrl button:not(:disabled)[style*="color: rgb(89, 100, 117)"],ht
 html.compact .s-cards>div>div:last-child{color:#b6c3d0!important}
 @media(max-width:899px){html.compact .s-main{display:grid!important;grid-template-columns:minmax(0,1fr);gap:8px!important}html.compact .s-right{display:contents!important}html.compact .s-ctrl{grid-row:1;max-height:none!important;overflow:visible!important}html.compact .s-3d{grid-row:2;max-width:none!important;width:100%!important}html.compact .s-right>div:first-child{grid-row:3;min-width:0}html.compact .s-cards{display:flex!important}}
 </style>
+<style id="compact-embed-refinement">@media(min-width:680px) and (max-width:999px){html.compact.econviz-embedded #root>div{height:710px;min-height:0!important;display:flex!important;flex-direction:column!important;overflow:auto;padding:8px!important;gap:5px}
+html.compact.econviz-embedded .s-main{display:grid!important;grid-template-columns:200px minmax(0,1fr)!important;gap:6px!important;align-items:start!important}
+html.compact.econviz-embedded .s-ctrl{grid-column:1;grid-row:1 / 3;max-height:480px!important;overflow:auto!important;min-width:0}
+html.compact.econviz-embedded .s-3d{grid-column:2;grid-row:1;max-width:none!important;width:100%!important;min-width:0;padding:5px!important}
+html.compact.econviz-embedded .s-right{display:contents!important}
+html.compact.econviz-embedded .s-right>div:first-child{grid-column:2;grid-row:2;min-width:0;padding:5px!important}
+html.compact.econviz-embedded .s-main svg{width:100%!important;height:auto!important;max-height:260px!important}
+html.compact.econviz-embedded .s-cards{flex-wrap:wrap!important}}</style><script>if(window.self!==window.top)document.documentElement.classList.add('econviz-embedded');</script>
 </head>
 <body>
 <div id="compact-toolbar"><span>미시경제학 · Interactive Lab · 시범 개편</span><button type="button" id="compact-toggle">상세 보기</button></div>
