@@ -107,5 +107,13 @@ if(h!==last&&parent!==window){last=h;parent.postMessage({type:'econviz-height',h
 btn.addEventListener('click',function(){compact=!compact;doc.classList.toggle('compact',compact);btn.textContent=compact?'상세 보기':'한 화면 보기';requestAnimationFrame(apply);});
 window.addEventListener('resize',apply);window.addEventListener('message',function(e){if(e.source===parent&&e.data&&e.data.type==='econviz-ping'){last=0;apply();}});new ResizeObserver(apply).observe(root);new ResizeObserver(apply).observe(bar);apply();
 })();</script>
+<style id="visual-qa-round2">
+@media(min-width:680px) and (max-width:999px){
+html.compact.econviz-embedded #root>div{height:auto!important;overflow:visible!important}
+html.compact.econviz-embedded .rtw-root>.rtw-main-grid{flex:none!important;grid-template-rows:auto!important;align-items:start!important}
+html.compact.econviz-embedded .rtw-main-grid>div:first-child{overflow:visible!important}
+html.compact.econviz-embedded .rtw-main-grid>div:nth-child(2){max-height:650px!important;overflow:auto!important}
+}
+</style>
 </body>
 </html>
