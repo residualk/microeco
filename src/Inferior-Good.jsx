@@ -13,23 +13,23 @@ const cvY=(y,YM)=>MG.top+GH-(y/YM)*GH;
 /* ── U = ln(x+y) + θy ── */
 const Uln=(x,y,th)=>Math.log(x+y)+th*y;
 
-// 폐쇄형 수요 (항상 열등재: Py>Px 이면 ∂x/∂M = -1/(Py-Px) < 0)
+// Marshallian demand, including both corners.
 function demand(M,Px,Py,th){
-  if(Py<=Px||th<=0) return null;
   const C=(Py-Px)/(th*Px);
-  const y=M/(Py-Px)-1/th;
-  const x=C-y;
-  if(x<=0||y<=0) return null;
-  return{x,y,C};
+  const y=Py<=Px?M/Py:Math.max(0,Math.min(M/Py,M/(Py-Px)-1/th));
+  const x=Math.max(0,(M-Py*y)/Px);
+  return{x,y,C,corner:x<=1e-9?"x=0":y<=1e-9?"y=0":null};
 }
-
-// 힉스 폐쇄형 (코너 처리)
+// Hicksian demand: minimize expenditure along the original indifference curve.
 function hicks(U0,Pn,Py,th){
-  if(Py<=Pn) return{x:Math.exp(U0),y:0,corner:true};
-  const C2=(Py-Pn)/(th*Pn);
-  const y2=(U0-Math.log(C2))/th;
-  if(y2<=0) return{x:Math.exp(U0),y:0,corner:true};
-  return{x:C2-y2,y:y2,corner:false};
+  let lo=0,hi=Math.exp(U0);
+  for(let j=0;j<80;j++){const mid=(lo+hi)/2;if(Math.log(mid)+th*mid<U0)lo=mid;else hi=mid;}
+  const ymax=(lo+hi)/2;
+  if(Py<=Pn)return{x:0,y:ymax,corner:"x=0"};
+  const C2=(Py-Pn)/(th*Pn),y2=(U0-Math.log(C2))/th;
+  if(y2<=0)return{x:Math.exp(U0),y:0,corner:"y=0"};
+  if(y2>=ymax)return{x:0,y:ymax,corner:"x=0"};
+  return{x:C2-y2,y:y2,corner:null};
 }
 
 // IC: y 파라미터화 → x = exp(U0-θy) - y
@@ -46,16 +46,16 @@ function mkIC(U0,th,XM,YM){
 }
 
 function compute(M,Px,Py,Pn,th){
-  const E1=demand(M,Px,Py,th); if(!E1) return null;
+  const E1=demand(M,Px,Py,th); if(E1.corner) return null;
   const E3=demand(M,Pn,Py,th);
   const U1=Uln(E1.x,E1.y,th);
-  const U3=E3?Uln(E3.x,E3.y,th):null;
+  const U3=Uln(E3.x,E3.y,th);
   const H=hicks(U1,Pn,Py,th);
   const Mc=Pn*H.x+Py*H.y;
-  const SE=H.x-E1.x, IE=E3?E3.x-H.x:0, PE=E3?E3.x-E1.x:0;
+  const SE=H.x-E1.x, IE=E3.x-H.x, PE=E3.x-E1.x;
   return{x1:E1.x,y1:E1.y,x2:H.x,y2:H.y,
-    x3:E3?.x??0,y3:E3?.y??0,
-    U1,U3,C1:E1.C,corner:H.corner,SE,IE,PE,
+    x3:E3.x,y3:E3.y,
+    U1,U3,C1:E1.C,corner:H.corner,newCorner:E3.corner,SE,IE,PE,
     dxdM:-1/(Py-Px),
     BL1:{y0:M/Py,xi:M/Px,sl:Px/Py},
     BL2:{y0:M/Py,xi:M/Pn,sl:Pn/Py},
@@ -64,7 +64,7 @@ function compute(M,Px,Py,Pn,th){
 
 function calcAxes(D){
   const xN=Math.max(D.x1,D.x2,D.x3,Math.exp(D.U1))*1.12;
-  const yN=Math.max(D.y1,D.y3,D.BL1.y0)*1.3;
+  const yN=Math.max(D.y1,D.y2,D.y3,D.BL1.y0)*1.3;
   return{XM:Math.max(3,Math.ceil(xN)),YM:Math.max(3,Math.ceil(yN))};
 }
 
@@ -145,17 +145,15 @@ export default function App(){
     setStep(0);setFade(1);setAPx(Pn);setAnim(false);
   },[Pn]);
 
-  const sho=s=>step>=s,sF=s=>step>s?1:step===s?fade:0;
+  const sho=s=>!invalid&&step>=s,sF=s=>step>s?1:step===s?fade:0;
   const pCol=pct<1?T.green:pct>1?T.red:T.muted;
   const absPE=D?Math.max(Math.abs(D.PE),.001):1;
 
-  const guides=D?[
-    `소득확장경로(점선): x+y=C₁=${D.C1.toFixed(2)} — 소득이 늘수록 E₁이 왼쪽으로 이동(x 감소). Py>Px이면 항상 ∂x/∂M=${D.dxdM.toFixed(3)} (열등재).`,
+  const guides=D&&!invalid?[
+    `소득확장경로(점선): x+y=C₁=${D.C1.toFixed(2)} — 소득이 늘수록 E₁이 왼쪽으로 이동(x 감소). 초기 내부해에서 ∂x/∂M=${D.dxdM.toFixed(3)} (열등재).`,
     `BL₂ 회전 완료. ②번으로 새 균형점을 확인하세요.`,
-    `E₃(${D.x3.toFixed(2)},${D.y3.toFixed(2)}) — 가격↓ → x 수요↑ (PE=+${D.PE.toFixed(3)}, 수요법칙 성립). 단 소득효과는 음(열등재). ③으로 힉스 분해.`,
-    D.corner
-      ?`힉스 E₂ = (${D.x2.toFixed(2)},0) 코너해: 보상소득으로 y를 전혀 사지 않음. SE=+${D.SE.toFixed(3)} (대체효과 매우 큼), IE=${D.IE>=0?"+":""}${D.IE.toFixed(3)} ${D.IE<0?"(소득효과 음)":"(코너에서는 늘어난 소득이 모두 x로 가므로 x가 정상재처럼 움직임)"}.`
-      :`힉스 E₂=(${D.x2.toFixed(2)},${D.y2.toFixed(2)}) 내부해. SE=+${D.SE.toFixed(3)}, IE=${D.IE.toFixed(3)}, PE=+${D.PE.toFixed(3)}. |IE|<SE → 수요법칙 유지.`,
+    `E₃(${D.x3.toFixed(2)},${D.y3.toFixed(2)}) ${D.newCorner?'모서리해 ('+D.newCorner+')':'내부해'} — 가격 ${Pn<Px?'하락':Pn>Px?'상승':'불변'}, x 수요 ${D.PE>1e-9?'증가':D.PE< -1e-9?'감소':'불변'} (PE=${D.PE.toFixed(3)}). ③으로 힉스 분해.`,
+    `힉스 E₂=(${D.x2.toFixed(2)},${D.y2.toFixed(2)}) ${D.corner?'모서리해 ('+D.corner+')':'내부해'}. SE=${D.SE.toFixed(3)}, IE=${D.IE.toFixed(3)}, PE=${D.PE.toFixed(3)}. ${D.corner||D.newCorner?'모서리해를 포함하면 소득효과의 부호는 실제 두 소비묶음으로 판단합니다.':'내부해에서 x는 열등재: 가격 하락 시 IE<0, 상승 시 IE>0.'}`,
   ][step]:"";
 
   const panel={background:T.surface,border:`1px solid ${T.border}`,borderRadius:8};
@@ -163,9 +161,10 @@ export default function App(){
 
 
   return(
-  <div style={{background:T.bg,color:T.text,
+  <div className={invalid?"model-invalid":""} style={{background:T.bg,color:T.text,
     fontFamily:'"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif',minHeight:"100vh"}}>
       <style>{`
+  .model-invalid .hs-main{grid-template-columns:1fr!important}.model-invalid .hs-main>div:first-child,.model-invalid .hs-main~*,.model-invalid .model-result{display:none!important}
   @container (max-width:700px){
     .hs-main{grid-template-columns:1fr !important}
     .hs-cards,.hs-two{grid-template-columns:1fr !important}
@@ -178,13 +177,13 @@ export default function App(){
         borderRadius:5,padding:"2px 9px",fontSize:13,color:T.blue}}>
         U(x,y) = ln(x+y) + θy
       </span>
-      <span style={{marginLeft:"auto",background:"rgba(251,191,36,0.12)",
+      <span className="model-result" style={{marginLeft:"auto",background:"rgba(251,191,36,0.12)",
         border:"1px solid rgba(251,191,36,0.4)",borderRadius:6,
         padding:"3px 12px",fontSize:13,fontWeight:800,color:T.yellow}}>
         ⚠️ 열등재 — ∂x/∂M = {D.dxdM.toFixed(3)} &lt; 0
       </span>
     </header>
-    {invalid&&<div style={{background:"rgba(248,113,113,0.12)",border:"1px solid rgba(248,113,113,0.5)",color:T.red,padding:"8px 14px",fontSize:14,fontWeight:700}}>⚠️ 이 조합에서는 열등재 균형이 없습니다 (Pᵧ &gt; Pₓ, 유효 θ 범위 확인). 직전 그래프를 보여 줍니다 — 슬라이더를 되돌려 주세요.</div>}
+    {invalid&&<div style={{background:"rgba(248,113,113,0.12)",border:"1px solid rgba(248,113,113,0.5)",color:T.red,padding:"8px 14px",fontSize:14,fontWeight:700}}>분석 범위 밖: 초기 소비묶음은 x&gt;0, y&gt;0인 내부해여야 합니다. Pᵧ&gt;Pₓ 및 초기 θ 범위를 확인하세요. 변화 후·보상 균형은 모서리해도 계산합니다.</div>}
 
     <div style={{padding:"6px 8px",display:"flex",flexDirection:"column",gap:6}}>
     <div className="hs-main" style={{display:"grid",gridTemplateColumns:"1fr 305px",gap:6,alignItems:"start"}}>
@@ -293,15 +292,15 @@ export default function App(){
           <Sld lbl="θ (y 선호강도)" min={0.08} max={0.22} step={0.01} val={th} set={v=>{doReset();setTh(v);}} vc={T.yellow}/>
           <div style={{background:"rgba(251,191,36,0.07)",border:"1px solid rgba(251,191,36,0.25)",
             borderRadius:5,padding:"5px 9px",marginBottom:8,fontSize:13,color:T.muted}}>
-            유효 θ 범위: <span style={{color:T.yellow,fontFamily:"monospace"}}>
+            초기 내부해 θ 범위: <span style={{color:T.yellow,fontFamily:"monospace"}}>
               {((Py-Px)/M).toFixed(3)}</span> &lt; θ &lt; <span style={{color:T.yellow,fontFamily:"monospace"}}>
               {(Py*(Py-Px)/(M*Px)).toFixed(3)}</span>
           </div>
           <div style={{fontSize:13,color:T.faint,fontWeight:700,marginBottom:4,letterSpacing:".07em"}}>▸ 소득·가격</div>
-          <Sld lbl="소득 M" min={12} max={40} step={1} val={M} set={setM}/>
+          <Sld lbl="소득 M" min={12} max={40} step={1} val={M} set={v=>{doReset();setM(v);}}/>
           <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:7}}>
-            <Sld lbl="Pₓ (초기)" min={1} max={5} step={.5} val={Px} set={v=>{setPx(v);setPct(.8);}} vc={T.blue}/>
-            <Sld lbl="Pᵧ (반드시 Pₓ 초과)" min={2} max={8} step={.5} val={Py} set={setPy} vc={T.muted}/>
+            <Sld lbl="Pₓ (초기)" min={1} max={5} step={.5} val={Px} set={v=>{doReset();setPx(v);setPct(.8);}} vc={T.blue}/>
+            <Sld lbl="Pᵧ (반드시 Pₓ 초과)" min={2} max={8} step={.5} val={Py} set={v=>{doReset();setPy(v);}} vc={T.muted}/>
           </div>
           <div style={{display:"flex",justifyContent:"space-between",alignItems:"baseline",marginBottom:3,marginTop:3}}>
             <span style={{fontSize:13,color:T.muted}}>새 가격 Pₓ'</span>
@@ -309,7 +308,7 @@ export default function App(){
               <span style={{fontSize:13,color:T.faint,marginLeft:3}}>({(pct*100).toFixed(0)}%)</span></span>
           </div>
           <input type="range" min={.65} max={1.3} step={.05} value={pct}
-            onChange={e=>setPct(parseFloat(e.target.value))}
+            onChange={e=>{doReset();setPct(parseFloat(e.target.value));}}
             style={{width:"100%",accentColor:pCol,height:3,cursor:"pointer"}}/>
           <div style={{display:"flex",justifyContent:"space-between",fontSize:13,color:T.faint,marginTop:2}}>
             <span>{(Px*.65).toFixed(1)}</span><span>Pₓ={Px}</span><span>{(Px*1.3).toFixed(1)}</span>
@@ -326,7 +325,7 @@ export default function App(){
               {s:3,ic:"③",t:"힉스 보상예산선",c:T.orange}].map(({s,ic,t,c})=>{
               const done=step>=s,ready=step===s-1,locked=step<s-1;
               return(<button key={s} onClick={()=>ready?goStep(s):done?setStep(s):null}
-                disabled={locked} style={{background:done?`${c}18`:ready?"#0d1821":"#090e14",
+                disabled={invalid||locked} style={{background:done?`${c}18`:ready?"#0d1821":"#090e14",
                   border:`1px solid ${done?c:ready?T.border:T.faint}`,color:done?c:ready?T.text:T.faint,
                   borderRadius:5,padding:"7px 10px",textAlign:"left",fontSize:13,fontWeight:700,
                   cursor:locked?"not-allowed":"pointer",transition:"all .2s"}}>{ic} {t}</button>);
@@ -339,7 +338,7 @@ export default function App(){
     {/* 효과크기 */}
     <div style={{...panel,padding:"8px 12px"}}>
       <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:sho(3)?7:0}}>
-        <span style={{fontSize:13,color:T.orange,fontWeight:800}}>📊 힉스 분해 — 열등재 확인</span>
+        <span style={{fontSize:13,color:T.orange,fontWeight:800}}>📊 힉스 분해 — 효과 비교</span>
         {!sho(3)&&<span style={{fontSize:13,color:T.faint}}>③ 이후 표시</span>}
       </div>
       {sho(3)&&(()=>{
@@ -353,8 +352,8 @@ export default function App(){
           </div>);
         return(
         <div className="hs-cards" style={{opacity:op,display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:8}}>
-          {[{lbl:"대체효과 SE",val:D.SE,c:T.orange,note:"항상 (+)"},
-            {lbl:"소득효과 IE",val:D.IE,c:D.IE>=0?T.green:T.red,note:D.IE<0?"(−) 열등재 확인!":"(+)"},
+          {[{lbl:"대체효과 SE",val:D.SE,c:T.orange,note:"가격 하락 시 ≥0, 상승 시 ≤0"},
+            {lbl:"소득효과 IE",val:D.IE,c:D.IE>=0?T.green:T.red,note:D.IE< -1e-9?"음의 소득효과":D.IE>1e-9?"양의 소득효과":"소득효과 없음"},
             {lbl:"가격효과 PE",val:D.PE,c:D.PE>=0?T.green:T.red,note:"SE+IE"}
           ].map(({lbl,val,c,note},i)=>(
             <div key={i} style={{background:"#0d1621",borderRadius:7,padding:"8px 10px",border:`1px solid ${T.border}`}}>
@@ -366,9 +365,10 @@ export default function App(){
             </div>))}
           <div style={{gridColumn:"1/-1",background:"rgba(251,191,36,0.07)",
             border:"1px solid rgba(251,191,36,0.25)",borderRadius:5,padding:"6px 10px",fontSize:13,color:T.yellow}}>
-            <b>열등재 확인:</b> SE({D.SE>=0?"+":""}{D.SE.toFixed(2)}) + IE({D.IE>=0?"+":""}{D.IE.toFixed(2)}) = PE({D.PE>=0?"+":""}{D.PE.toFixed(2)})
-            &nbsp;|&nbsp; IE &lt; 0, PE &gt; 0 → |IE|({Math.abs(D.IE).toFixed(2)}) &lt; SE({D.SE.toFixed(2)}) → 수요법칙 유지
-            {D.corner&&<span style={{color:T.orange}}> &nbsp;[코너해: E₂=(exp(U₁),0)]</span>}
+            <b>효과 분해:</b> SE({D.SE>=0?"+":""}{D.SE.toFixed(2)}) + IE({D.IE>=0?"+":""}{D.IE.toFixed(2)}) = PE({D.PE>=0?"+":""}{D.PE.toFixed(2)})
+            &nbsp;|&nbsp; {Pn===Px?"가격 불변":(Pn<Px&&D.PE>=-1e-9||Pn>Px&&D.PE<=1e-9)?"수요법칙 유지":"가격효과의 부호 확인"}
+            {D.corner&&<span style={{color:T.orange}}> [보상 모서리해: {D.corner}]</span>}
+            {D.newCorner&&<span style={{color:T.orange}}> [변화 후 모서리해: {D.newCorner}]</span>}
           </div>
         </div>);
       })()}
@@ -384,9 +384,9 @@ export default function App(){
 
     {/* 정보카드 */}
     <div className="hs-cards" style={{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:6}}>
-      {[{ic:"📐",c:T.blue,t:"이 함수의 핵심 성질",b:"x+y=C₁은 소득과 무관 (가격만의 함수). 소득 변화는 x↔y 구성만 바꿈. Py>Px이면 항상 열등재."},
-        {ic:"📉",c:T.yellow,t:"소득확장경로",b:"x+y=C₁ 위를 좌우 이동. 소득↑→x 감소·y 증가 (왼쪽 이동). 기울기=−1의 직선."},
-        {ic:"⚖️",c:T.orange,t:"힉스 분해",b:"SE>0 (대체효과, 항상 양수). IE<0 (소득효과, 열등성). PE = SE+IE > 0 → 수요법칙 유지."}
+      {[{ic:"📐",c:T.blue,t:"이 함수의 핵심 성질",b:"x+y=C₁은 소득과 무관 (가격만의 함수). 소득 변화는 x↔y 구성만 바꿈. 초기 내부해 구간에서 x는 열등재."},
+        {ic:"📉",c:T.yellow,t:"소득확장경로",b:"내부해 구간에서 x+y=C₁ 위를 좌우 이동. 소득↑→x 감소·y 증가 (왼쪽 이동). 기울기=−1의 직선."},
+        {ic:"⚖️",c:T.orange,t:"힉스 분해",b:"가격 하락 시 SE≥0, 상승 시 SE≤0. 내부해에서 열등재의 IE는 반대 방향. 모서리해에서는 실제 부호를 확인. PE=SE+IE."}
       ].map(({ic,c,t,b},i)=>(
         <div key={i} style={{...panel,borderTop:`2px solid ${c}`,padding:"8px 10px"}}>
           <div style={{fontSize:14,marginBottom:3}}>{ic}</div>
