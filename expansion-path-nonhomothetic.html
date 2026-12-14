@@ -46,6 +46,23 @@ html.compact .lac-cards{gap:6px!important;margin-top:6px!important}
 }
 @media(max-width:899px){html.compact #root>div{padding:8px!important}html.compact .hs-main,html.compact .rtw-main-grid,html.compact .rtw-grid-ep,html.compact .rtw-grid2,html.compact .rtw-grid3{grid-template-columns:minmax(0,1fr)!important}html.compact .ec-body,html.compact .ec-body2{flex-direction:column!important}}
 </style>
+<style id="compact-qa-refinement">
+/* Compact QA refinement — desktop dashboard; detailed view retains all original sections. */
+@media(min-width:1000px){
+html.compact.econviz-standalone #root>.rtw-root{height:calc(100dvh - 44px);min-height:0!important;display:flex;flex-direction:column;overflow:hidden;gap:6px}
+html.compact.econviz-standalone .rtw-root>div:first-of-type{flex:none;max-height:106px;overflow:auto;margin:0 auto!important;padding:0!important;width:100%}
+html.compact.econviz-standalone .rtw-root>div:first-of-type>div{margin-block:3px!important;padding-block:4px!important}
+html.compact.econviz-standalone .rtw-root>div:not(:first-of-type):not(.rtw-grid2):not(.rtw-grid-ep){display:none!important}
+html.compact.econviz-standalone .rtw-root>.rtw-grid2,html.compact.econviz-standalone .rtw-root>.rtw-grid-ep{flex:1 1 0;min-height:0;width:100%;margin:0!important;align-items:stretch!important}
+html.compact.econviz-standalone .rtw-root>.rtw-grid2>div,html.compact.econviz-standalone .rtw-root>.rtw-grid-ep>div{min-height:0;min-width:0;max-height:none!important;overflow:auto}
+html.compact.econviz-standalone .rtw-root svg{max-height:calc(100dvh - 245px)!important;height:auto!important;width:100%!important}
+}
+@media(min-width:1000px){
+html.compact.econviz-standalone .rtw-root>.rtw-grid-ep{grid-template-columns:310px minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)}
+html.compact.econviz-standalone .rtw-root>.rtw-grid-ep>div{gap:6px!important}
+html.compact.econviz-standalone .rtw-root>.rtw-grid-ep>div>div{flex:none;padding:8px!important}
+html.compact.econviz-standalone .rtw-root>.rtw-grid-ep>div:nth-child(2)>div:nth-child(3){order:-1}
+}</style><script>if(window.self===window.top)document.documentElement.classList.add('econviz-standalone');</script>
 </head>
 <body>
 <div id="compact-toolbar"><span>미시경제학 · Interactive Lab</span><button type="button" id="compact-toggle">상세 보기</button></div>
