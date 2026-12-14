@@ -46,7 +46,7 @@ def snapshot(context):
             if(dy>4&&['auto','scroll'].includes(s.overflowY)||dx>4&&['auto','scroll'].includes(s.overflowX))scrollable.push({element:selector(e),dy,dx});
         }
         const graphs=[...document.querySelectorAll('svg,canvas')].filter(e=>visible(e)&&!e.closest('.katex')&&e.getBoundingClientRect().width>100).map(e=>({width:Math.round(e.getBoundingClientRect().width),height:Math.round(e.getBoundingClientRect().height)}));
-        return {mode:root.className,visible_text:document.body.innerText.length,body_height:Math.ceil(document.body.getBoundingClientRect().height),document_height:root.scrollHeight,document_width:root.scrollWidth,viewport_height:innerHeight,viewport_width:innerWidth,controls:[...document.querySelectorAll('button,input,select')].filter(visible).length,graphs,clipped:clipped.slice(0,20),scrollable:scrollable.slice(0,20)};
+        return {mode:[...root.classList].sort().join(' '),visible_text:document.body.innerText.length,body_height:Math.ceil(document.body.getBoundingClientRect().height),document_height:root.scrollHeight,document_width:root.scrollWidth,viewport_height:innerHeight,viewport_width:innerWidth,controls:[...document.querySelectorAll('button,input,select')].filter(visible).length,graphs,clipped:clipped.slice(0,20),scrollable:scrollable.slice(0,20)};
     }""")
 
 def probe_modes(context, page, row, stem, suffix, embedded=False):
