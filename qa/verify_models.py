@@ -316,7 +316,7 @@ def giffen_case(page,params):
     ranges=page.locator("#root input[type=range]")
     for i,v in enumerate(params):set_range(ranges.nth(i),v)
     pnew=px*ratio
-    assert 0<pnew<px<py
+    assert 0<px<py and 0<pnew<py
     # Independently maximize the piecewise-linear utility on the budget.
     # Candidate points: both endpoints and the intersection of the two pieces.
     def optimum(p):
@@ -361,7 +361,7 @@ def inferior_case(page,params):
         return (M-py*y)/p,y
     x1,y1=marshall(px)
     x3,y3=marshall(pnew)
-    assert min(x1,y1,x3,y3)>1e-5,"test requires interior Marshallian solutions"
+    assert min(x1,y1)>1e-5,"test requires initial interior Marshallian solution"
     U=math.log(x1+y1)+theta*y1
     ymax=bisect_increasing(lambda y:y*math.exp(theta*y),math.exp(U))
     def x_at(y):return math.exp(U-theta*y)-y
@@ -399,10 +399,23 @@ def hicks_slutsky_case(page,params):
     close(actual["SE_S"]+actual["IE_S"],x3-x1,2,"Slutsky total")
     return {"parameters":params,"PE":x3-x1,"Hicks_expenditure":EH,"Slutsky_expenditure":ES,**obs}
 
+def invalid_recovery(page,file):
+    ranges=page.locator("#root input[type=range]")
+    price=ranges.nth(3 if file=="giffen-good.html" else 2)
+    original=float(price.input_value())
+    set_range(price,4)
+    assert page.get_by_text("분석 범위 밖:",exact=False).is_visible()
+    assert not page.locator(".hs-main>div").first.is_visible()
+    assert page.get_by_role("button",name=re.compile("^①")).is_disabled()
+    set_range(price,original)
+    assert page.locator(".hs-main>div").first.is_visible()
+    assert page.get_by_role("button",name=re.compile("^①")).is_enabled()
+    return {"invalid_hidden":True,"recovered":True}
+
 def phase3(browser):
     suites=[
-        ("giffen-good.html",giffen_case,[(1.5,5,24,3,4,.5),(1.6,6,24,3,4,.8)]),
-        ("inferior-good.html",inferior_case,[(.15,20,2,4,.8),(.15,20,2,4,.9)]),
+        ("giffen-good.html",giffen_case,[(1.5,5,24,3,4,.5),(1.6,6,24,3,4,.8),(1.5,5,24,3,4,1.1),(1.5,5,24,3,4,1.)]),
+        ("inferior-good.html",inferior_case,[(.15,20,2,4,.8),(.15,20,2,4,.9),(.15,20,2,4,1.1),(.15,20,2,4,1.),(.15,20,2,4,.65),(.15,20,2,4,1.3)]),
         ("hicks-slutsky.html",hicks_slutsky_case,[(40,4,4,.4,.6,.5),(40,4,4,.4,.6,1.5),(40,4,4,.4,.6,1.)])
     ]
     for file,fn,cases in suites:
@@ -414,6 +427,11 @@ def phase3(browser):
                 return obs
             check(file,f"consumer choice {params}",run)
             page.close()
+    for file in ["giffen-good.html","inferior-good.html"]:
+        page,errors=load(browser,file)
+        check(file,"invalid parameter recovery",lambda:invalid_recovery(page,file))
+        check(file,"recovery browser errors",lambda:assert_no_errors(errors))
+        page.close()
 
 def assert_no_errors(errors):
     assert not errors, str(errors)
