@@ -109,10 +109,77 @@ with sync_playwright() as p:
             except Exception as e:
                 result.update(status="fail",error=str(e))
             results.append(result)
+    # Explicit boundary and interaction cases: check exported inputs, not only derived values.
+    def boundary(tab, inputs, expected):
+        page.locator(f'[data-tab="{tab}"]').click()
+        page.locator("#reset").click()
+        for key,value in inputs.items():
+            el=page.locator("#"+key)
+            if el.evaluate("(e)=>e.tagName")=="SELECT": el.select_option(str(value))
+            else:
+                el.fill(str(value))
+                el.press("Tab")
+        d=exported(page)
+        for key,value in expected.items():
+            if isinstance(value,str): assert d[key]==value,(key,d[key],value)
+            else: near(d[key],value)
+        verify(tab,d)
+
+    boundaries=[
+      ("utility",{"model":"linear","p":100,"d":3900},{"효용함수":"linear","사고확률(%)":100,"손실":3900,"CE":100}),
+      ("optimal",{"model":"linear","p":50,"r":50},{"model":"linear","p":50,"r":50,"최적 CE":2500}),
+      ("risk",{"n":1000,"p":0,"r":1},{"가구 수":1000,"사고확률 %":0,"총손실 표준편차 억 원":0}),
+      ("risk",{"n":1000,"p":100,"r":1},{"사고확률 %":100,"총손실 표준편차 억 원":0}),
+      ("market",{"m":800,"i":0},{"m":800,"i":0,"신규 저위험 수":0,"신규 고위험 수":0}),
+      ("exit",{"nl":10,"nh":1,"n":10,"rule":"mandatory"},{"nl":10,"requested":10,"n":0,"remaining":11}),
+      ("welfare",{"base":"full","w":50,"c":5},{"비교 기준":"full","위험프리미엄":0,"저위험 CE 변화":-65,"고위험 CE 변화":55}),
+      ("product",{"m":180,"i":0,"w":100},{"M":180,"I":0,"저위험 신규 인원":0,"고위험 신규 인원":0,"총 기대이윤":0}),
+      ("moral",{"s":100,"a":20,"mc":180},{"q":0,"star":0,"dwl":0}),
+      ("moral",{"s":0,"a":20,"b":10,"mc":100},{"q":2,"star":0,"dwl":180}),
+    ]
+    for tab,inputs,expected in boundaries:
+        result={"module":tab,"boundary":inputs}
+        try:
+            boundary(tab,inputs,expected)
+            result["status"]="pass"
+        except Exception as e: result.update(status="fail",error=str(e))
+        results.append(result)
+    def interaction():
+        page.locator('[data-tab="risk"]').click()
+        page.locator("#reset").click()
+        initial=exported(page)
+        page.locator("#nRange").focus()
+        page.locator("#nRange").press("End")
+        assert float(page.locator("#n").input_value())==1000
+        near(exported(page)["가구 수"],1000)
+        page.locator("#compactToggle").click()
+        assert page.locator("#compactToggle").get_attribute("aria-pressed")=="false"
+        near(exported(page)["가구 수"],1000)
+        page.locator("#compactToggle").click()
+        page.locator("#lecture").click()
+        assert page.locator("body").evaluate("(e)=>e.classList.contains('lecture')")
+        page.locator("#lecture").click()
+        page.locator("#reset").click()
+        assert exported(page)==initial
+        page.locator("#student").click()
+        assert not page.locator("#result").is_visible()
+        page.locator("#prediction").fill("test")
+        page.locator("#reveal").click()
+        assert page.locator("#result").is_visible()
+        assert exported(page)["예측 및 해석"]=="test"
+        page.locator("#hideResult").click()
+        assert not page.locator("#result").is_visible()
+        page.locator("#student").click()
+        assert page.locator("#result").is_visible()
+    try:
+        interaction()
+        results.append({"case":"range, reset, compact, lecture and student modes","status":"pass"})
+    except Exception as e:
+        results.append({"case":"range, reset, compact, lecture and student modes","status":"fail","error":str(e)})
     browser.close()
 results.append({"case":"browser errors","status":"fail" if errors else "pass","errors":errors})
 (OUT/"insurance-report.json").write_text(json.dumps(results,ensure_ascii=False,indent=2),encoding="utf-8")
 print(json.dumps(results,ensure_ascii=False,indent=2))
 failed=sum(x["status"]=="fail" for x in results)
 print(f"INSURANCE QA: {len(results)} cases, {failed} failed.")
-raise SystemExit(bool(failed) or len(results)!=50)
+raise SystemExit(bool(failed) or len(results)!=61)
