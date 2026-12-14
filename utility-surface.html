@@ -132,5 +132,14 @@ btn.addEventListener('click',function(){compact=!compact;doc.classList.toggle('c
 window.addEventListener('resize',apply);window.addEventListener('message',function(e){if(e.source===parent&&e.data&&e.data.type==='econviz-ping'){last=0;apply();}});new ResizeObserver(apply).observe(root);new ResizeObserver(apply).observe(bar);apply();
 })();
 </script>
+<style id="visual-qa-refinement">
+/* Keep all primary charts reachable without a nested graph scroller. */
+@media(min-width:680px) and (max-width:999px){
+html.compact.econviz-embedded #root>.s-wrap{height:auto!important;overflow:visible!important}
+html.compact.econviz-embedded .s-main{flex:none!important}
+html.compact.econviz-embedded .s-main svg{max-height:285px!important}
+html.compact.econviz-embedded .s-cards{flex-shrink:0!important}
+}
+</style>
 </body>
 </html>
