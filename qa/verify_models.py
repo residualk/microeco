@@ -1,4 +1,4 @@
-"""Independent browser-output numerical checks, phases 1–3.
+"""Independent browser-output numerical checks, phases 1–4.
 Run from repository root after installing Playwright Chromium.
 Expected values are computed in Python, not imported from the page's model.
 """
@@ -433,6 +433,156 @@ def phase3(browser):
         check(file,"recovery browser errors",lambda:assert_no_errors(errors))
         page.close()
 
+
+def open_box(browser,file):
+    page=browser.new_page(viewport={"width":1366,"height":768})
+    errors=[]
+    page.on("pageerror",lambda exc:errors.append(str(exc)))
+    page.goto(URL+"/"+file,wait_until="domcontentloaded",timeout=20000)
+    page.get_by_role("button",name=re.compile("^①")).first.wait_for()
+    page.locator("#compact-toggle").click()
+    page.wait_for_timeout(150)
+    return page,errors
+
+def info_pair(page,label):
+    loc=page.get_by_text(label,exact=True)
+    assert loc.count()==1,f"ambiguous or missing {label}"
+    value=loc.evaluate("e=>e.nextElementSibling.textContent")
+    return [float(x) for x in re.findall(r"[-+]?\d+(?:\.\d+)?",value)]
+
+def box_contract(a,b,x,W=20,H=20):
+    # Solve equality of marginal utility/product ratios.
+    p,q=a/(1-a),b/(1-b)
+    return q*H*x/(p*(W-x)+q*x)
+
+def box_trade_case(page,production):
+    a,b=(.75,.25) if production else (.65,.35)
+    labels=("사과생산: 노동/자본","옷생산: 노동/자본") if production else ("철수: 사과/옷","영희: 사과/옷")
+    start=info_pair(page,labels[0])
+    page.get_by_role("button",name=re.compile("중간 지점")).click()
+    confirm=page.get_by_role("button",name=re.compile("확정 → 다음 라운드"))
+    page.wait_for_timeout(2000)
+    assert confirm.is_enabled(),"mutual improvement cannot be confirmed"
+    x,y=info_pair(page,labels[0])
+    xb,yb=info_pair(page,labels[1])
+    assert abs(x+xb-20)<=.011 and abs(y+yb-20)<=.011,"resource totals"
+    # Displayed x,y are rounded; bound the true contract ordinate.
+    assert box_contract(a,b,x-.005)-.005<=y<=box_contract(a,b,x+.005)+.005
+    def u(x,y,a):return x**a*y**(1-a)
+    assert u(x,y,a)>u(*start,a)+.01
+    assert u(xb,yb,b)>u(20-start[0],20-start[1],b)+.01
+    confirm.click()
+    page.wait_for_timeout(500)
+    assert info_pair(page,"현재 라운드")==[2]
+    page.get_by_role("button",name=re.compile("한 라운드 되돌리기")).click()
+    assert info_pair(page,"현재 라운드")==[1]
+    return {"initial":start,"improved":[x,y],"other":[xb,yb]}
+
+def box_curve_case(page,production):
+    a,b=(.75,.25) if production else (.65,.35)
+    page.get_by_role("button",name=re.compile("^② 계약곡선")).click()
+    page.get_by_role("button",name=re.compile("전체 계약곡선 보기")).click()
+    loc=page.locator("#root input[type=range]")
+    obs=[]
+    for x in [.3,5,10,15,19.7]:
+        set_range(loc,x)
+        y=box_contract(a,b,x)
+        expected=a/(1-a)*y/x
+        txt=page.locator("#root").inner_text()
+        prefix="RTS" if production else "MRS"
+        names=["사과생산","옷생산"] if production else ["철수","영희"]
+        actual=[]
+        for name in names:
+            m=re.search(prefix+r"\s*"+name+r"\s*=\s*(\d+\.\d+)",txt)
+            assert m,f"missing {prefix} {name}"
+            v=float(m.group(1));close(v,expected,4,name);actual.append(v)
+        obs.append({"x":x,"y":y,"common_rate":expected,"displayed":actual})
+    return obs
+
+def ppf_case(page,n):
+    ranges=page.locator("#root input[type=range]")
+    set_range(ranges.nth(0),n)
+    set_range(ranges.nth(1),20)
+    set_range(ranges.nth(2),20)
+    text=page.locator("#root").inner_text()
+    m=re.search(r"AX\s*=\s*(\d+\.\d+)",text)
+    assert m,"missing displayed technology exponent"
+    a=float(m.group(1))
+    L,K=info_pair(page,"Lx,Kx")
+    X,Y=info_pair(page,"Qx,Qy")
+    mrt=info_pair(page,"MRT")[0]
+    close(L,10,2,"labor allocation")
+    # Recover the feasible range induced by the 3-decimal display of AX.
+    candidates=[]
+    for alpha in [a-.0005,a,a+.0005]:
+        k=box_contract(alpha,1-alpha,10)
+        qx=10**alpha*k**(1-alpha)
+        qy=10**(1-alpha)*(20-k)**alpha
+        # Marginal product ratio, not a numerical derivative of the page PPF.
+        slope=(1-alpha)/alpha*qy/qx
+        candidates.append([k,qx,qy,slope])
+    for j,(v,label) in enumerate(zip([K,X,Y,mrt],["Kx","Qx","Qy","MRT"])):
+        lo=min(z[j] for z in candidates);hi=max(z[j] for z in candidates)
+        tol=.00501 if j<3 else .002
+        assert lo-tol<=v<=hi+tol,f"{label}={v}, expected range {lo}..{hi}"
+    return {"n":n,"AX":a,"allocation":[L,K],"output":[X,Y],"MRT":mrt}
+
+def economy_convergence(page):
+    page.get_by_role("button",name=re.compile("^② MRT")).click()
+    initial=info_pair(page,"차이 |MRT−MRS|")[0]
+    button=page.get_by_role("button",name=re.compile("자동으로 균형 찾기"))
+    if button.is_enabled():
+        button.click()
+        page.get_by_text("MRT = MRS — 경제 전체가 파레토 효율적입니다!",exact=False).wait_for(timeout=35000)
+        page.wait_for_timeout(500)
+    X,Y=info_pair(page,"Qx,Qy")
+    mrt=info_pair(page,"MRT")[0]
+    mrs=info_pair(page,"MRS(중간점)")[0]
+    gap=info_pair(page,"차이 |MRT−MRS|")[0]
+    assert X>0 and Y>0
+    assert gap<=.005*max(mrt,mrs,.1)+.001
+    assert gap<=initial+.001
+    # Independently find the individually rational contract interval in
+    # normalized coordinates; compare its midpoint's common MRS.
+    a,b=.65,.35
+    u0=.30**a*.66**(1-a)
+    v0=.70**b*.34**(1-b)
+    def u(x):
+        y=box_contract(a,b,x,1,1)
+        return x**a*y**(1-a)
+    def v(x):
+        y=box_contract(a,b,x,1,1)
+        return (1-x)**b*(1-y)**(1-b)
+    def root(fn,target,increasing):
+        lo,hi=0.,1.
+        for _ in range(70):
+            mid=(lo+hi)/2
+            if (fn(mid)<target)==increasing:lo=mid
+            else:hi=mid
+        return (lo+hi)/2
+    low,high=root(u,u0,True),root(v,v0,False)
+    assert low<high
+    cx=(low+high)/2
+    expected=a/(1-a)*box_contract(a,b,cx,1,1)/cx*Y/X
+    # Existing segment search uses a 200-point grid; allow its discretization.
+    assert abs(mrs-expected)<=.005*max(expected,1),f"MRS {mrs}, exact midpoint {expected}"
+    return {"initial_gap":initial,"final_gap":gap,"output":[X,Y],"MRT":mrt,"MRS":mrs,"exact_midpoint_MRS":expected}
+
+def phase4(browser):
+    for file,production in [("edgeworth-exchange.html",False),("edgeworth-production.html",True)]:
+        page,errors=open_box(browser,file)
+        check(file,"mutual improvement, feasibility and undo",lambda:box_trade_case(page,production))
+        check(file,"contract curve five interior allocations",lambda:box_curve_case(page,production))
+        check(file,"browser errors",lambda:assert_no_errors(errors))
+        page.close()
+    file="economy-wide-efficiency.html"
+    page,errors=open_box(browser,file)
+    for n in [2,3,5]:
+        check(file,f"symmetric PPF n={n}",lambda n=n:ppf_case(page,n))
+    check(file,"MRT-MRS convergence and independent midpoint",lambda:economy_convergence(page))
+    check(file,"browser errors",lambda:assert_no_errors(errors))
+    page.close()
+
 def assert_no_errors(errors):
     assert not errors, str(errors)
     return {"errors":errors}
@@ -460,6 +610,7 @@ try:
         check(file,"boundary browser errors",lambda:assert_no_errors(errors))
         page.close()
         phase3(browser)
+        phase4(browser)
         browser.close()
 finally:
     server.shutdown()
