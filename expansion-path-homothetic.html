@@ -119,7 +119,7 @@ doc.classList.add('compact');
 function apply(){var w=doc.clientWidth,s=1;
 root.style.width='';root.style.transform='';
 doc.style.setProperty('--compact-max',Math.min(520,parent===window?Math.max(260,innerHeight-245):520)+'px');
-var h=Math.ceil(root.offsetHeight*s);fit.style.height=h+'px';h+=bar.offsetHeight;
+var h=Math.ceil(root.offsetHeight*s);fit.style.height=compact?h+'px':'auto';h=Math.ceil(fit.getBoundingClientRect().height)+bar.offsetHeight;
 if(h!==last&&parent!==window){last=h;parent.postMessage({type:'econviz-height',h:h},'*');}}
 btn.addEventListener('click',function(){compact=!compact;doc.classList.toggle('compact',compact);btn.textContent=compact?'상세 보기':'한 화면 보기';requestAnimationFrame(apply);});
 window.addEventListener('resize',apply);window.addEventListener('message',function(e){if(e.source===parent&&e.data&&e.data.type==='econviz-ping'){last=0;apply();}});new ResizeObserver(apply).observe(root);new ResizeObserver(apply).observe(bar);apply();
@@ -135,6 +135,10 @@ html.compact.econviz-embedded .rtw-grid2 svg{max-height:280px!important}
 }
 </style>
 <style id="visual-qa-round2">
+/* Natural height prevents iframe viewport-height feedback in detailed mode. */
+html:not(.compact) #fit{overflow:visible}
+html:not(.compact) #root>.rtw-root{min-height:0!important}
+
 @media(max-width:1099px){
 html:not(.compact) #root>.rtw-root{max-width:100%!important;min-width:0!important;overflow-wrap:anywhere}
 html:not(.compact) .rtw-grid2,html:not(.compact) .rtw-grid-ep,html:not(.compact) .rtw-grid3,html:not(.compact) .rtw-bottom3{grid-template-columns:minmax(0,1fr)!important}

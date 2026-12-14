@@ -141,5 +141,13 @@ html.compact.econviz-embedded .s-main svg{max-height:285px!important}
 html.compact.econviz-embedded .s-cards{flex-shrink:0!important}
 }
 </style>
+<style id="mobile-detail-restoration">
+/* The original mobile media rule hides explanation cards; detail must retain them. */
+@media(max-width:899px){
+html:not(.compact) .s-cards{display:flex!important;flex-wrap:wrap!important}
+html:not(.compact) .s-cards>div{min-width:0;overflow-wrap:anywhere}
+html:not(.compact) .s-ctrl{max-height:none!important;overflow:visible!important}
+}
+</style>
 </body>
 </html>
