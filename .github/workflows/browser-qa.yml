@@ -23,6 +23,9 @@ jobs:
       - name: Run independent numerical model checks
         if: always()
         run: python qa/verify_models.py
+      - name: Verify original insurance lab presets
+        if: always()
+        run: python qa/verify_insurance.py
       - name: Verify Tistory lesson post generator
         if: always()
         run: python qa/verify_tistory.py
