@@ -11,12 +11,13 @@ const cvX=(x,XM)=>MG.left+(x/XM)*GW;
 const cvY=(y,YM)=>MG.top+GH-(y/YM)*GH;
 
 /* ── U = min{y+B, A(x+y)},  A>1 ── */
-// 최적: 항상 kink에서  y+B = A(x+y) = U
+// Px<Py이고 내부 꺾임점이 존재할 때 유일한 최적점:  y+B = A(x+y) = U
 // x* = [M(1-A)+Py·B] / [Px(1-A)+Py·A]   → ∂x/∂Px > 0 기펜재!
 // y* = (Ax*-B)/(1-A)                       → ∂x/∂M  < 0 열등재!
-// SE = 0 (레온티에프 무대체), IE = PE
+// 두 가격 모두 위 조건을 만족하면 Hicks SE = 0, IE = PE
 
 function demand(M,Px,Py,A,B){
+  if(!(Px<Py&&A>1)) return null;
   const D=Px*(1-A)+Py*A, N=M*(1-A)+Py*B;
   if(D<=0||N<=0||N/D<=0) return null;
   const x=N/D, y=(A*x-B)/(1-A);
@@ -44,10 +45,10 @@ function mkIC(U0,A,B,XM,YM){
 
 function compute(M,Px,Py,Pn,A,B){
   const E1=demand(M,Px,Py,A,B); if(!E1) return null;
-  const E3=demand(M,Pn,Py,A,B);
+  const E3=demand(M,Pn,Py,A,B); if(!E3) return null;
   const U1=Ugif(E1.x,E1.y,A,B);
-  const U3=E3?Ugif(E3.x,E3.y,A,B):null;
-  const PE=E3?E3.x-E1.x:0;
+  const U3=Ugif(E3.x,E3.y,A,B);
+  const PE=E3.x-E1.x;
   // 슬러츠키 (SE=0이므로 E4=E1)
   const Ms=Pn*E1.x+Py*E1.y;
   const dxdM=(1-A)/(Px*(1-A)+Py*A);
@@ -55,7 +56,7 @@ function compute(M,Px,Py,Pn,A,B){
   // 소득확장경로 kink locus: y=(Ax-B)/(1-A) = -[A/(A-1)]x + B/(A-1)
   const epSlope=A/(1-A);  // 음수 (A>1)
   const epIntercept=-B/(1-A); // 양수
-  return{x1:E1.x,y1:E1.y,x3:E3?.x??0,y3:E3?.y??0,
+  return{x1:E1.x,y1:E1.y,x3:E3.x,y3:E3.y,
     U1,U3,PE,SE:0,IE:PE,dxdM,dxdPx,
     BL1:{y0:M/Py,xi:M/Px,sl:Px/Py},BL2:{y0:M/Py,xi:M/Pn,sl:Pn/Py},
     Ms,epSlope,epIntercept};
@@ -94,32 +95,27 @@ function BLine({y0,sl,color,sw,da,op,XM,toX,toY}){
 
 /* 수요곡선 미니 SVG (Px에 따른 x* 변화) */
 function DemandCurve({M,Py,A,B,Px,Pn,toXd,toYd,W,H}){
-  const PxArr=Array.from({length:50},(_,i)=>0.5+i*(Px*2.5-0.5)/49);
+  const PxArr=Array.from({length:100},(_,i)=>.05+i*(Py-.05)/100);
   const pts=PxArr.map(p=>{const d=demand(M,p,Py,A,B);return d?{p,x:d.x}:null;}).filter(Boolean);
   if(pts.length<2) return null;
-  let d="";
-  pts.forEach((pt,i)=>{
-    const sx=(pt.p/(Px*2.5))*W+10, sy=H-(pt.x/Math.max(...pts.map(p=>p.x))+.05)*H*.9;
-    d+=i===0?`M${sx.toFixed(1)},${sy.toFixed(1)}`:`L${sx.toFixed(1)},${sy.toFixed(1)}`;
-  });
-  const cur=demand(M,Px,Py,A,B);
-  const nw=demand(M,Pn,Py,A,B);
-  const xMax=Math.max(...pts.map(p=>p.x));
-  const sx1=(Px/(Px*2.5))*W+10, sy1=H-((cur?.x||0)/xMax)*(H*.9);
-  const sx3=(Pn/(Px*2.5))*W+10, sy3=H-((nw?.x||0)/xMax)*(H*.9);
+  const cur=demand(M,Px,Py,A,B),nw=demand(M,Pn,Py,A,B);
+  const xMax=Math.max(...pts.map(p=>p.x),cur?.x||0,nw?.x||0);
+  const sx=x=>x/xMax*W*.9+20,sy=p=>H-p/Py*H*.9;
+  const d=pts.map((pt,i)=>`${i?"L":"M"}${sx(pt.x).toFixed(1)},${sy(pt.p).toFixed(1)}`).join("");
+  const sx1=sx(cur?.x||0),sy1=sy(Px),sx3=sx(nw?.x||0),sy3=sy(Pn);
   return(
     <g>
       <path d={d} fill="none" stroke={T.red} strokeWidth="2.5"/>
       {cur&&<circle cx={sx1} cy={sy1} r="5" fill={T.blue}/>}
       {nw&&<circle cx={sx3} cy={sy3} r="5" fill={T.green}/>}
-      <text x={W*.45} y={H+14} fill={T.muted} fontSize="9" textAnchor="middle">Pₓ →</text>
-      <text x={8} y={H*.5} fill={T.muted} fontSize="9" textAnchor="middle" transform={`rotate(-90,8,${H*.5})`}>x 수요</text>
-      <text x={W*.5} y={14} fill={T.red} fontSize="10" fontWeight="700" textAnchor="middle">수요곡선 우상향 ↗ (기펜재!)</text>
+      <text x={W*.45} y={H+14} fill={T.muted} fontSize="9" textAnchor="middle">x 수요량 →</text>
+      <text x={8} y={H*.5} fill={T.muted} fontSize="9" textAnchor="middle" transform={`rotate(-90,8,${H*.5})`}>Pₓ</text>
+      <text x={W*.5} y={14} fill={T.red} fontSize="10" fontWeight="700" textAnchor="middle">내부 꺾임점 구간의 수요곡선</text>
     </g>);
 }
 
 export default function App(){
-  const[M,setM]=useState(24);const[Px,setPx]=useState(4);
+  const[M,setM]=useState(24);const[Px,setPx]=useState(3);
   const[Py,setPy]=useState(4);const[A,setA]=useState(1.5);
   const[B,setB]=useState(5);const[pct,setPct]=useState(0.5);
   const Pn=Px*pct;
@@ -174,23 +170,24 @@ export default function App(){
     setStep(0);setFade(1);setAPx(Pn);setAnim(false);
   },[Pn]);
 
-  const sho=s=>step>=s,sF=s=>step>s?1:step===s?fade:0;
+  const sho=s=>!invalid&&step>=s,sF=s=>step>s?1:step===s?fade:0;
   const pCol=pct<1?T.green:pct>1?T.red:T.muted;
   const panel={background:T.surface,border:`1px solid ${T.border}`,borderRadius:8};
 
-  const guides=D?[
-    `소득확장경로(점선): 기펜재 균형점은 항상 이 선 위에 있고, 소득↑→x 감소(왼쪽 이동). ∂x/∂M=${D.dxdM.toFixed(3)} < 0. L자 IC의 꺾임이 대체효과=0의 이유.`,
+  const guides=D&&!invalid?[
+    `소득확장경로(점선): 내부 꺾임점 균형에서 소득↑→x 감소(왼쪽 이동). ∂x/∂M=${D.dxdM.toFixed(3)} < 0. 두 가격 모두 Pₓ<Pᵧ이고 내부 꺾임점이면 힉스 대체효과=0.`,
     `BL₂ 회전 완료. ②를 눌러 기펜 역설을 확인하세요.`,
-    `⚠️ 기펜 역설! 가격↓(${Px}→${Pn.toFixed(1)}) → x 수요↓ (${D.x1.toFixed(2)}→${D.x3.toFixed(2)}), PE=${D.PE.toFixed(3)}<0. 소득효과(IE=${D.IE.toFixed(3)})가 대체효과(SE=0)를 압도.`,
-    `SE=0 (레온티에프 무대체): IC 꺾임에서 항상 소비. 가격변화의 전부가 소득효과. 수요곡선 미니차트를 확인하세요.`,
+    `가격 ${Pn<Px?'하락':Pn>Px?'상승':'불변'} (${Px}→${Pn.toFixed(2)}) → x 수요 ${D.PE<0?'감소':D.PE>0?'증가':'불변'} (${D.x1.toFixed(2)}→${D.x3.toFixed(2)}). PE=${D.PE.toFixed(3)}, IE=${D.IE.toFixed(3)}, SE=0.`,
+    `두 가격에서 내부 꺾임점이 유지되므로 힉스 SE=0. 가격효과는 전부 소득효과입니다. 수요곡선은 이 조건을 만족하는 구간만 표시합니다.`,
   ][step]:"";
 
 
 
   return(
-  <div style={{background:T.bg,color:T.text,
+  <div className={invalid?"model-invalid":""} style={{background:T.bg,color:T.text,
     fontFamily:'"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif',minHeight:"100vh"}}>
       <style>{`
+  .model-invalid .hs-main{grid-template-columns:1fr!important}.model-invalid .hs-main>div:first-child,.model-invalid .hs-main~*,.model-invalid .model-result{display:none!important}
   @container (max-width:700px){
     .hs-main{grid-template-columns:1fr !important}
     .hs-cards,.hs-two{grid-template-columns:1fr !important}
@@ -203,13 +200,13 @@ export default function App(){
         borderRadius:5,padding:"2px 9px",fontSize:13,color:T.red}}>
         U(x,y) = min&#123;y+B, A(x+y)&#125;
       </span>
-      <span style={{marginLeft:"auto",background:"rgba(248,113,113,0.12)",
+      <span className="model-result" style={{marginLeft:"auto",background:"rgba(248,113,113,0.12)",
         border:"1px solid rgba(248,113,113,0.4)",borderRadius:6,
         padding:"3px 12px",fontSize:13,fontWeight:800,color:T.red}}>
         🔴 기펜재 — ∂x/∂Pₓ = {D.dxdPx.toFixed(3)} &gt; 0
       </span>
     </header>
-    {invalid&&<div style={{background:"rgba(248,113,113,0.12)",border:"1px solid rgba(248,113,113,0.5)",color:T.red,padding:"8px 14px",fontSize:14,fontWeight:700}}>⚠️ 이 조합에서는 기펜재 균형이 없습니다. 직전 그래프를 보여 줍니다 — 슬라이더를 되돌려 주세요.</div>}
+    {invalid&&<div style={{background:"rgba(248,113,113,0.12)",border:"1px solid rgba(248,113,113,0.5)",color:T.red,padding:"8px 14px",fontSize:14,fontWeight:700}}>분석 범위 밖: 초기·변화 후 가격 모두 Pₓ < Pᵧ이고 x*, y* > 0인 꺾임점이어야 합니다. 가격·소득·A·B를 조정하세요. 이 범위 밖의 균형은 표시하지 않습니다.</div>}
 
     <div style={{padding:"6px 8px",display:"flex",flexDirection:"column",gap:6}}>
     <div className="hs-main" style={{display:"grid",gridTemplateColumns:"1fr 305px",gap:6,alignItems:"start"}}>
@@ -356,7 +353,7 @@ export default function App(){
           <div style={{fontSize:13,color:T.faint,fontWeight:700,marginBottom:4,letterSpacing:".07em"}}>▸ 효용함수</div>
           <Sld lbl="A (필수 A > 1)" min={1.1} max={3} step={.1} val={A} set={v=>{doReset();setA(v);}} vc={T.red}/>
           <Sld lbl="B (기저소비)" min={1} max={12} step={1} val={B} set={v=>{doReset();setB(v);}} vc={T.orange}/>
-          <div style={{background:"rgba(248,113,113,0.07)",border:"1px solid rgba(248,113,113,0.25)",
+          <div className="model-result" style={{background:"rgba(248,113,113,0.07)",border:"1px solid rgba(248,113,113,0.25)",
             borderRadius:5,padding:"5px 9px",marginBottom:8,fontSize:13}}>
             <span style={{color:T.muted}}>∂x/∂M = </span>
             <span style={{color:T.yellow,fontFamily:"monospace"}}>{D.dxdM.toFixed(3)}</span>
@@ -365,10 +362,10 @@ export default function App(){
             <span style={{color:T.muted}}> (기펜재)</span>
           </div>
           <div style={{fontSize:13,color:T.faint,fontWeight:700,marginBottom:4,letterSpacing:".07em"}}>▸ 소득·가격</div>
-          <Sld lbl="소득 M" min={10} max={40} step={1} val={M} set={setM}/>
+          <Sld lbl="소득 M" min={10} max={40} step={1} val={M} set={v=>{doReset();setM(v);}}/>
           <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:7}}>
-            <Sld lbl="Pₓ (초기)" min={1} max={8} step={.5} val={Px} set={v=>{setPx(v);setPct(.5);}} vc={T.blue}/>
-            <Sld lbl="Pᵧ" min={1} max={8} step={.5} val={Py} set={setPy} vc={T.muted}/>
+            <Sld lbl="Pₓ (초기)" min={1} max={8} step={.5} val={Px} set={v=>{doReset();setPx(v);setPct(.5);}} vc={T.blue}/>
+            <Sld lbl="Pᵧ" min={1} max={8} step={.5} val={Py} set={v=>{doReset();setPy(v);}} vc={T.muted}/>
           </div>
           <div style={{display:"flex",justifyContent:"space-between",alignItems:"baseline",marginBottom:3,marginTop:3}}>
             <span style={{fontSize:13,color:T.muted}}>새 가격 Pₓ'</span>
@@ -376,7 +373,7 @@ export default function App(){
               <span style={{fontSize:13,color:T.faint,marginLeft:3}}>({(pct*100).toFixed(0)}%)</span></span>
           </div>
           <input type="range" min={.3} max={1.6} step={.05} value={pct}
-            onChange={e=>setPct(parseFloat(e.target.value))}
+            onChange={e=>{doReset();setPct(parseFloat(e.target.value));}}
             style={{width:"100%",accentColor:pCol,height:3,cursor:"pointer"}}/>
         </div>
 
@@ -390,7 +387,7 @@ export default function App(){
               {s:3,ic:"③",t:"SE=0 분해",c:T.orange}].map(({s,ic,t,c})=>{
               const done=step>=s,ready=step===s-1,locked=step<s-1;
               return(<button key={s} onClick={()=>ready?goStep(s):done?setStep(s):null}
-                disabled={locked} style={{background:done?`${c}18`:ready?"#0d1821":"#090e14",
+                disabled={invalid||locked} style={{background:done?`${c}18`:ready?"#0d1821":"#090e14",
                   border:`1px solid ${done?c:ready?T.border:T.faint}`,color:done?c:ready?T.text:T.faint,
                   borderRadius:5,padding:"7px 10px",textAlign:"left",fontSize:13,fontWeight:700,
                   cursor:locked?"not-allowed":"pointer",transition:"all .2s"}}>{ic} {t}</button>);
@@ -429,7 +426,7 @@ export default function App(){
             ))}
             <div style={{background:"rgba(248,113,113,0.1)",border:"1px solid rgba(248,113,113,0.3)",
               borderRadius:5,padding:"6px 10px",fontSize:13,color:T.red,marginTop:4}}>
-              <b>기펜 메커니즘:</b> 대체효과 SE=0 (L자 IC) → 소득효과만 작용 → IE&lt;0 → PE&lt;0
+              <b>기펜 메커니즘:</b> 내부 꺾임점에서 SE=0 → IE=PE. 가격 하락 시 둘 다 음수, 상승 시 둘 다 양수, 불변 시 0.
             </div>
           </div>
         )}
@@ -465,9 +462,9 @@ export default function App(){
 
     {/* 정보카드 */}
     <div className="hs-cards" style={{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:6}}>
-      {[{ic:"🔲",c:T.blue,t:"L자형 IC의 의미",b:"min{y+B, A(x+y)}: 두 요소 중 작은 것이 효용을 결정. 항상 kink에서 소비 → 대체효과=0."},
-        {ic:"📉",c:T.yellow,t:"열등재+기펜재",b:"A>1이면 소득↑→x↓ (열등재). 대체효과=0이므로 소득효과=가격효과 → 기펜 역설."},
-        {ic:"⚠️",c:T.red,t:"수요곡선 우상향",b:"가격↑→수요↑ (수요법칙 위반!). 현실 예: 19세기 아일랜드 감자, 중국 쌀 시장."}
+      {[{ic:"🔲",c:T.blue,t:"L자형 IC의 의미",b:"min{y+B, A(x+y)}: 두 요소 중 작은 것이 효용을 결정. 두 가격에서 유일한 내부 꺾임점이 유지될 때 힉스 대체효과=0."},
+        {ic:"📉",c:T.yellow,t:"열등재+기펜재",b:"A>1이고 내부 꺾임점인 구간에서 소득↑→x↓ (열등재). 대체효과=0이므로 소득효과=가격효과 → 기펜 역설."},
+        {ic:"⚠️",c:T.red,t:"수요곡선 우상향",b:"가격↑→수요↑ (수요법칙 위반!). 실증 사례는 중국 일부 저소득층의 쌀 소비 연구 등에서 보고됨."}
       ].map(({ic,c,t,b},i)=>(
         <div key={i} style={{...panel,borderTop:`2px solid ${c}`,padding:"8px 10px"}}>
           <div style={{fontSize:14,marginBottom:3}}>{ic}</div>

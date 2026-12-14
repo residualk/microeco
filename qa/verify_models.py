@@ -1,0 +1,666 @@
+"""Independent browser-output numerical checks, phases 1–4.
+Run from repository root after installing Playwright Chromium.
+Expected values are computed in Python, not imported from the page's model.
+"""
+import functools
+import http.server
+import json
+import math
+import pathlib
+import re
+import threading
+from playwright.sync_api import sync_playwright
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+OUT = ROOT / "qa-results"
+OUT.mkdir(exist_ok=True)
+class Quiet(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+server = http.server.ThreadingHTTPServer(
+    ("127.0.0.1", 0), functools.partial(Quiet, directory=str(ROOT)))
+threading.Thread(target=server.serve_forever, daemon=True).start()
+URL = f"http://127.0.0.1:{server.server_address[1]}"
+results = []
+
+def check(file, case, fn):
+    row = {"file": file, "case": case}
+    try:
+        row["observations"] = fn()
+        row["status"] = "pass"
+    except Exception as exc:
+        row.update(status="fail", error=str(exc))
+    results.append(row)
+
+def close(actual, expected, decimals, label):
+    assert math.isfinite(actual), f"{label}: non-finite output {actual}"
+    assert abs(actual-expected) <= 0.5*10**(-decimals)+1e-8, (
+        f"{label}: displayed {actual}, expected {expected:.9f}")
+
+def load(browser, file):
+    page = browser.new_page(viewport={"width": 1366, "height": 768})
+    errors = []
+    page.on("pageerror", lambda exc: errors.append(str(exc)))
+    page.goto(URL+"/"+file, wait_until="domcontentloaded", timeout=20000)
+    page.locator("#root input[type=range]").first.wait_for()
+    page.locator("#compact-toggle").click()
+    page.wait_for_timeout(150)
+    return page, errors
+
+def set_range(loc, value):
+    loc.fill(format(value, "g"))
+    assert abs(float(loc.input_value())-value) < 1e-8, "range input rejected value"
+
+def cobb_case(page, params):
+    alpha,beta,w,r,A = params
+    ranges = page.locator(".rtw-params-grid input[type=range]")
+    assert ranges.count() == 5, "unexpected parameter controls"
+    for i,v in enumerate(params):
+        set_range(ranges.nth(i), v)
+    page.wait_for_timeout(150)
+    rows = page.locator("table tbody tr")
+    assert rows.count() == 5, "unexpected output rows"
+    obs = []
+    # Cost shares from the Lagrange conditions:
+    # wL/C=alpha/(alpha+beta), rK/C=beta/(alpha+beta).
+    share = alpha/(alpha+beta)
+    for i,q in enumerate([.5,1,1.5,2,2.5]):
+        vals = [float(t.strip()) for t in rows.nth(i).locator("td").all_inner_texts()]
+        assert len(vals) == 5, "unexpected output columns"
+        C = (q/(A*(share/w)**alpha*((1-share)/r)**beta))**(1/(alpha+beta))
+        L = share*C/w
+        K = (1-share)*C/r
+        expected = [q,L,K,K/L,C]
+        for name,actual,want,d in zip(["Q","L*","K*","K*/L*","C*"],vals,expected,[1,3,3,3,3]):
+            close(actual,want,d,name)
+        obs.append({"Q":q,"displayed":vals,"expected":expected})
+    return {"parameters":params,"rows":obs}
+
+def surface_case(page, file, mode, h, A, level):
+    page.locator(".s-mbtn").nth(mode).click()
+    slider = page.locator(".s-ctrl input[type=range]")
+    assert float(slider.input_value()) == 0, "mode switch must reset level"
+    before = page.locator(".s-main svg path").evaluate_all("(els)=>els.map(e=>e.getAttribute('d'))")
+    set_range(slider,level)
+    page.wait_for_timeout(120)
+    text = page.locator(".s-cards").inner_text()
+    product = re.search(r"(?:LK|xy)\s*=\s*(\d+(?:\.\d+)?)",text)
+    pair = re.search(r"(?:L\s*=\s*K|x\s*=\s*y)\s*=\s*(\d+(?:\.\d+)?)",text)
+    assert product and pair, f"missing numerical explanation: {text}"
+    expected = (level/A)**(2/h)
+    close(float(product.group(1)),expected,2,"input product")
+    close(float(pair.group(1)),math.sqrt(expected),2,"diagonal intersection")
+    after = page.locator(".s-main svg path").evaluate_all("(els)=>els.map(e=>e.getAttribute('d'))")
+    assert after != before, "SVG paths did not change with level"
+    page.get_by_role("button",name="＋1 단위",exact=True).click()
+    assert float(slider.input_value()) == min(float(slider.get_attribute("max")),math.floor(level)+1), "+1 control failed"
+    page.get_by_role("button",name="초기화",exact=True).click()
+    assert float(slider.input_value()) == 0, "reset failed"
+    return {"h":h,"A":A,"level":level,"product_displayed":float(product.group(1)),
+            "product_expected":expected,"diagonal_displayed":float(pair.group(1)),
+            "diagonal_expected":math.sqrt(expected),"graph_changed":True,"reset":True}
+
+
+def read_rows(table):
+    return [r.locator("td").all_inner_texts() for r in table.locator("tbody tr").all()]
+
+def bisect_increasing(fn, target):
+    lo,hi=0.,1.
+    while fn(hi)<target:
+        hi*=2
+        assert hi<1e12,"cannot bracket solution"
+    for _ in range(100):
+        mid=(lo+hi)/2
+        if fn(mid)<target:lo=mid
+        else:hi=mid
+    return (lo+hi)/2
+
+def homothetic_case(page,mode,params):
+    page.locator(".rtw-gfn-grid button").nth(mode).click()
+    alpha,beta,w,r,A=params
+    ranges=page.locator(".rtw-param-grid input[type=range]")
+    assert ranges.count()==5
+    if mode==1:
+        set_range(page.locator("#root input[type=range]").first,.25)
+    for i,v in enumerate(params):set_range(ranges.nth(i),v)
+    tables=page.locator(".rtw-cmp-grid table")
+    assert tables.count()==2
+    levels=[[.4,.8,1.2,1.6,2],[.5,1,1.5,2,2.5],[.5,1,1.5,2,2.5],[.2,.35,.5,.65,.78]][mode]
+    transform=[math.log1p,lambda u:u+.25*u*u,lambda u:u**(1/3)+u,lambda u:u/(1+u)][mode]
+    obs=[]
+    for j in range(2):
+        rows=read_rows(tables.nth(j))
+        assert len(rows)==len(levels)
+        for row,q in zip(rows,levels):
+            u=q if j==0 else bisect_increasing(transform,q)
+            share=alpha/(alpha+beta)
+            cost=(u/(A*(share/w)**alpha*((1-share)/r)**beta))**(1/(alpha+beta))
+            expected=[q,share*cost/w,(1-share)*cost/r]
+            actual=list(map(float,row))
+            for name,x,y,d in zip(["Q","L","K"],actual,expected,[2,3,3]):
+                close(x,y,d,name)
+            obs.append({"table":j,"displayed":actual,"expected":expected})
+    return {"mode":mode,"parameters":params,"rows":obs}
+
+def nonhomothetic_case(page,mode):
+    name=["비대칭 멱함수형","트랜스로그형","스톤-게리형"][mode]
+    page.get_by_role("button",name=re.compile(name)).click()
+    ranges=page.locator("#root input[type=range]")
+    w,r=2.,2. if mode==1 else 3.
+    set_range(ranges.nth(0),w)
+    set_range(ranges.nth(1),r)
+    rows=read_rows(page.locator("#root table").first)
+    levels=[[.8,1.4,2,2.8,3.6],[.5,1,1.8,2.8,4],[.5,1.2,2.2,3.5,5]][mode]
+    assert len(rows)==len(levels)
+    obs=[]
+    for row,q in zip(rows,levels):
+        if mode==0:
+            a,b=.7,.35
+            def inputs(lam):
+                return ((lam*a/w)**(1/(1-a)),(lam*b/r)**(1/(1-b)))
+            lam=bisect_increasing(lambda x:inputs(x)[0]**a+inputs(x)[1]**b,q)
+            L,K=inputs(lam)
+        elif mode==1:
+            # Symmetric stationary point on positive marginal product branch.
+            L=K=math.exp(2*math.log(q)/(.8+math.sqrt(.8**2+.6*math.log(q))))
+        else:
+            cost=2*q*math.sqrt(w*r)
+            L=.5+cost/(2*w)
+            K=.4+cost/(2*r)
+        if max(L,K)>=8 or min(L,K)<=.01:
+            obs.append({"Q":q,"status":"outside plotted domain","expected":[L,K],"displayed":row})
+            continue
+        actual=list(map(float,row[:5]))
+        expected=[q,L,K,K/L,w*L+r*K]
+        for label,x,y,d in zip(["Q","L","K","K/L","C"],actual,expected,[2,3,3,3,2]):
+            close(x,y,d,label)
+        obs.append({"Q":q,"displayed":actual,"expected":expected})
+    assert any(isinstance(x.get("displayed"),list) and "status" not in x for x in obs),"no in-domain results"
+    return {"mode":name,"rows":obs}
+
+def short_cost_case(page,params,mode,targets=(2,5,8)):
+    FC,A,B,C=params
+    page.locator(".rtw-tabs button").nth(mode).click()
+    ranges=page.locator("#root input[type=range]")
+    for i,v in enumerate(params):set_range(ranges.nth(i),v)
+    svg=page.locator('.rtw-main-grid svg[viewBox="0 0 500 290"]').first
+    svg.scroll_into_view_if_needed()
+    box=svg.bounding_box()
+    assert box,"missing graph"
+    obs=[]
+    for target in targets:
+        svg.hover(position={"x":box["width"]*(54+418*target/11)/500,"y":box["height"]*.5})
+        page.wait_for_timeout(100)
+        def val(label):
+            loc=page.locator("#root span").filter(has_text=re.compile("^"+re.escape(label)+"$"))
+            assert loc.count(),f"missing label {label}; page text: {page.locator(chr(35)+chr(114)+chr(111)+chr(111)+chr(116)).inner_text()[-1000:]}"
+            values=loc.evaluate_all(r"(els)=>els.map(e=>e.nextElementSibling?.textContent).filter(t=>t&&/^[-+]?\d+(\.\d+)?$/.test(t))")
+            assert values,f"missing numeric result for {label}"
+            return float(values[0])
+        q=val("Q")
+        # Pointer coordinates are rounded to device pixels.
+        assert abs(q-target)<=.15,f"pointer Q={q}, target={target}"
+        vc=A*q**3-B*q*q+C*q
+        mc=3*A*q*q-2*B*q+C
+        expected={"TC":FC+vc,"ATC":(FC+vc)/q,"AVC":vc/q}
+        expected.update({"AFC":FC/q} if mode==1 else {"MC":mc})
+        actual={k:val(k) for k in expected}
+        for k in expected:close(actual[k],expected[k],1 if k=="TC" else 2,k)
+        obs.append({"Q":q,"displayed":actual,"expected":expected})
+    return {"parameters":params,"mode":mode,"rows":obs}
+
+def long_cost_case(page):
+    page.locator(".lac-tab").nth(1).click()
+    page.get_by_role("button",name=re.compile("LAC 그리기")).click()
+    page.get_by_role("button",name=re.compile("일시정지")).click()
+    svg=page.locator('#root svg[viewBox="0 0 860 400"]')
+    assert svg.count()==1,"unexpected envelope graph count"
+    svg.scroll_into_view_if_needed()
+    box=svg.bounding_box()
+    assert box,"missing envelope graph"
+    obs=[]
+    for target in [4,6,9]:
+        svg.hover(position={"x":box["width"]*(70+746*target/12)/860,"y":box["height"]*.5})
+        page.wait_for_timeout(100)
+        match=re.search(r"Q=(\d+(?:\.\d+)?):\s*LAC=(\d+(?:\.\d+)?)",page.locator("#root").inner_text())
+        assert match,"missing LAC hover output"
+        q,actual=map(float,match.groups())
+        assert abs(q-target)<=.15,f"pointer Q={q}, target={target}"
+        expected=min(.03*(q-center)**2+.14*(k-4)**2+1.5 for k,center in [(1,7),(3,11.5),(6,18)])
+        close(actual,expected,3,"lower envelope")
+        obs.append({"Q":q,"displayed":actual,"expected":expected})
+    return {"selected_K":[1,3,6],"rows":obs}
+
+def phase2(browser):
+    file="expansion-path-homothetic.html"
+    page,errors=load(browser,file)
+    for mode in range(4):
+        for params in [(.5,.5,2,3,1),(.4,.6,3,2,1.5)]:
+            check(file,f"transform {mode}, {params}",lambda mode=mode,params=params:homothetic_case(page,mode,params))
+    check(file,"browser errors",lambda:assert_no_errors(errors))
+    page.close()
+    file="expansion-path-nonhomothetic.html"
+    page,errors=load(browser,file)
+    for mode in range(3):
+        check(file,f"nonhomothetic model {mode}",lambda mode=mode:nonhomothetic_case(page,mode))
+    check(file,"browser errors",lambda:assert_no_errors(errors))
+    page.close()
+    file="short-run-cost.html"
+    page,errors=load(browser,file)
+    for params in [(100,1,9,30),(80,1.5,6,40)]:
+        for mode in [1,2]:
+            check(file,f"cost mode {mode}, {params}",lambda mode=mode,params=params:short_cost_case(page,params,mode))
+    check(file,"browser errors",lambda:assert_no_errors(errors))
+    page.close()
+    file="long-run-cost.html"
+    page=browser.new_page(viewport={"width":1366,"height":768})
+    errors=[]
+    page.on("pageerror",lambda exc:errors.append(str(exc)))
+    page.goto(URL+"/"+file,wait_until="domcontentloaded")
+    page.locator(".lac-tab").first.wait_for()
+    page.locator("#compact-toggle").click()
+    check(file,"discrete SAC envelope",lambda:long_cost_case(page))
+    check(file,"browser errors",lambda:assert_no_errors(errors))
+    page.close()
+
+
+def cost_boundary_case(page):
+    ranges=page.locator("#root input[type=range]")
+    page.locator(".rtw-tabs button").nth(2).click()
+    # Start from a fresh default state; move C to its admissible minimum.
+    set_range(ranges.nth(0),100)
+    set_range(ranges.nth(3),27)
+    def state():
+        values=[float(ranges.nth(i).input_value()) for i in range(4)]
+        _,a,b,c=values
+        assert c+1e-9>=b*b/(3*a),f"inadmissible state {values}"
+        return values
+    assert state()==[100,1,9,27]
+    assert float(ranges.nth(1).get_attribute("min"))==1
+    assert float(ranges.nth(2).get_attribute("max"))==9
+    assert float(ranges.nth(3).get_attribute("min"))==27
+    obs=short_cost_case(page,(100,1,9,27),2,targets=[2,3,5,8])
+    zero=obs["rows"][1]
+    assert zero["Q"]==3 and zero["displayed"]["MC"]==0
+    transitions=[]
+    # Real keyboard interaction at the linked slider bounds.
+    for index,key in [(1,"Home"),(2,"End"),(3,"Home"),(3,"End"),(1,"Home"),(2,"End"),(2,"Home"),(3,"Home"),(1,"End")]:
+        loc=ranges.nth(index)
+        loc.focus()
+        loc.press(key)
+        page.wait_for_timeout(80)
+        transitions.append({"control":index,"key":key,"values":state()})
+    return {"boundary_outputs":obs,"transitions":transitions}
+
+def choose_steps(page,steps):
+    for step in steps:
+        page.get_by_role("button",name=re.compile("^"+step)).click()
+        page.wait_for_timeout(900)
+
+def read_effects(page):
+    result={}
+    for label,key in [("대체효과 SE","SE"),("소득효과 IE","IE"),("가격효과 PE","PE")]:
+        loc=page.get_by_text(label,exact=True)
+        assert loc.count()==1,f"missing or ambiguous {label}"
+        val=loc.evaluate(r"""e=>{let t=e.parentElement.innerText;return t.match(/[-+]?\d+(?:\.\d+)?/)?.[0]}""")
+        assert val is not None,f"missing value for {label}"
+        result[key]=float(val)
+    return result
+
+def compare_effects(actual,expected):
+    for k,v in expected.items():close(actual[k],v,3,k)
+    return {"displayed":actual,"expected":expected}
+
+def giffen_case(page,params):
+    A,B,M,px,py,ratio=params
+    ranges=page.locator("#root input[type=range]")
+    for i,v in enumerate(params):set_range(ranges.nth(i),v)
+    pnew=px*ratio
+    assert 0<px<py and 0<pnew<py
+    # Independently maximize the piecewise-linear utility on the budget.
+    # Candidate points: both endpoints and the intersection of the two pieces.
+    def optimum(p):
+        def y(x):return (M-p*x)/py
+        def utility(x):return min(y(x)+B,A*(x+y(x)))
+        kink=(B+(1-A)*M/py)/(A+(1-A)*p/py)
+        candidates=[0,M/p]
+        if 0<kink<M/p:candidates.append(kink)
+        best=max(candidates,key=utility)
+        assert best==kink and all(utility(best)>utility(x)+1e-9 for x in candidates if x!=best)
+        return best
+    x1,x3=optimum(px),optimum(pnew)
+    # At these strict interior kinks the Hicks optimum is the same bundle.
+    choose_steps(page,["①","②","③"])
+    obs=compare_effects(read_effects(page),{"SE":0,"IE":x3-x1,"PE":x3-x1})
+    text=page.locator("#root").inner_text()
+    m=re.search(r"∂x/∂Pₓ\s*=\s*([-+]?\d+\.\d+)",text)
+    assert m,"missing price derivative"
+    # Finite-difference check independent of the page's derivative expression.
+    eps=1e-4
+    derivative=(optimum(px+eps)-optimum(px-eps))/(2*eps)
+    close(float(m.group(1)),derivative,3,"price derivative")
+    return {"parameters":params,"x1":x1,"x3":x3,"price_derivative":derivative,**obs}
+
+def golden_max(fn,lo,hi):
+    # Numerical optimization of a concave objective on a closed interval.
+    for _ in range(100):
+        a=lo+(hi-lo)/3
+        b=hi-(hi-lo)/3
+        if fn(a)<fn(b):lo=a
+        else:hi=b
+    return (lo+hi)/2
+
+def inferior_case(page,params):
+    theta,M,px,py,ratio=params
+    ranges=page.locator("#root input[type=range]")
+    for i,v in enumerate(params):set_range(ranges.nth(i),v)
+    pnew=px*ratio
+    def marshall(p):
+        def utility(y):return math.log((M-py*y)/p+y)+theta*y
+        y=golden_max(utility,0,M/py)
+        return (M-py*y)/p,y
+    x1,y1=marshall(px)
+    x3,y3=marshall(pnew)
+    assert min(x1,y1)>1e-5,"test requires initial interior Marshallian solution"
+    U=math.log(x1+y1)+theta*y1
+    ymax=bisect_increasing(lambda y:y*math.exp(theta*y),math.exp(U))
+    def x_at(y):return math.exp(U-theta*y)-y
+    def neg_cost(y):return -(pnew*x_at(y)+py*y)
+    y2=golden_max(neg_cost,0,ymax)
+    x2=x_at(y2)
+    choose_steps(page,["①","②","③"])
+    obs=compare_effects(read_effects(page),{"SE":x2-x1,"IE":x3-x2,"PE":x3-x1})
+    return {"parameters":params,"bundles":[[x1,y1],[x2,y2],[x3,y3]],**obs}
+
+def hicks_slutsky_case(page,params):
+    M,px,py,alpha,beta,ratio=params
+    ranges=page.locator("#root input[type=range]")
+    for i,v in enumerate(params):set_range(ranges.nth(i),v)
+    pnew=px*ratio
+    share=alpha/(alpha+beta)
+    x1,y1=share*M/px,(1-share)*M/py
+    x3=share*M/pnew
+    # Expenditure function from Cobb-Douglas cost shares.
+    U=x1**alpha*y1**beta
+    EH=(U/((share/pnew)**alpha*((1-share)/py)**beta))**(1/(alpha+beta))
+    x2=share*EH/pnew
+    ES=pnew*x1+py*y1
+    x4=share*ES/pnew
+    expected={"SE_H":x2-x1,"IE_H":x3-x2,"SE_S":x4-x1,"IE_S":x3-x4}
+    choose_steps(page,["①","②","③","④"])
+    text=page.locator("#root").inner_text()
+    actual={}
+    for key in expected:
+        m=re.search(r"\b"+key+r":\s*([-+]?\d+\.\d+)",text)
+        assert m,f"missing {key}"
+        actual[key]=float(m.group(1))
+    obs=compare_effects(actual,expected)
+    close(actual["SE_H"]+actual["IE_H"],x3-x1,2,"Hicks total")
+    close(actual["SE_S"]+actual["IE_S"],x3-x1,2,"Slutsky total")
+    return {"parameters":params,"PE":x3-x1,"Hicks_expenditure":EH,"Slutsky_expenditure":ES,**obs}
+
+def invalid_recovery(page,file):
+    ranges=page.locator("#root input[type=range]")
+    price=ranges.nth(3 if file=="giffen-good.html" else 2)
+    original=float(price.input_value())
+    set_range(price,4)
+    assert page.get_by_text("분석 범위 밖:",exact=False).is_visible()
+    assert not page.locator(".hs-main>div").first.is_visible()
+    assert page.get_by_role("button",name=re.compile("^①")).is_disabled()
+    set_range(price,original)
+    assert page.locator(".hs-main>div").first.is_visible()
+    assert page.get_by_role("button",name=re.compile("^①")).is_enabled()
+    return {"invalid_hidden":True,"recovered":True}
+
+def phase3(browser):
+    suites=[
+        ("giffen-good.html",giffen_case,[(1.5,5,24,3,4,.5),(1.6,6,24,3,4,.8),(1.5,5,24,3,4,1.1),(1.5,5,24,3,4,1.)]),
+        ("inferior-good.html",inferior_case,[(.15,20,2,4,.8),(.15,20,2,4,.9),(.15,20,2,4,1.1),(.15,20,2,4,1.),(.15,20,2,4,.65),(.15,20,2,4,1.3)]),
+        ("hicks-slutsky.html",hicks_slutsky_case,[(40,4,4,.4,.6,.5),(40,4,4,.4,.6,1.5),(40,4,4,.4,.6,1.)])
+    ]
+    for file,fn,cases in suites:
+        for params in cases:
+            page,errors=load(browser,file)
+            def run():
+                obs=fn(page,params)
+                assert_no_errors(errors)
+                return obs
+            check(file,f"consumer choice {params}",run)
+            page.close()
+    for file in ["giffen-good.html","inferior-good.html"]:
+        page,errors=load(browser,file)
+        check(file,"invalid parameter recovery",lambda:invalid_recovery(page,file))
+        check(file,"recovery browser errors",lambda:assert_no_errors(errors))
+        page.close()
+
+
+def open_box(browser,file):
+    page=browser.new_page(viewport={"width":1366,"height":768})
+    errors=[]
+    page.on("pageerror",lambda exc:errors.append(str(exc)))
+    page.goto(URL+"/"+file,wait_until="domcontentloaded",timeout=20000)
+    page.get_by_role("button",name=re.compile("^①")).first.wait_for()
+    page.locator("#compact-toggle").click()
+    page.wait_for_timeout(150)
+    return page,errors
+
+def info_pair(page,label):
+    loc=page.get_by_text(label,exact=True)
+    assert loc.count()==1,f"ambiguous or missing {label}"
+    value=loc.evaluate("e=>e.nextElementSibling.textContent")
+    return [float(x) for x in re.findall(r"[-+]?\d+(?:\.\d+)?",value)]
+
+def box_contract(a,b,x,W=20,H=20):
+    # Solve equality of marginal utility/product ratios.
+    p,q=a/(1-a),b/(1-b)
+    return q*H*x/(p*(W-x)+q*x)
+
+def box_trade_case(page,production):
+    a,b=(.75,.25) if production else (.65,.35)
+    labels=("사과생산: 노동/자본","옷생산: 노동/자본") if production else ("철수: 사과/옷","영희: 사과/옷")
+    start=info_pair(page,labels[0])
+    page.get_by_role("button",name=re.compile("중간 지점")).click()
+    confirm=page.get_by_role("button",name=re.compile("확정 → 다음 라운드"))
+    page.wait_for_timeout(2000)
+    assert confirm.is_enabled(),"mutual improvement cannot be confirmed"
+    x,y=info_pair(page,labels[0])
+    xb,yb=info_pair(page,labels[1])
+    assert abs(x+xb-20)<=.011 and abs(y+yb-20)<=.011,"resource totals"
+    # Displayed x,y are rounded; bound the true contract ordinate.
+    assert box_contract(a,b,x-.005)-.005<=y<=box_contract(a,b,x+.005)+.005
+    def u(x,y,a):return x**a*y**(1-a)
+    assert u(x,y,a)>u(*start,a)+.01
+    assert u(xb,yb,b)>u(20-start[0],20-start[1],b)+.01
+    confirm.click()
+    page.wait_for_timeout(500)
+    assert info_pair(page,"현재 라운드")==[1],"confirm must advance from round 0 to 1"
+    page.get_by_role("button",name=re.compile("한 라운드 되돌리기")).click()
+    assert info_pair(page,"현재 라운드")==[0],"undo must restore round 0"
+    return {"initial":start,"improved":[x,y],"other":[xb,yb]}
+
+def box_curve_case(page,production):
+    a,b=(.75,.25) if production else (.65,.35)
+    page.get_by_role("button",name=re.compile("^② 계약곡선")).click()
+    page.get_by_role("button",name=re.compile("전체 계약곡선 보기")).click()
+    loc=page.locator("#root input[type=range]")
+    obs=[]
+    for x in [.3,5,10,15,19.7]:
+        set_range(loc,x)
+        y=box_contract(a,b,x)
+        expected=a/(1-a)*y/x
+        txt=page.locator("#root").inner_text()
+        prefix="RTS" if production else "MRS"
+        names=["사과생산","옷생산"] if production else ["철수","영희"]
+        actual=[]
+        for name in names:
+            m=re.search(prefix+r"\s*"+name+r"\s*=\s*(\d+\.\d+)",txt)
+            assert m,f"missing {prefix} {name}"
+            v=float(m.group(1));close(v,expected,4,name);actual.append(v)
+        obs.append({"x":x,"y":y,"common_rate":expected,"displayed":actual})
+    return obs
+
+def ppf_case(page,n):
+    ranges=page.locator("#root input[type=range]")
+    set_range(ranges.nth(0),n)
+    set_range(ranges.nth(1),20)
+    set_range(ranges.nth(2),20)
+    text=page.locator("#root").inner_text()
+    m=re.search(r"AX\s*=\s*(\d+\.\d+)",text)
+    assert m,"missing displayed technology exponent"
+    a=float(m.group(1))
+    L,K=info_pair(page,"Lx,Kx")
+    X,Y=info_pair(page,"Qx,Qy")
+    mrt=info_pair(page,"MRT")[0]
+    close(L,10,2,"labor allocation")
+    # Recover the feasible range induced by the 3-decimal display of AX.
+    candidates=[]
+    for alpha in [a-.0005,a,a+.0005]:
+        k=box_contract(alpha,1-alpha,10)
+        qx=10**alpha*k**(1-alpha)
+        qy=10**(1-alpha)*(20-k)**alpha
+        # Marginal product ratio, not a numerical derivative of the page PPF.
+        slope=(1-alpha)/alpha*qy/qx
+        candidates.append([k,qx,qy,slope])
+    for j,(v,label) in enumerate(zip([K,X,Y,mrt],["Kx","Qx","Qy","MRT"])):
+        lo=min(z[j] for z in candidates);hi=max(z[j] for z in candidates)
+        tol=.00501 if j<3 else .002
+        assert lo-tol<=v<=hi+tol,f"{label}={v}, expected range {lo}..{hi}"
+    return {"n":n,"AX":a,"allocation":[L,K],"output":[X,Y],"MRT":mrt}
+
+def asymmetric_ppf_case(page,n,xmax,ymax):
+    ranges=page.locator("#root input[type=range]")
+    for j,value in enumerate([n,xmax,ymax]):
+        set_range(ranges.nth(j),value)
+    txt=page.locator("#root").inner_text()
+    a=float(re.search(r"AX\s*=\s*(\d+\.\d+)",txt).group(1))
+    L,K=info_pair(page,"Lx,Kx")
+    X,Y=info_pair(page,"Qx,Qy")
+    mrt=info_pair(page,"MRT")[0]
+    # Independent normalized production and marginal product ratio at Lx/LT=1/2.
+    # Recover AX from the target normalized half-output PPF, not the rounded UI.
+    def kfrac(l,a):
+        return (1-a)**2*l/(a*a*(1-l)+(1-a)**2*l)
+    def half(a):
+        lo,hi=0.,1.
+        for _ in range(65):
+            l=(lo+hi)/2
+            if l**a*kfrac(l,a)**(1-a)<.5:lo=l
+            else:hi=l
+        l=(lo+hi)/2
+        return (1-l)**(1-a)*(1-kfrac(l,a))**a
+    target=(1-.5**n)**(1/n)
+    lo,hi=.5,.995
+    for _ in range(65):
+        m=(lo+hi)/2
+        if half(m)<target:lo=m
+        else:hi=m
+    alpha=(lo+hi)/2
+    close(a,alpha,3,"AX")
+    det=2*alpha-1
+    LT=math.exp((alpha*math.log(xmax)-(1-alpha)*math.log(ymax))/det)
+    KT=math.exp((alpha*math.log(ymax)-(1-alpha)*math.log(xmax))/det)
+    k=kfrac(.5,alpha)
+    qx=xmax*.5**alpha*k**(1-alpha)
+    qy=ymax*.5**(1-alpha)*(1-k)**alpha
+    for v,e,d,label in [(L,LT/2,2,"Lx"),(K,KT*k,2,"Kx"),(X,qx,2,"Qx"),(Y,qy,2,"Qy"),(mrt,(1-alpha)/alpha*qy/qx,3,"MRT")]:
+        close(v,e,d,label)
+    # Verify the allocation and resource-box outline remain within the SVG.
+    svg=page.locator("#root svg").first
+    geometry=svg.evaluate("""el=>{const r=Array.from(el.querySelectorAll('rect')).find(r=>r.getAttribute('stroke-width')==='1.6');return r?{x:+r.getAttribute('x'),y:+r.getAttribute('y'),w:+r.getAttribute('width'),h:+r.getAttribute('height')}:null}""")
+    assert geometry and geometry["x"]>=0 and geometry["y"]>=0 and geometry["x"]+geometry["w"]<=480 and geometry["y"]+geometry["h"]<=460, str(geometry)
+    return {"n":n,"intercepts":[xmax,ymax],"factor_totals":[LT,KT],"output":[X,Y],"MRT":mrt}
+
+def economy_convergence(page):
+    page.get_by_role("button",name=re.compile("^② MRT")).click()
+    initial=info_pair(page,"차이 |MRT−MRS|")[0]
+    button=page.get_by_role("button",name=re.compile("자동으로 균형 찾기"))
+    if button.is_enabled():
+        button.click()
+        page.get_by_text("MRT ≈ MRS — 효율조건에 근접",exact=False).wait_for(timeout=35000)
+        page.wait_for_timeout(500)
+    X,Y=info_pair(page,"Qx,Qy")
+    mrt=info_pair(page,"MRT")[0]
+    mrs=info_pair(page,"MRS(중간점)")[0]
+    gap=info_pair(page,"차이 |MRT−MRS|")[0]
+    assert X>0 and Y>0
+    assert gap<=.005*max(mrt,mrs,.1)+.001
+    assert gap<=initial+.001
+    # Independently find the individually rational contract interval in
+    # normalized coordinates; compare its midpoint's common MRS.
+    a,b=.65,.35
+    u0=.30**a*.66**(1-a)
+    v0=.70**b*.34**(1-b)
+    def u(x):
+        y=box_contract(a,b,x,1,1)
+        return x**a*y**(1-a)
+    def v(x):
+        y=box_contract(a,b,x,1,1)
+        return (1-x)**b*(1-y)**(1-b)
+    def root(fn,target,increasing):
+        lo,hi=0.,1.
+        for _ in range(70):
+            mid=(lo+hi)/2
+            if (fn(mid)<target)==increasing:lo=mid
+            else:hi=mid
+        return (lo+hi)/2
+    low,high=root(u,u0,True),root(v,v0,False)
+    assert low<high
+    cx=(low+high)/2
+    expected=a/(1-a)*box_contract(a,b,cx,1,1)/cx*Y/X
+    # Allow only display rounding of Qx, Qy and MRS.
+    assert abs(mrs-expected)<=.00051+expected*(.005/max(X-.005,.001)+.005/max(Y-.005,.001)),f"MRS {mrs}, exact midpoint {expected}"
+    return {"initial_gap":initial,"final_gap":gap,"output":[X,Y],"MRT":mrt,"MRS":mrs,"exact_midpoint_MRS":expected}
+
+def phase4(browser):
+    for file,production in [("edgeworth-exchange.html",False),("edgeworth-production.html",True)]:
+        page,errors=open_box(browser,file)
+        check(file,"mutual improvement, feasibility and undo",lambda:box_trade_case(page,production))
+        check(file,"contract curve five interior allocations",lambda:box_curve_case(page,production))
+        check(file,"browser errors",lambda:assert_no_errors(errors))
+        page.close()
+    file="economy-wide-efficiency.html"
+    page,errors=open_box(browser,file)
+    for n in [2,3,5]:
+        check(file,f"symmetric PPF n={n}",lambda n=n:ppf_case(page,n))
+    for n,x,y in [(1.1,30,6),(1.1,6,30),(2,30,10),(5,10,30)]:
+        check(file,f"asymmetric PPF n={n}, intercepts={x}/{y}",lambda n=n,x=x,y=y:asymmetric_ppf_case(page,n,x,y))
+    check(file,"MRT-MRS convergence and independent midpoint",lambda:economy_convergence(page))
+    check(file,"browser errors",lambda:assert_no_errors(errors))
+    page.close()
+
+def assert_no_errors(errors):
+    assert not errors, str(errors)
+    return {"errors":errors}
+
+try:
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=True,args=["--no-sandbox"])
+        file = "expansion-path-cobb-douglas.html"
+        page, errors = load(browser,file)
+        for params in [(.5,.5,2,3,1),(.3,.4,4,2,1.5),(.7,.6,1.5,4,2)]:
+            check(file,f"cost minimization {params}",lambda params=params:cobb_case(page,params))
+        check(file,"browser errors",lambda: assert_no_errors(errors))
+        page.close()
+        for file in ["production-surface.html","utility-surface.html"]:
+            page, errors = load(browser,file)
+            for mode,(h,A) in enumerate([(1,4),(.6,7.5),(2,.8)]):
+                for level in [4,8,12]:
+                    check(file,f"h={h}, level={level}",lambda mode=mode,h=h,A=A,level=level:surface_case(page,file,mode,h,A,level))
+            check(file,"browser errors",lambda: assert_no_errors(errors))
+            page.close()
+        phase2(browser)
+        file="short-run-cost.html"
+        page,errors=load(browser,file)
+        check(file,"linked parameter boundaries",lambda:cost_boundary_case(page))
+        check(file,"boundary browser errors",lambda:assert_no_errors(errors))
+        page.close()
+        phase3(browser)
+        phase4(browser)
+        browser.close()
+finally:
+    server.shutdown()
+    (OUT/"model-report.json").write_text(json.dumps(results,ensure_ascii=False,indent=2),encoding="utf-8")
+    print(json.dumps(results,ensure_ascii=False,indent=2))
+    failed = sum(r["status"]=="fail" for r in results)
+    print(f"MODEL QA: {len(results)} cases, {failed} failed.")
+raise SystemExit(bool(failed))
