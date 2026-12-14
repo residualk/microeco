@@ -13,3 +13,9 @@ Run `python qa/verify_models.py` from the repository root with Playwright Chromi
 - Long-run costs: one case blocked by pointer targeting.
 - Total: 36/44 passed; UI smoke 56/56. Test-only fix e68783ed25f439d7dee6e1540bdb28e4536b7331 normalizes range values and selects plot SVGs by viewBox. Re-run required; numerical tolerance unchanged.
 - Pending model decision: enforce C >= B^2/(3A) for cubic variable costs with A>0, B>0, instead of independent clipping of VC and MC. No application code changed yet. Preserve original defaults and explain linked slider constraints. Translog stationary points are not a certification of global cost minimization.
+
+## Phase 2 verified and phase 3 added
+- Run 49236693788: UI 56/56, numerical 44/44. Short and long cost pointer mapping fixed in d241203 and 82c594d. Short cost linked bounds enforce C >= B^2/(3A), separate VC/MC clipping removed.
+- Commit 6f1ee65: two additional short-cost boundary checks (including keyboard transitions and MC=0), seven consumer-choice cases (Giffen 2, inferior 2, Hicks/Slutsky 3). Total 53 cases. Await actual execution.
+- Giffen independent piecewise utility maximization requires strict interior kink and Px<Py; inferior independent constrained numerical optimization includes compensated corner if selected. Hicks/Slutsky uses independent expenditure function. Representative cases only, not full parameter-domain certification.
+- Source review pending: Giffen default Px=Py makes a kink not necessarily a unique optimum; invalid new interior solution must not silently become zero demand. Inferior compensated optimum also needs x=0 corner handling and conditional sign explanations for price increases or corner transitions. These issues have not been modified or certified by the new tests.
