@@ -53,56 +53,41 @@ function clampPoint(p) {
 function dist(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }
 
 /* ---- 렌즈(상호개선영역) 탐색: 임의의 기준점에 대해 일반적으로 동작 ---- */
-function findLensInfo(ref) {
-  const kA = UA(ref.x, ref.y), kE = UE(ref.x, ref.y);
-  const f = x => icA_y(x, kA) - icE_y(x, kE);
-  const d = 0.02 * W;
-  let dir = 0;
-  if (f(Math.min(W - EPS, ref.x + d)) < -1e-9) dir = 1;
-  else if (f(Math.max(EPS, ref.x - d)) < -1e-9) dir = -1;
-  if (dir === 0) return { exists: false, kA, kE };
-
-  const end = dir > 0 ? W - EPS : EPS;
-  const N = 400;
-  let prevX = ref.x, prevF = f(ref.x), closeX = end;
-  for (let i = 1; i <= N; i++) {
-    const x = ref.x + (end - ref.x) * i / N;
-    const fx = f(x);
-    if (prevF < 0 && fx >= 0) {
-      let lo = prevX, hi = x;
-      for (let k = 0; k < 60; k++) {
-        const mid = (lo + hi) / 2;
-        if (f(mid) < 0) lo = mid; else hi = mid;
-      }
-      closeX = (lo + hi) / 2;
-      break;
+// Along the Cobb-Douglas contract curve UA increases and UE decreases.
+// Solve each reservation utility separately, rather than sample a fixed grid.
+function reservationInterval(kA, kE) {
+  const root = (fn, target, increasing) => {
+    let lo = 0, hi = W;
+    for (let i = 0; i < 64; i++) {
+      const mid = (lo + hi) / 2;
+      if ((fn(mid) < target) === increasing) lo = mid; else hi = mid;
     }
-    prevX = x; prevF = fx;
-  }
-  return { exists: true, dir, kA, kE, closeX };
+    return (lo + hi) / 2;
+  };
+  return [root(x => UA(x, contractY(x)), kA, true),
+          root(x => UE(x, contractY(x)), kE, false)];
 }
 
-/* ---- 렌즈 내부에서 계약곡선이 실제로 지나가는 구간(들)을 찾는다 ---- */
+function findLensInfo(ref) {
+  const kA = UA(ref.x, ref.y), kE = UE(ref.x, ref.y);
+  const [lo, hi] = reservationInterval(kA, kE);
+  if (hi - lo <= 1e-10 * W) return { exists: false, kA, kE };
+  const mid = (lo + hi) / 2;
+  const dir = mid > ref.x ? 1 : -1;
+  const f = x => icA_y(x, kA) - icE_y(x, kE);
+  // Midpoint is strictly individually rational. Bracket the second
+  // intersection on the side away from the initial allocation.
+  let inside = mid, outside = dir > 0 ? W - EPS : EPS;
+  for (let i = 0; i < 64; i++) {
+    const x = (inside + outside) / 2;
+    if (f(x) < 0) inside = x; else outside = x;
+  }
+  return { exists: true, dir, kA, kE, closeX: (inside + outside) / 2, interval: [lo, hi] };
+}
+
 function findReachableSegment(ref, lensInfo) {
   if (!lensInfo.exists) return { found: false, hasLens: false };
-  const { kA, kE, closeX } = lensInfo;
-  const lo = Math.min(ref.x, closeX), hi = Math.max(ref.x, closeX);
-  const M = 260;
-  let segs = [], curStart = null;
-  for (let i = 0; i <= M; i++) {
-    const x = lo + (hi - lo) * i / M;
-    if (x <= EPS || x >= W - EPS) continue;
-    const ya = icA_y(x, kA), ye = icE_y(x, kE);
-    const bLo = Math.min(ya, ye), bHi = Math.max(ya, ye);
-    const cy = contractY(x);
-    const inside = cy >= bLo && cy <= bHi;
-    if (inside && curStart === null) curStart = x;
-    if (!inside && curStart !== null) { segs.push([curStart, x]); curStart = null; }
-  }
-  if (curStart !== null) segs.push([curStart, hi]);
-  if (segs.length === 0) return { found: false, hasLens: true };
-  segs.sort((s1, s2) => (s2[1] - s2[0]) - (s1[1] - s1[0]));
-  const [s, e] = segs[0];
+  const [s, e] = lensInfo.interval;
   return { found: true, hasLens: true, widest: [s, e], xMid: (s + e) / 2 };
 }
 
@@ -192,15 +177,15 @@ function mkCurvePath(proj, yFn, x0, x1, N = 140) {
 // (단순히 x축 기준 고정폭을 쓰면 기울기가 가파른 점에서 dx가 작아도 dy가 커져
 //  실제 곡선에서 멀리 벗어나 버리므로, dx = halfLenEuclid/√(1+slope²) 로 보정한다)
 function tangentBracket(px, py, slope, halfLenEuclid) {
-  const norm = Math.sqrt(1 + slope * slope);
-  const dx = halfLenEuclid / norm;
-  let xL = Math.max(EPS, px - dx);
-  let xR = Math.min(W - EPS, px + dx);
-  let yL = py + slope * (xL - px);
-  let yR = py + slope * (xR - px);
-  yL = Math.max(EPS, Math.min(H - EPS, yL));
-  yR = Math.max(EPS, Math.min(H - EPS, yR));
-  return { xL, yL, xR, yR };
+  const dx = halfLenEuclid / Math.hypot(1, slope);
+  const limit = (sign) => {
+    const vx = sign, vy = sign * slope;
+    const xLimit = vx > 0 ? W - EPS - px : px - EPS;
+    const yLimit = vy > 0 ? (H - EPS - py) / vy : vy < 0 ? (EPS - py) / vy : Infinity;
+    return Math.max(0, Math.min(dx, xLimit, yLimit));
+  };
+  const left = limit(-1), right = limit(1);
+  return { xL: px-left, yL: py-slope*left, xR: px+right, yR: py+slope*right };
 }
 
 function mkLensPath(proj, ref, lensInfo) {
@@ -550,8 +535,8 @@ export default function EdgeworthExchange() {
   const fmt = v => v.toFixed(2);
   const verdictColor = verdict.efficient ? T.yellow : verdict.status === "improve" ? T.green
     : verdict.status === "worse" ? T.red : T.muted;
-  const verdictText = verdict.efficient ? "🎉 계약곡선 도달! 더 이상 개선 불가 (파레토 효율적)"
-    : verdict.status === "improve" ? "✅ 파레토 개선 — 둘 다 이전보다 좋아짐 (아직 최적은 아닐 수 있음)"
+  const verdictText = verdict.efficient ? "🎉 계약곡선에 근접 (MRS 차이 2.5% 이내) — 정확한 일치는 계약곡선 위에서"
+    : verdict.status === "improve" ? "✅ 파레토 개선 — 누구도 손해 보지 않고 적어도 한 사람의 효용이 증가"
     : verdict.status === "worse" ? "❌ 누군가 손해 — 거래가 성립하지 않음"
     : "⏸ 아직 거래 전 (현재 기준점과 동일)";
 
@@ -997,14 +982,8 @@ function CurveTab() {
   const tangentLine = useMemo(() => {
     const slope = -mrsA; // dy/dx = -MRS (철수·영희 MRS는 이 점에서 같음)
     const halfLen = (sliderRange[1] - sliderRange[0]) * 0.32;
-    const norm = Math.sqrt(1 + slope * slope);
-    const dx = halfLen / norm, dy = slope * dx;
-    return {
-      x1: Math.max(EPS, Math.min(W - EPS, sliderX - dx)),
-      y1: Math.max(EPS, Math.min(H - EPS, sliderY - dy)),
-      x2: Math.max(EPS, Math.min(W - EPS, sliderX + dx)),
-      y2: Math.max(EPS, Math.min(H - EPS, sliderY + dy)),
-    };
+    const t = tangentBracket(sliderX, sliderY, slope, halfLen);
+    return { x1: t.xL, y1: t.yL, x2: t.xR, y2: t.yR };
   }, [sliderX, sliderY, mrsA, sliderRange]);
 
   return (
