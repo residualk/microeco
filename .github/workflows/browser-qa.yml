@@ -1,7 +1,7 @@
 name: Interactive Lab browser QA
 on:
   push:
-    branches: [ui-compact-pilot]
+    branches: [ui-compact-pilot, 'feature/**']
   workflow_dispatch:
 permissions:
   contents: read

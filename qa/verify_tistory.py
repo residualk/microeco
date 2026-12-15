@@ -24,6 +24,7 @@ try:
         page=ctx.new_page();errors=[];page.on("pageerror",lambda e:errors.append(str(e)))
         page.goto(url+"/templates/tistory-posts.html")
         ids=page.evaluate("DATA.map(d=>d[0])")
+        pilot=set(page.evaluate("typeof PILOT_V12==='undefined'?[]:Object.keys(PILOT_V12)"))
         def coverage():
             assert len(ids)==len(set(ids)) and set(ids)==expected,(ids,expected)
             assert page.locator("#topic option").count()==len(expected)
@@ -34,11 +35,32 @@ try:
             def generate():
                 page.locator("#topic").select_option(str(i))
                 html=page.locator("#code").input_value()
-                parsed=page.evaluate("""html=>{const d=new DOMParser().parseFromString(html,'text/html');return {title:d.querySelector('h2')?.textContent,headings:[...d.querySelectorAll('h3')].map(e=>e.textContent),src:d.querySelector('iframe')?.src,link:d.querySelector('a')?.href,experiments:d.querySelectorAll('ol li').length,script:d.querySelectorAll('script').length,body:d.querySelector('section')?.textContent}}""",html)
+                parsed=page.evaluate("""html=>{const d=new DOMParser().parseFromString(html,'text/html');return {title:d.querySelector('h2')?.textContent,headings:[...d.querySelectorAll('h3')].map(e=>e.textContent),src:d.querySelector('iframe')?.src,link:d.querySelector('a')?.href,experiments:d.querySelectorAll('ol li').length,core:d.querySelectorAll('section > article').length,answers:d.querySelectorAll('article details:not([open])').length,extra:[...d.querySelectorAll('section > details > summary')].map(e=>e.textContent),script:d.querySelectorAll('script').length,body:d.querySelector('section')?.textContent}}""",html)
                 assert parsed["title"]==page.locator("#preview h2").inner_text()
-                assert parsed["headings"]==["학습 목표","조작 방법","추천 실험","복습 질문"]
+                if slug=="insurance-market" and page.evaluate("typeof INSURANCE_V12!=='undefined'"):
+                    assert parsed["headings"]==["핵심 질문","모듈별 강의 실험","다음 질문"]
+                    mods=page.locator("#preview details.insurance-module")
+                    assert mods.count()==8 and parsed["answers"]==16
+                    for j in range(8):
+                        m=mods.nth(j)
+                        assert m.get_attribute("open") is None and m.locator("article").count()==2
+                        m.locator("summary").first.click()
+                        assert m.get_attribute("open") is not None
+                        m.locator("article details summary").first.click()
+                        assert m.locator("article details").first.get_attribute("open") is not None
+                        m.locator("article details summary").first.click()
+                        m.locator("summary").first.click()
+                elif slug in pilot:
+                    assert parsed["headings"]==["핵심 질문","강의 중 핵심 실험","다음 질문"]
+                    assert parsed["core"]==2 and parsed["answers"]>=3 and parsed["extra"]==["학생 자율 실험"]
+                    assert page.locator("#preview article details").first.is_visible()
+                    page.locator("#preview article details summary").first.click()
+                    assert page.locator("#preview article details").first.get_attribute("open") is not None
+                    page.locator("#preview article details summary").first.click()
+                else:
+                    assert parsed["headings"]==["학습 목표","조작 방법","추천 실험","복습 질문"]
                 assert parsed["src"]==parsed["link"]==f"{origin}/{repo}/{slug}.html"
-                assert parsed["experiments"]>=2 and parsed["script"]==1 and len(parsed["body"])>100
+                assert (parsed["answers"] if slug=="insurance-market" and parsed["answers"] else parsed["core"] if slug in pilot else parsed["experiments"])>=2 and parsed["script"]==1 and len(parsed["body"])>100
                 assert not errors,errors
                 snippets[slug]=html
                 return {"experiments":parsed["experiments"],"url":parsed["src"]}
