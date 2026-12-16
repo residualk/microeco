@@ -679,10 +679,10 @@ function UtilityMap({initialMode=0} = {}) {
 /* Basic principle and four-tab shell. Kept identical in the source and standalone bundle. */
 function makeUtilityLab(React, modes, MapPanel) {
   const {createElement: e, useState, useEffect} = React;
-  const stageNames = ["효용곡면", "세 소비묶음", "수평 절단", "평면 투영", "효용 수준 변경"];
+  const stageNames = ["효용곡면", "동일 효용의 소비묶음", "수평 절단", "평면 투영", "효용 수준 변경"];
   const descriptions = [
     "높이는 효용 U(x,y)입니다. 서로 다른 소비묶음이 같은 높이에 있을 수 있을까요?",
-    "A, B, C는 서로 다른 소비묶음이지만 효용함수로 계산한 높이는 모두 같습니다.",
+    "A, B, C는 서로 다른 소비묶음이지만 같은 높이에 놓입니다. 노란 곡선 위의 모든 소비묶음도 같은 효용을 줍니다.",
     "같은 높이의 수평면과 효용곡면이 만나는 교선 위의 모든 점은 동일한 효용을 줍니다.",
     "교선과 세 점을 xy 평면에 수직으로 투영하면 무차별곡선이 됩니다. 세 점만 이은 선이 아니라 같은 효용을 주는 모든 묶음의 집합입니다.",
     "효용 수준이나 세 조합을 바꾸어 보세요. 같은 효용 수준에서 조합은 달라도 하나의 무차별곡선에 놓입니다."
@@ -715,30 +715,8 @@ function makeUtilityLab(React, modes, MapPanel) {
     "@media(max-width:679px){.us-layout{grid-template-columns:minmax(0,1fr)}.us-heading{font-size:17px}.us-tabs button{flex:1 1 42%}.us-steps button{flex:1 1 29%}}",
     "@media(min-width:680px) and (max-width:999px){html.compact.econviz-embedded #root>.us-lab{height:auto!important;overflow:visible!important;display:block!important}}"
   ].join("\n");
-  // Basic-tab camera separates the x and y directions to make the three vertical
-  // projections visually distinct. The original map camera remains unchanged.
-  const projectBasic=(x,y,u)=>({px:280+26*x-24*y,py:340+7.5*(x+y)-8.4*u});
-  const basicSurface=(()=>{
-    const m=modes[0], N=28, cells=[];
-    const path=coords=>coords.map(([x,y,u],i)=>{
-      const p=projectBasic(x,y,u);return (i?"L":"M")+p.px.toFixed(2)+","+p.py.toFixed(2);
-    }).join(" ");
-    for(let i=0;i<N;i++)for(let j=0;j<N;j++){
-      const x=8*i/N,y=8*j/N,w=8/N;
-      const corners=[[x,y],[x+w,y],[x+w,y+w],[x,y+w]];
-      const u=m.ufn(x+w/2,y+w/2);
-      const t=Math.min(1,u/32);
-      cells.push({order:i+j,d:path(corners.map(([a,b])=>[a,b,m.ufn(a,b)]))+"Z",
-        fill:"rgb("+Math.round(26+36*t)+","+Math.round(56+72*t)+","+Math.round(91+67*t)+")"});
-    }
-    cells.sort((a,b)=>a.order-b.order);
-    const grid=[];
-    for(let v=0;v<=8;v++){
-      grid.push(path(Array.from({length:65},(_,i)=>[v,i/8,m.ufn(v,i/8)])));
-      grid.push(path(Array.from({length:65},(_,i)=>[i/8,v,m.ufn(i/8,v)])));
-    }
-    return {cells,grid,floor:path([[0,0,0],[8,0,0],[8,8,0],[0,8,0]])+"Z"};
-  })();
+  // Reuse the linear-homogeneous tab's exact projection, surface, and floor.
+  const basicSurface=modes[0];
   function Basic() {
     const [stage,setStage] = useState(0);
     const [level,setLevel] = useState(8);
@@ -746,7 +724,7 @@ function makeUtilityLab(React, modes, MapPanel) {
     const [playing,setPlaying] = useState(false);
     const mode = modes[0], c=mode.xy_of_k(level), t=Math.sqrt(c);
     const pts=factors[preset].map((k,i)=>({label:"ABC"[i],x:t*k,y:t/k,color:pointColors[i]}));
-    const p3=projectBasic;
+    const p3=mode.proj;
     const p2=(x,y)=>({px:42+x*39,py:337-y*39});
     const xyPath=(project,u)=>Array.from({length:161},(_,i)=>{
       const x=c/8+(8-c/8)*i/160, p=project(x,c/x,u);
@@ -768,18 +746,19 @@ function makeUtilityLab(React, modes, MapPanel) {
     },[playing,stage]);
     const chooseStage=n=>{setPlaying(false);setStage(n);};
     const reset=()=>{setPlaying(false);setStage(0);setLevel(8);setPreset(0);};
-    const o=p3(0,0,0), xx=p3(8.65,0,0), yy=p3(0,8.65,0), uu=p3(0,0,35);
-    const graph3=e("svg",{viewBox:"0 20 560 455",role:"img","aria-label":"3차원 효용곡면과 수평 절단 및 수직 투영"},
-      e("path",{d:basicSurface.floor,fill:"#15233c",stroke:"#738da8"}),
-      basicSurface.cells.map((q,i)=>e("path",{key:"q"+i,d:q.d,fill:q.fill,stroke:q.fill,strokeWidth:.4,opacity:stage>=1?.74:1})),
-      basicSurface.grid.map((d,i)=>e("path",{key:"g"+i,d,fill:"none",stroke:"#b2d1e8",opacity:.33,strokeWidth:.65})),
+    const o=p3(0,0,0), xx=p3(9.8,0,0), yy=p3(0,9.8,0), uu=p3(0,0,35);
+    const graph3=e("svg",{viewBox:"-36 0 560 510",role:"img","aria-label":"3차원 효용곡면과 수평 절단 및 수직 투영"},
+      e("path",{d:basicSurface.floorPath,fill:"#15233c",stroke:"#738da8"}),
+      basicSurface.quads.map((q,i)=>e("path",{key:"q"+i,d:q.d,fill:q.fill,stroke:q.stroke,strokeWidth:.35})),
+      [...basicSurface.gridX,...basicSurface.gridY].map((d,i)=>e("path",{key:"g"+i,d,fill:"none",stroke:"#b2d1e8",opacity:.26,strokeWidth:.65})),
       line(o,xx),line(o,yy),line(o,uu),
-      label(xx,"x",{x:xx.px+4,y:xx.py+12}),label(yy,"y",{x:yy.px-14,y:yy.py+12}),label(uu,"U",{x:uu.px-15}),
-      [2,4,6,8].flatMap(v=>[label(p3(v,0,0),v,{key:"x"+v,y:p3(v,0,0).py+15,fill:"#aabed1",fontSize:12}),label(p3(0,v,0),v,{key:"y"+v,x:p3(0,v,0).px+6,fill:"#aabed1",fontSize:12})]),
+      label(xx,"x",{x:xx.px+4,y:xx.py+12}),label(yy,"y",{x:yy.px+7,y:yy.py-3}),label(uu,"U",{x:uu.px-18,y:uu.py+5}),
+      [2,4,6,8].flatMap(v=>[label(p3(v,0,0),v,{key:"x"+v,y:p3(v,0,0).py+15,fill:"#aabed1",fontSize:12}),label(p3(0,v,0),v,{key:"y"+v,x:p3(0,v,0).px+7,y:p3(0,v,0).py+4,fill:"#aabed1",fontSize:12})]),
       [4,8,12,16,24,30].filter(v=>stage<1||v!==level).map(v=>label(p3(0,0,v),v,{key:"u"+v,x:p3(0,0,v).px-9,textAnchor:"end",fill:"#dbeafe",fontSize:12,stroke:"#0b0f14",strokeWidth:2,paintOrder:"stroke"})),
       stage>=2&&e("path",{"data-testid":"us-plane",d:plane,fill:"#60a5fa",fillOpacity:.15,stroke:"#93c5fd",strokeDasharray:"5 3",strokeWidth:1.4}),
-      stage>=1&&e("g",null,line(p3(0,0,level),p3(0,8,level),{stroke:"#facc15",strokeDasharray:"4 4",opacity:.85}),label(p3(0,0,level),"U = "+level,{x:p3(0,0,level).px-10,y:p3(0,0,level).py-5,textAnchor:"end",fill:"#fde68a",fontWeight:700,stroke:"#0b0f14",strokeWidth:3,paintOrder:"stroke"})),
-      stage>=2&&e("path",{"data-testid":"us-intersection",d:xyPath(p3,level),fill:"none",stroke:"#facc15",strokeWidth:3}),
+      stage>=1&&e("g",null,line(p3(0,0,level),p3(0,8,level),{stroke:"#facc15",strokeDasharray:"4 4",opacity:.85}),line(p3(0,0,level),p3(8,0,level),{stroke:"#facc15",strokeDasharray:"4 4",opacity:.85}),label(p3(0,0,level),"U = "+level,{x:p3(0,0,level).px-10,y:p3(0,0,level).py-5,textAnchor:"end",fill:"#fde68a",fontWeight:700,stroke:"#0b0f14",strokeWidth:3,paintOrder:"stroke"})),
+      stage>=1&&e("path",{d:xyPath(p3,level),fill:"none",stroke:"#0b0f14",strokeWidth:5.5,opacity:.85}),
+      stage>=1&&e("path",{"data-testid":"us-intersection",d:xyPath(p3,level),fill:"none",stroke:"#facc15",strokeWidth:3.2}),
       stage>=3&&e("path",{"data-testid":"us-floor-curve",d:xyPath(p3,0),fill:"none",stroke:"#5eead4",strokeWidth:2.7,strokeDasharray:"6 3"}),
       stage>=3&&pts.map(p=>e("g",{key:"drop"+p.label},
         line(p3(p.x,p.y,level),p3(p.x,p.y,0),{stroke:p.color,strokeWidth:2,strokeDasharray:"5 3","data-testid":"us-drop"}),
@@ -808,7 +787,7 @@ function makeUtilityLab(React, modes, MapPanel) {
         e("thead",null,e("tr",null,["소비묶음","x","y","효용 U"].map(v=>e("th",{key:v,scope:"col"},v)))),
         e("tbody",null,pts.map(p=>e("tr",{key:p.label,"data-x":p.x,"data-y":p.y,"data-u":mode.ufn(p.x,p.y)},
           e("th",{scope:"row",style:{color:p.color}},p.label),e("td",null,f(p.x)),e("td",null,f(p.y)),e("td",null,f(mode.ufn(p.x,p.y))))))),
-      stage>=2&&e("div",{className:"us-formula"}, "U = "+level+"  ⇔  xy = "+f(c)+(stage>=3?"  ⇔  y = "+f(c)+" / x":"")),
+      stage>=1&&e("div",{className:"us-formula"}, "U = "+level+"  ⇔  xy = "+f(c)+(stage>=3?"  ⇔  y = "+f(c)+" / x":"")),
       stage===4&&e("div",{className:"us-level"},e("label",{htmlFor:"us-level"},"효용 수준 U = "+level),e("input",{id:"us-level",type:"range",min:4,max:16,step:4,value:level,onChange:v=>setLevel(Number(v.target.value))}),e("span",null,"4–16"),e("button",{type:"button",onClick:()=>setPreset(p=>(p+1)%factors.length)},"다른 세 조합")),
       e("div",{className:"us-actions"},
         e("button",{type:"button",disabled:stage===0,onClick:()=>chooseStage(stage-1)},"이전 단계"),
