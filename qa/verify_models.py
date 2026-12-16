@@ -51,7 +51,7 @@ def load(browser, file):
     errors = []
     page.on("pageerror", lambda exc: errors.append(str(exc)))
     page.goto(URL+"/"+file, wait_until="domcontentloaded", timeout=20000)
-    if file == "utility-surface.html":
+    if file in ("utility-surface.html", "production-surface.html"):
         page.locator(".us-basic").wait_for()
     else:
         page.locator("#root input[type=range]").first.wait_for()
@@ -89,14 +89,14 @@ def cobb_case(page, params):
     return {"parameters":params,"rows":obs}
 
 
-def utility_source_sync():
+def utility_source_sync(file="utility-surface.html"):
     marker="/* Basic principle and four-tab shell."
     def shared(path):
         content=(ROOT/path).read_text(encoding="utf-8")
         start=content.index(marker)
         end=content.index("\n}",start)+2
         return content[start:end]
-    assert shared("src/utility-surface.jsx")==shared("utility-surface.html")
+    assert shared("src/"+file.replace(".html",".jsx"))==shared(file)
     return {"shared_source_matches_bundle":True}
 
 def utility_basic_case(page, level, preset):
@@ -108,6 +108,7 @@ def utility_basic_case(page, level, preset):
     basic.locator('[data-step="1"]').click()
     assert page.get_by_test_id("us-top-point").count()==3
     assert page.get_by_test_id("us-plane").count()==0
+    assert page.get_by_test_id("us-intersection").count()==1
     basic.locator('[data-step="2"]').click()
     assert page.get_by_test_id("us-plane").count()==1
     assert page.get_by_test_id("us-intersection").count()==1
@@ -753,8 +754,8 @@ try:
         for file in ["production-surface.html","utility-surface.html"]:
             if not wanted(file): continue
             page, errors = load(browser,file)
-            if file=="utility-surface.html":
-                check(file,"shared source and standalone code match",utility_source_sync)
+            if file in ("utility-surface.html", "production-surface.html"):
+                check(file,"shared source and standalone code match",lambda:utility_source_sync(file))
                 for level in [4,8,12,16]:
                     for preset in range(3):
                         check(file,f"basic level={level}, preset={preset}",lambda level=level,preset=preset:utility_basic_case(page,level,preset))
