@@ -10,10 +10,19 @@ import pathlib
 import re
 import threading
 from playwright.sync_api import sync_playwright
+from scope import selected_topics, report_dir
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-OUT = ROOT / "qa-results"
-OUT.mkdir(exist_ok=True)
+OUT = report_dir(ROOT)
+OUT.mkdir(parents=True,exist_ok=True)
+topics=selected_topics(ROOT)
+expected_files={p.name for p in ROOT.glob("*.html") if p.name not in {"index.html","insurance-market.html"}}
+if topics is not None:
+    expected_files={name for name in expected_files if pathlib.Path(name).stem in topics}
+if not expected_files:
+    raise SystemExit("Empty model selection")
+def wanted(file):
+    return file in expected_files
 class Quiet(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *args):
         pass
@@ -324,35 +333,39 @@ def long_cost_case(page):
 
 def phase2(browser):
     file="expansion-path-homothetic.html"
-    page,errors=load(browser,file)
-    for mode in range(4):
-        for params in [(.5,.5,2,3,1),(.4,.6,3,2,1.5)]:
-            check(file,f"transform {mode}, {params}",lambda mode=mode,params=params:homothetic_case(page,mode,params))
-    check(file,"browser errors",lambda:assert_no_errors(errors))
-    page.close()
+    if wanted(file):
+        page,errors=load(browser,file)
+        for mode in range(4):
+            for params in [(.5,.5,2,3,1),(.4,.6,3,2,1.5)]:
+                check(file,f"transform {mode}, {params}",lambda mode=mode,params=params:homothetic_case(page,mode,params))
+        check(file,"browser errors",lambda:assert_no_errors(errors))
+        page.close()
     file="expansion-path-nonhomothetic.html"
-    page,errors=load(browser,file)
-    for mode in range(3):
-        check(file,f"nonhomothetic model {mode}",lambda mode=mode:nonhomothetic_case(page,mode))
-    check(file,"browser errors",lambda:assert_no_errors(errors))
-    page.close()
+    if wanted(file):
+        page,errors=load(browser,file)
+        for mode in range(3):
+            check(file,f"nonhomothetic model {mode}",lambda mode=mode:nonhomothetic_case(page,mode))
+        check(file,"browser errors",lambda:assert_no_errors(errors))
+        page.close()
     file="short-run-cost.html"
-    page,errors=load(browser,file)
-    for params in [(100,1,9,30),(80,1.5,6,40)]:
-        for mode in [1,2]:
-            check(file,f"cost mode {mode}, {params}",lambda mode=mode,params=params:short_cost_case(page,params,mode))
-    check(file,"browser errors",lambda:assert_no_errors(errors))
-    page.close()
+    if wanted(file):
+        page,errors=load(browser,file)
+        for params in [(100,1,9,30),(80,1.5,6,40)]:
+            for mode in [1,2]:
+                check(file,f"cost mode {mode}, {params}",lambda mode=mode,params=params:short_cost_case(page,params,mode))
+        check(file,"browser errors",lambda:assert_no_errors(errors))
+        page.close()
     file="long-run-cost.html"
-    page=browser.new_page(viewport={"width":1366,"height":768})
-    errors=[]
-    page.on("pageerror",lambda exc:errors.append(str(exc)))
-    page.goto(URL+"/"+file,wait_until="domcontentloaded")
-    page.locator(".lac-tab").first.wait_for()
-    page.locator("#compact-toggle").click()
-    check(file,"discrete SAC envelope",lambda:long_cost_case(page))
-    check(file,"browser errors",lambda:assert_no_errors(errors))
-    page.close()
+    if wanted(file):
+        page=browser.new_page(viewport={"width":1366,"height":768})
+        errors=[]
+        page.on("pageerror",lambda exc:errors.append(str(exc)))
+        page.goto(URL+"/"+file,wait_until="domcontentloaded")
+        page.locator(".lac-tab").first.wait_for()
+        page.locator("#compact-toggle").click()
+        check(file,"discrete SAC envelope",lambda:long_cost_case(page))
+        check(file,"browser errors",lambda:assert_no_errors(errors))
+        page.close()
 
 
 def cost_boundary_case(page):
@@ -510,6 +523,7 @@ def phase3(browser):
         ("hicks-slutsky.html",hicks_slutsky_case,[(40,4,4,.4,.6,.5),(40,4,4,.4,.6,1.5),(40,4,4,.4,.6,1.)])
     ]
     for file,fn,cases in suites:
+        if not wanted(file): continue
         for params in cases:
             page,errors=load(browser,file)
             def run():
@@ -519,6 +533,7 @@ def phase3(browser):
             check(file,f"consumer choice {params}",run)
             page.close()
     for file in ["giffen-good.html","inferior-good.html"]:
+        if not wanted(file): continue
         page,errors=load(browser,file)
         check(file,"invalid parameter recovery",lambda:invalid_recovery(page,file))
         check(file,"recovery browser errors",lambda:assert_no_errors(errors))
@@ -704,20 +719,22 @@ def economy_convergence(page):
 
 def phase4(browser):
     for file,production in [("edgeworth-exchange.html",False),("edgeworth-production.html",True)]:
+        if not wanted(file): continue
         page,errors=open_box(browser,file)
         check(file,"mutual improvement, feasibility and undo",lambda:box_trade_case(page,production))
         check(file,"contract curve five interior allocations",lambda:box_curve_case(page,production))
         check(file,"browser errors",lambda:assert_no_errors(errors))
         page.close()
     file="economy-wide-efficiency.html"
-    page,errors=open_box(browser,file)
-    for n in [2,3,5]:
-        check(file,f"symmetric PPF n={n}",lambda n=n:ppf_case(page,n))
-    for n,x,y in [(1.1,30,6),(1.1,6,30),(2,30,10),(5,10,30)]:
-        check(file,f"asymmetric PPF n={n}, intercepts={x}/{y}",lambda n=n,x=x,y=y:asymmetric_ppf_case(page,n,x,y))
-    check(file,"MRT-MRS convergence and independent midpoint",lambda:economy_convergence(page))
-    check(file,"browser errors",lambda:assert_no_errors(errors))
-    page.close()
+    if wanted(file):
+        page,errors=open_box(browser,file)
+        for n in [2,3,5]:
+            check(file,f"symmetric PPF n={n}",lambda n=n:ppf_case(page,n))
+        for n,x,y in [(1.1,30,6),(1.1,6,30),(2,30,10),(5,10,30)]:
+            check(file,f"asymmetric PPF n={n}, intercepts={x}/{y}",lambda n=n,x=x,y=y:asymmetric_ppf_case(page,n,x,y))
+        check(file,"MRT-MRS convergence and independent midpoint",lambda:economy_convergence(page))
+        check(file,"browser errors",lambda:assert_no_errors(errors))
+        page.close()
 
 def assert_no_errors(errors):
     assert not errors, str(errors)
@@ -727,12 +744,14 @@ try:
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True,args=["--no-sandbox"])
         file = "expansion-path-cobb-douglas.html"
-        page, errors = load(browser,file)
-        for params in [(.5,.5,2,3,1),(.3,.4,4,2,1.5),(.7,.6,1.5,4,2)]:
-            check(file,f"cost minimization {params}",lambda params=params:cobb_case(page,params))
-        check(file,"browser errors",lambda: assert_no_errors(errors))
-        page.close()
+        if wanted(file):
+            page, errors = load(browser,file)
+            for params in [(.5,.5,2,3,1),(.3,.4,4,2,1.5),(.7,.6,1.5,4,2)]:
+                check(file,f"cost minimization {params}",lambda params=params:cobb_case(page,params))
+            check(file,"browser errors",lambda: assert_no_errors(errors))
+            page.close()
         for file in ["production-surface.html","utility-surface.html"]:
+            if not wanted(file): continue
             page, errors = load(browser,file)
             if file=="utility-surface.html":
                 check(file,"shared source and standalone code match",utility_source_sync)
@@ -747,10 +766,11 @@ try:
             page.close()
         phase2(browser)
         file="short-run-cost.html"
-        page,errors=load(browser,file)
-        check(file,"linked parameter boundaries",lambda:cost_boundary_case(page))
-        check(file,"boundary browser errors",lambda:assert_no_errors(errors))
-        page.close()
+        if wanted(file):
+            page,errors=load(browser,file)
+            check(file,"linked parameter boundaries",lambda:cost_boundary_case(page))
+            check(file,"boundary browser errors",lambda:assert_no_errors(errors))
+            page.close()
         phase3(browser)
         phase4(browser)
         browser.close()
@@ -760,4 +780,7 @@ finally:
     print(json.dumps(results,ensure_ascii=False,indent=2))
     failed = sum(r["status"]=="fail" for r in results)
     print(f"MODEL QA: {len(results)} cases, {failed} failed.")
-raise SystemExit(bool(failed))
+actual_files={r["file"] for r in results}
+if actual_files!=expected_files:
+    print("MODEL COVERAGE MISMATCH", sorted(expected_files-actual_files), sorted(actual_files-expected_files))
+raise SystemExit(bool(failed) or not results or actual_files!=expected_files)

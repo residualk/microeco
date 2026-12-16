@@ -5,7 +5,7 @@
 
 - **[신규 시뮬레이터 개발 절차서 v1.1](NEW-LAB-WORKFLOW.md)** — 신규 개발 착수 시 우선 참조
 
-- [제작·검수 표준 v1.2](templates/DESIGN-GUIDE.md)
+- [제작·검수 표준 v1.3](templates/DESIGN-GUIDE.md)
 - [신규 시뮬레이터 템플릿](templates/microeco-template.html)
 - [티스토리 게시물 제작기](templates/tistory-posts.html)
 - [티스토리 게시물 HTML 예제](templates/tistory-post-example.html)

@@ -3,10 +3,12 @@ The public Pages origin is simulated locally; no public deployment is needed.
 """
 import json, pathlib, threading, http.server, socketserver
 from playwright.sync_api import sync_playwright
+from scope import selected_topics, report_dir
 ROOT=pathlib.Path.cwd()
-OUT=ROOT/"qa-results";OUT.mkdir(exist_ok=True)
+OUT=report_dir(ROOT);OUT.mkdir(parents=True,exist_ok=True)
 repo="microeco" if (ROOT/"insurance-market.html").exists() else "ecodpa"
 expected={p.stem for p in ROOT.glob("*.html") if p.stem!="index"}
+topics=selected_topics(ROOT)
 origin="https://residualk.github.io"
 class Quiet(http.server.SimpleHTTPRequestHandler):
     def log_message(self,*args):pass
@@ -32,6 +34,7 @@ try:
         check("all source files covered",coverage)
         snippets={}
         for i,slug in enumerate(ids):
+            if topics is not None and slug not in topics: continue
             def generate():
                 page.locator("#topic").select_option(str(i))
                 html=page.locator("#code").input_value()
@@ -75,7 +78,7 @@ try:
         def download():
             with page.expect_download() as info:page.locator("#download").click()
             d=info.value
-            assert d.suggested_filename==ids[-1]+"-tistory.html"
+            assert d.suggested_filename==ids[int(page.locator("#topic").input_value())]+"-tistory.html"
             assert pathlib.Path(d.path()).read_text(encoding="utf-8")==page.locator("#code").input_value()
             return d.suggested_filename
         check("save HTML",download)
@@ -93,6 +96,10 @@ try:
             fixture="""<script>addEventListener('message',e=>{if(e.data?.type==='econviz-ping')parent.postMessage({type:'econviz-height',h:620},'*')});</script>"""
             host.route(origin+"/**",lambda r:r.fulfill(content_type="text/html",body=fixture))
             host.goto(url+"/templates/tistory-posts.html")
+            for i in range(2):
+                if ids[i] not in snippets:
+                    page.locator("#topic").select_option(str(i))
+                    snippets[ids[i]]=page.locator("#code").input_value()
             host.set_content(snippets[ids[0]]+snippets[ids[1]])
             host.wait_for_function("[...document.querySelectorAll('iframe')].every(f=>f.style.height==='620px')")
             frames=host.frames[1:]
@@ -116,4 +123,5 @@ finally:server.shutdown()
 print(json.dumps(results,ensure_ascii=False,indent=2))
 failed=sum(r["status"]!="pass" for r in results)
 print(f"TISTORY QA: {len(results)} cases, {failed} failed.")
-raise SystemExit(bool(failed))
+generated={r["case"].removeprefix("generate ") for r in results if r["case"].startswith("generate ")}
+raise SystemExit(bool(failed) or generated!=(expected if topics is None else topics))
