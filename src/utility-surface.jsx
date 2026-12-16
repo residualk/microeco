@@ -715,8 +715,46 @@ function makeUtilityLab(React, modes, MapPanel) {
     "@media(max-width:679px){.us-layout{grid-template-columns:minmax(0,1fr)}.us-heading{font-size:17px}.us-tabs button{flex:1 1 42%}.us-steps button{flex:1 1 29%}}",
     "@media(min-width:680px) and (max-width:999px){html.compact.econviz-embedded #root>.us-lab{height:auto!important;overflow:visible!important;display:block!important}}"
   ].join("\n");
-  // Reuse the linear-homogeneous tab's exact projection, surface, and floor.
-  const basicSurface=modes[0];
+  // Rotate basic-tab camera so positive y points toward one o'clock.
+  // Uniform scale keeps the screen angle unchanged; other tabs retain their camera.
+  const basicSurface=(()=>{
+    const m=modes[0], az=-70*Math.PI/180, el=40*Math.PI/180;
+    const ca=Math.cos(az),sa=Math.sin(az),ce=Math.cos(el),se=Math.sin(el);
+    const raw=(x,y,u)=>{
+      const wx=y-4,wy=x-4,ux=wx*ca-wy*sa,t=wx*sa+wy*ca;
+      return {ux,uy:t*se-u*ce,depth:t*ce+u*se};
+    };
+    const bounds=[];
+    for(let i=0;i<=40;i++)for(let j=0;j<=40;j++){
+      const x=i/5,y=j/5; bounds.push(raw(x,y,m.ufn(x,y)));
+    }
+    [[9.8,0,0],[0,9.8,0],[0,0,35],[0,0,0]].forEach(p=>bounds.push(raw(...p)));
+    const minX=Math.min(...bounds.map(p=>p.ux)),maxX=Math.max(...bounds.map(p=>p.ux));
+    const minY=Math.min(...bounds.map(p=>p.uy)),maxY=Math.max(...bounds.map(p=>p.uy));
+    const scale=Math.min(420/(maxX-minX),406/(maxY-minY));
+    const ox=(524-scale*(minX+maxX))/2,oy=(510-scale*(minY+maxY))/2;
+    const proj=(x,y,u)=>{
+      const r=raw(x,y,u);
+      return {px:ox+scale*r.ux,py:oy+scale*r.uy,depth:r.depth};
+    };
+    const path=points=>points.map((p,i)=>(i?"L":"M")+p.px.toFixed(2)+","+p.py.toFixed(2)).join(" ");
+    const quads=[];
+    for(let i=0;i<40;i++)for(let j=0;j<40;j++){
+      const x=i/5,y=j/5,w=.2,u=m.ufn(x+w/2,y+w/2),t=Math.min(1,u/32);
+      const corners=[[x,y],[x+w,y],[x+w,y+w],[x,y+w]].map(([a,b])=>proj(a,b,m.ufn(a,b)));
+      const nx=-u/(2*(x+w/2)),ny=-u/(2*(y+w/2)),norm=Math.hypot(nx,ny,1);
+      const shade=.34+.66*Math.max(0,(nx*.40-ny*.32+.86)/(norm*Math.hypot(.40,.32,.86)));
+      const rgb=[46+128*t,84+150*t,150+66*t].map(v=>Math.round(v*shade));
+      quads.push({d:path(corners)+"Z",fill:"rgb("+rgb.join(",")+")",stroke:"rgba(170,210,240,.19)",depth:corners.reduce((v,p)=>v+p.depth,0)/4});
+    }
+    quads.sort((a,b)=>b.depth-a.depth);
+    const gridX=[],gridY=[];
+    for(let v=1;v<=8;v++){
+      gridX.push(path(Array.from({length:81},(_,i)=>proj(v,i/10,m.ufn(v,i/10)))));
+      gridY.push(path(Array.from({length:81},(_,i)=>proj(i/10,v,m.ufn(i/10,v)))));
+    }
+    return {proj,quads,gridX,gridY,floorPath:path([[0,0],[8,0],[8,8],[0,8]].map(([x,y])=>proj(x,y,0)))+"Z"};
+  })();
   function Basic() {
     const [stage,setStage] = useState(0);
     const [level,setLevel] = useState(8);
@@ -724,7 +762,7 @@ function makeUtilityLab(React, modes, MapPanel) {
     const [playing,setPlaying] = useState(false);
     const mode = modes[0], c=mode.xy_of_k(level), t=Math.sqrt(c);
     const pts=factors[preset].map((k,i)=>({label:"ABC"[i],x:t*k,y:t/k,color:pointColors[i]}));
-    const p3=mode.proj;
+    const p3=basicSurface.proj;
     const p2=(x,y)=>({px:42+x*39,py:337-y*39});
     const xyPath=(project,u)=>Array.from({length:161},(_,i)=>{
       const x=c/8+(8-c/8)*i/160, p=project(x,c/x,u);
