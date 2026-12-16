@@ -104,6 +104,29 @@ def probe_modes(context, page, row, stem, suffix, embedded=False):
         if detail["body_height"]>before["body_height"]+3 and len(row["detail_messages"])<=len(row["compact_messages"]):row["review_flags"].append("detail_height_message_missing")
 
 
+
+def utility_tabs(context,page,stem,suffix):
+    basic=context.locator(".us-basic")
+    assert basic.count()==1
+    basic.locator('[data-step="4"]').click()
+    assert context.get_by_test_id("us-drop").count()==3
+    page.wait_for_timeout(150)
+    state=snapshot(context)
+    assert state["document_width"]<=state["viewport_width"]+3
+    page.screenshot(path=str(OUT/(stem+"-"+suffix+"-derivation.png")),full_page=True)
+    for i in range(3):
+        context.locator(".s-mbtn").nth(i).click()
+        assert context.locator(".us-basic").count()==0
+        assert context.locator(".s-main svg").count()==2
+        assert float(context.locator(".s-ctrl input[type=range]").input_value())==0
+        page.wait_for_timeout(100)
+        state=snapshot(context)
+        assert state["document_width"]<=state["viewport_width"]+3
+        page.screenshot(path=str(OUT/(stem+"-"+suffix+"-map"+str(i)+".png")),full_page=True)
+    context.locator(".us-basic-tab").click()
+    assert basic.get_attribute("data-stage")=="0"
+    return "pass"
+
 def template_controls(page,stem):
     micro=stem.startswith("microeco")
     default=60 if micro else 25
@@ -145,6 +168,7 @@ with sync_playwright() as p:
                 row["toggle"]=toggle(page)
                 if w in (1366,390):
                     probe_modes(page,page,row,f.stem,str(w))
+                if f.stem=="utility-surface":row["utility_tabs"]=utility_tabs(page,page,f.stem,str(w))
                 if f.stem.endswith("-template"):row["template_controls"]=template_controls(page,f.stem)
                 row["errors"]=errors
             except Exception as e:row["exception"]=str(e);row["errors"]=errors
@@ -163,6 +187,7 @@ with sync_playwright() as p:
             row["height_messages"]=page.evaluate("window.msg")
             row["frame_controls"]=frame.locator("button:visible,input:visible").count()
             probe_modes(frame,page,row,f.stem,"iframe-760",embedded=True)
+            if f.stem=="utility-surface":row["utility_tabs"]=utility_tabs(frame,page,f.stem,"iframe-760")
             row["errors"]=errors
         except Exception as e:row["exception"]=str(e);row["errors"]=errors
         results.append(row);page.close()
