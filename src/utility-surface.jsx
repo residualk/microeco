@@ -716,13 +716,14 @@ function makeUtilityLab(React, modes, MapPanel) {
     "@media(min-width:680px) and (max-width:999px){html.compact.econviz-embedded #root>.us-lab{height:auto!important;overflow:visible!important;display:block!important}}"
   ].join("\n");
   // Rotate basic-tab camera so positive y points toward one o'clock.
-  // Uniform scale keeps the screen angle unchanged; other tabs retain their camera.
+  // Compress only the displayed U dimension, preserving the xy plane and y-axis direction.
+  // Other tabs retain their camera; the underlying utility function is unchanged.
   const basicSurface=(()=>{
     const m=modes[0], az=-70*Math.PI/180, el=40*Math.PI/180;
-    const ca=Math.cos(az),sa=Math.sin(az),ce=Math.cos(el),se=Math.sin(el);
+    const ca=Math.cos(az),sa=Math.sin(az),ce=Math.cos(el),se=Math.sin(el),zScale=.36;
     const raw=(x,y,u)=>{
       const wx=y-4,wy=x-4,ux=wx*ca-wy*sa,t=wx*sa+wy*ca;
-      return {ux,uy:t*se-u*ce,depth:t*ce+u*se};
+      return {ux,uy:t*se-u*ce*zScale,depth:t*ce+u*se*zScale};
     };
     const bounds=[];
     for(let i=0;i<=40;i++)for(let j=0;j<=40;j++){
@@ -773,9 +774,9 @@ function makeUtilityLab(React, modes, MapPanel) {
     }).join(" ")+"Z";
     const line=(a,b,props={})=>e("line",{x1:a.px,y1:a.py,x2:b.px,y2:b.py,stroke:"#9aafc2",strokeWidth:1.2,...props});
     const label=(p,txt,props={})=>e("text",{x:p.px,y:p.py,fill:"#dbeafe",fontSize:14,...props},txt);
-    const marker=(p,name,col,props={})=>e("g",props,
+    const marker=(p,name,col,props={},offset=null)=>e("g",props,
       e("circle",{cx:p.px,cy:p.py,r:5.5,fill:col,stroke:"#0b0f14",strokeWidth:1.5}),
-      label(p,name,{x:p.px+9,y:p.py-8,fill:col,fontWeight:700,stroke:"#0b0f14",strokeWidth:2.5,paintOrder:"stroke"}));
+      label(p,name,{x:p.px+(offset?.[0]??9),y:p.py+(offset?.[1]??-8),fill:col,fontWeight:700,stroke:"#0b0f14",strokeWidth:2.5,paintOrder:"stroke"}));
     useEffect(()=>{
       if(!playing)return;
       if(stage===4){setPlaying(false);return;}
@@ -785,13 +786,13 @@ function makeUtilityLab(React, modes, MapPanel) {
     const chooseStage=n=>{setPlaying(false);setStage(n);};
     const reset=()=>{setPlaying(false);setStage(0);setLevel(8);setPreset(0);};
     const o=p3(0,0,0), xx=p3(9.8,0,0), yy=p3(0,9.8,0), uu=p3(0,0,35);
-    const graph3=e("svg",{viewBox:"-36 0 560 510",role:"img","aria-label":"3차원 효용곡면과 수평 절단 및 수직 투영"},
+    const graph3=e("svg",{viewBox:"38 0 448 510",role:"img","aria-label":"3차원 효용곡면과 수평 절단 및 수직 투영 (효용축 표시 배율 조정)"},
       e("path",{d:basicSurface.floorPath,fill:"#15233c",stroke:"#738da8"}),
       basicSurface.quads.map((q,i)=>e("path",{key:"q"+i,d:q.d,fill:q.fill,stroke:q.stroke,strokeWidth:.35})),
       [...basicSurface.gridX,...basicSurface.gridY].map((d,i)=>e("path",{key:"g"+i,d,fill:"none",stroke:"#b2d1e8",opacity:.26,strokeWidth:.65})),
       line(o,xx),line(o,yy),line(o,uu),
       label(xx,"x",{x:xx.px+4,y:xx.py+12}),label(yy,"y",{x:yy.px+7,y:yy.py-3}),label(uu,"U",{x:uu.px-18,y:uu.py+5}),
-      [2,4,6,8].flatMap(v=>[label(p3(v,0,0),v,{key:"x"+v,y:p3(v,0,0).py+15,fill:"#aabed1",fontSize:12}),label(p3(0,v,0),v,{key:"y"+v,x:p3(0,v,0).px+7,y:p3(0,v,0).py+4,fill:"#aabed1",fontSize:12})]),
+      [2,4,6,8].flatMap(v=>[label(p3(v,0,0),v,{key:"x"+v,y:p3(v,0,0).py+15,fill:"#aabed1",fontSize:12,textAnchor:"middle"}),label(p3(0,v,0),v,{key:"y"+v,x:p3(0,v,0).px-7,y:p3(0,v,0).py+3,fill:"#aabed1",fontSize:12,textAnchor:"end",stroke:"#0b0f14",strokeWidth:2,paintOrder:"stroke"})]),
       [4,8,12,16,24,30].filter(v=>stage<1||v!==level).map(v=>label(p3(0,0,v),v,{key:"u"+v,x:p3(0,0,v).px-9,textAnchor:"end",fill:"#dbeafe",fontSize:12,stroke:"#0b0f14",strokeWidth:2,paintOrder:"stroke"})),
       stage>=2&&e("path",{"data-testid":"us-plane",d:plane,fill:"#60a5fa",fillOpacity:.15,stroke:"#93c5fd",strokeDasharray:"5 3",strokeWidth:1.4}),
       stage>=1&&e("g",null,line(p3(0,0,level),p3(0,8,level),{stroke:"#facc15",strokeDasharray:"4 4",opacity:.85}),line(p3(0,0,level),p3(8,0,level),{stroke:"#facc15",strokeDasharray:"4 4",opacity:.85}),label(p3(0,0,level),"U = "+level,{x:p3(0,0,level).px-10,y:p3(0,0,level).py-5,textAnchor:"end",fill:"#fde68a",fontWeight:700,stroke:"#0b0f14",strokeWidth:3,paintOrder:"stroke"})),
@@ -800,8 +801,8 @@ function makeUtilityLab(React, modes, MapPanel) {
       stage>=3&&e("path",{"data-testid":"us-floor-curve",d:xyPath(p3,0),fill:"none",stroke:"#5eead4",strokeWidth:2.7,strokeDasharray:"6 3"}),
       stage>=3&&pts.map(p=>e("g",{key:"drop"+p.label},
         line(p3(p.x,p.y,level),p3(p.x,p.y,0),{stroke:p.color,strokeWidth:2,strokeDasharray:"5 3","data-testid":"us-drop"}),
-        marker(p3(p.x,p.y,0),p.label+"′",p.color))),
-      stage>=1&&pts.map(p=>marker(p3(p.x,p.y,mode.ufn(p.x,p.y)),p.label,p.color,{key:p.label,"data-testid":"us-top-point"}))
+        marker(p3(p.x,p.y,0),p.label+"′",p.color,{},p.label==="A"?[-18,-9]:p.label==="B"?[-16,16]:[9,15]))),
+      stage>=1&&pts.map(p=>marker(p3(p.x,p.y,mode.ufn(p.x,p.y)),p.label,p.color,{key:p.label,"data-testid":"us-top-point"},p.label==="A"?[-18,-9]:p.label==="B"?[5,-12]:[9,5]))
     );
     const graph2=e("svg",{viewBox:"0 0 380 370",role:"img","aria-label":"2차원 소비공간의 무차별곡선"},
       [2,4,6,8].flatMap(v=>[
