@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback, useEffect, useMemo } from "react";
+import { createElement, Fragment, useState, useRef, useCallback, useEffect, useMemo } from "react";
 
 // ══════════════════════════════════════════════════════════════════════
 //  카메라 상수 — v6 동일 투영  (x→오른쪽-아래, y→오른쪽-위/깊이, U→수직)
@@ -38,7 +38,7 @@ const mkLine = (fn, N=46) => {
 //  U(x,y) = A·(xy)^(h/2)    h차 동차 대칭 Cobb-Douglas
 //
 //  h=1.0 : 선형 동차 — 소비 t배 → 효용 정확히 t배  (IC 등간격)
-//  h=0.4 : 체감 동차 — 소비 t배 → 효용 t^0.4배     (IC 간격 증가)
+//  h=0.6 : 체감 동차 — 소비 t배 → 효용 t^0.6배     (IC 간격 증가)
 //  h=2.0 : 체증 동차 — 소비 t배 → 효용 t²배        (IC 간격 감소)
 // ══════════════════════════════════════════════════════════════════════
 function buildMode(h, A) {
@@ -165,8 +165,8 @@ const MODES = [
 // ══════════════════════════════════════════════════════════════════════
 //  COMPONENT
 // ══════════════════════════════════════════════════════════════════════
-export default function UtilitySurface() {
-  const [modeIdx, setModeIdx] = useState(0);
+function UtilityMap({initialMode=0} = {}) {
+  const [modeIdx, setModeIdx] = useState(initialMode);
   const [selU,   setSelU]    = useState(0);   // 초기 0 → 아무것도 표시 안 됨
   const [anim,   setAnim]    = useState(false);
   const [showEP, setShowEP]  = useState(true);
@@ -338,7 +338,7 @@ export default function UtilitySurface() {
         {MODES.map((m,i) => {
           const active = i===modeIdx;
           return (
-            <button className="s-mbtn" key={i} onClick={()=>handleMode(i)} style={{
+            <button className="us-hidden-map-button" key={i} onClick={()=>handleMode(i)} style={{
               flex:"1 1 200px", padding:"10px 14px",
               background: active ? m.color+"1a" : "#121820",
               border:`2px solid ${active ? m.color : "#1e2d3d"}`,
@@ -623,7 +623,7 @@ export default function UtilitySurface() {
                   width:"10px",height:"10px",borderRadius:"50%",
                   background:showEP?EP_C:"#3a4a5a",transition:"left 0.18s"}}/>
               </div>
-              <span style={{fontSize:"14px",color:showEP?EP_C:"#3a4a5a"}}>확장경로 표시</span>
+              <span style={{fontSize:"14px",color:showEP?EP_C:"#3a4a5a"}}>확장경로 표시 (동일 가격 가정)</span>
             </div>
 
             {/* 자동 재생 */}
@@ -653,7 +653,7 @@ export default function UtilitySurface() {
             icon:"📐", col:mode.color,
             title:`${mode.h.toFixed(1)}차 동차함수 — ${mode.label}`,
             body:selU>0
-              ? `${mode.desc}\n소비 최적점: x = y = ${epX.toFixed(2)}\n${mode.note}`
+              ? `${mode.desc}\n대각선 교점: x = y = ${epX.toFixed(2)}\n${mode.note}`
               : `${mode.desc}\n\n${mode.note}`,
           },
           {
@@ -674,3 +674,140 @@ export default function UtilitySurface() {
     </div>
   );
 }
+
+
+/* Basic principle and four-tab shell. Kept identical in the source and standalone bundle. */
+function makeUtilityLab(React, modes, MapPanel) {
+  const {createElement: e, useState, useEffect} = React;
+  const stageNames = ["효용곡면", "세 소비묶음", "수평 절단", "평면 투영", "효용 수준 변경"];
+  const descriptions = [
+    "높이는 효용 U(x,y)입니다. 서로 다른 소비묶음이 같은 높이에 있을 수 있을까요?",
+    "A, B, C는 서로 다른 소비묶음이지만 효용함수로 계산한 높이는 모두 같습니다.",
+    "같은 높이의 수평면과 효용곡면이 만나는 교선 위의 모든 점은 동일한 효용을 줍니다.",
+    "교선과 세 점을 xy 평면에 수직으로 투영하면 무차별곡선이 됩니다. 세 점만 이은 선이 아니라 같은 효용을 주는 모든 묶음의 집합입니다.",
+    "효용 수준이나 세 조합을 바꾸어 보세요. 같은 효용 수준에서 조합은 달라도 하나의 무차별곡선에 놓입니다."
+  ];
+  const factors = [[.5,1,2],[.625,1.2,1.6],[.8,1.25,1.8]];
+  const pointColors = ["#5eead4","#facc15","#f9a8d4"];
+  const f = n => Number(n.toFixed(3)).toString();
+  const css = [
+    ".us-lab{max-width:1440px;margin:auto;padding:8px 12px;color:#dde4ed;font:13px system-ui,'Malgun Gothic',sans-serif;line-height:1.45;min-width:0}",
+    ".us-heading{font-size:20px;font-weight:700;color:#93c5fd;text-align:center;margin:0 0 6px}",
+    ".us-tabs,.us-steps,.us-actions{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}",
+    ".us-tabs button,.us-steps button,.us-actions button{flex:1 1 auto;min-width:0;background:#182632;color:#dbeafe;border:1px solid #536a7f;border-radius:6px;padding:6px 9px;font:inherit;cursor:pointer}",
+    ".us-tabs button[aria-pressed=true],.us-steps button[aria-pressed=true]{border-color:#5eead4;background:#183e40;color:#99f6e4;font-weight:700}",
+    ".us-lab button:focus-visible,.us-lab input:focus-visible{outline:2px solid #facc15;outline-offset:2px}",
+    ".us-lab button:disabled{opacity:.5;cursor:default}",
+    ".us-lab .s-modes,.us-lab .s-wrap>div:first-of-type:has(.s-title){display:none!important}",
+    ".us-lab .s-wrap{padding:4px 0!important;max-width:none!important}",
+    ".us-basic{min-width:0}.us-layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:8px;align-items:start}",
+    ".us-panel{background:#121820;border:1px solid #35475c;border-radius:9px;padding:7px;min-width:0}",
+    ".us-panel h3{margin:0 0 3px;text-align:center;font-size:14px;color:#a5d8e6}",
+    ".us-panel svg{display:block;width:100%;height:auto;max-height:390px}",
+    ".us-explain{padding:6px 9px;border-left:3px solid #5eead4;background:#172b32;margin:6px 0;color:#e5edf6}",
+    ".us-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;text-align:right}",
+    ".us-table th,.us-table td{padding:2px 5px;border-bottom:1px solid #344357}.us-table th:first-child,.us-table td:first-child{text-align:left}",
+    ".us-formula{color:#fde68a;font-weight:600;margin:4px 0;text-align:center}",
+    ".us-level{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0}.us-level input{flex:1 1 140px;min-width:0;accent-color:#5eead4}",
+    ".us-ordinal{padding:5px 8px;color:#c6d5e3;background:#17232c;border-radius:5px;margin:3px 0}",
+    "html:not(.compact) .us-panel svg{max-height:510px}",
+    "@media(min-width:900px){html.compact .us-panel svg{max-height:min(365px,var(--compact-chart-max,365px))}}",
+    "@media(max-width:679px){.us-layout{grid-template-columns:minmax(0,1fr)}.us-heading{font-size:17px}.us-tabs button{flex:1 1 42%}.us-steps button{flex:1 1 29%}}",
+    "@media(min-width:680px) and (max-width:999px){html.compact.econviz-embedded #root>.us-lab{height:auto!important;overflow:visible!important;display:block!important}}"
+  ].join("\n");
+  function Basic() {
+    const [stage,setStage] = useState(0);
+    const [level,setLevel] = useState(8);
+    const [preset,setPreset] = useState(0);
+    const [playing,setPlaying] = useState(false);
+    const mode = modes[0], c=mode.xy_of_k(level), t=Math.sqrt(c);
+    const pts=factors[preset].map((k,i)=>({label:"ABC"[i],x:t*k,y:t/k,color:pointColors[i]}));
+    const p3=(x,y,u)=>mode.proj(x,y,u);
+    const p2=(x,y)=>({px:42+x*39,py:337-y*39});
+    const xyPath=(project,u)=>Array.from({length:161},(_,i)=>{
+      const x=c/8+(8-c/8)*i/160, p=project(x,c/x,u);
+      return (i?"L":"M")+p.px.toFixed(2)+","+p.py.toFixed(2);
+    }).join(" ");
+    const plane=[[0,0],[8,0],[8,8],[0,8]].map(([x,y],i)=>{
+      const p=p3(x,y,level);return (i?"L":"M")+p.px+","+p.py;
+    }).join(" ")+"Z";
+    const line=(a,b,props={})=>e("line",{x1:a.px,y1:a.py,x2:b.px,y2:b.py,stroke:"#9aafc2",strokeWidth:1.2,...props});
+    const label=(p,txt,props={})=>e("text",{x:p.px,y:p.py,fill:"#dbeafe",fontSize:14,...props},txt);
+    const marker=(p,name,col,props={})=>e("g",props,
+      e("circle",{cx:p.px,cy:p.py,r:5.5,fill:col,stroke:"#0b0f14",strokeWidth:1.5}),
+      label(p,name,{x:p.px+9,y:p.py-8,fill:col,fontWeight:700,stroke:"#0b0f14",strokeWidth:2.5,paintOrder:"stroke"}));
+    useEffect(()=>{
+      if(!playing)return;
+      if(stage===4){setPlaying(false);return;}
+      const id=setTimeout(()=>setStage(s=>Math.min(4,s+1)),1500);
+      return ()=>clearTimeout(id);
+    },[playing,stage]);
+    const chooseStage=n=>{setPlaying(false);setStage(n);};
+    const reset=()=>{setPlaying(false);setStage(0);setLevel(8);setPreset(0);};
+    const o=p3(0,0,0), xx=p3(9.5,0,0), yy=p3(0,9.5,0), uu=p3(0,0,35);
+    const graph3=e("svg",{viewBox:"-36 0 560 510",role:"img","aria-label":"3차원 효용곡면과 수평 절단 및 수직 투영"},
+      e("path",{d:mode.floorPath,fill:"#15233c",stroke:"#738da8"}),
+      mode.quads.map((q,i)=>e("path",{key:"q"+i,d:q.d,fill:q.fill,stroke:q.stroke,strokeWidth:.35,opacity:stage>=1?.62:1})),
+      mode.gridX.concat(mode.gridY).map((d,i)=>e("path",{key:"g"+i,d,fill:"none",stroke:"#b2d1e8",opacity:.25,strokeWidth:.65})),
+      line(o,xx),line(o,yy),line(o,uu),
+      label(xx,"x",{x:xx.px+4,y:xx.py+12}),label(yy,"y",{x:yy.px+7}),label(uu,"U",{x:uu.px-15}),
+      [2,4,6,8].flatMap(v=>[label(p3(v,0,0),v,{key:"x"+v,y:p3(v,0,0).py+15,fill:"#aabed1",fontSize:12}),label(p3(0,v,0),v,{key:"y"+v,x:p3(0,v,0).px+6,fill:"#aabed1",fontSize:12})]),
+      [4,8,12,16,24,30].map(v=>label(p3(0,0,v),v,{key:"u"+v,x:p3(0,0,v).px-9,textAnchor:"end",fill:"#aabed1",fontSize:12})),
+      stage>=2&&e("path",{"data-testid":"us-plane",d:plane,fill:"#60a5fa",fillOpacity:.15,stroke:"#93c5fd",strokeDasharray:"5 3",strokeWidth:1.4}),
+      stage>=1&&e("g",null,line(p3(0,0,level),p3(0,8,level),{stroke:"#facc15",strokeDasharray:"4 4",opacity:.85}),label(p3(0,0,level),"U = "+level,{x:p3(0,0,level).px-12,y:p3(0,0,level).py-9,textAnchor:"end",fill:"#fde68a",fontWeight:700})),
+      stage>=2&&e("path",{"data-testid":"us-intersection",d:xyPath(p3,level),fill:"none",stroke:"#facc15",strokeWidth:3}),
+      stage>=3&&e("path",{"data-testid":"us-floor-curve",d:xyPath(p3,0),fill:"none",stroke:"#5eead4",strokeWidth:2.7,strokeDasharray:"6 3"}),
+      stage>=3&&pts.map(p=>e("g",{key:"drop"+p.label},
+        line(p3(p.x,p.y,level),p3(p.x,p.y,0),{stroke:p.color,strokeWidth:2,strokeDasharray:"5 3","data-testid":"us-drop"}),
+        marker(p3(p.x,p.y,0),p.label+"′",p.color))),
+      stage>=1&&pts.map(p=>marker(p3(p.x,p.y,mode.ufn(p.x,p.y)),p.label,p.color,{key:p.label,"data-testid":"us-top-point"}))
+    );
+    const graph2=e("svg",{viewBox:"0 0 380 370",role:"img","aria-label":"2차원 소비공간의 무차별곡선"},
+      [2,4,6,8].flatMap(v=>[
+        line(p2(v,0),p2(v,8),{key:"xg"+v,stroke:"#344357",strokeWidth:.7}),
+        line(p2(0,v),p2(8,v),{key:"yg"+v,stroke:"#344357",strokeWidth:.7}),
+        label(p2(v,0),v,{key:"x"+v,y:354,textAnchor:"middle",fontSize:12}),
+        label(p2(0,v),v,{key:"y"+v,x:32,textAnchor:"end",fontSize:12})]),
+      line(p2(0,0),p2(8.25,0)),line(p2(0,0),p2(0,8.25)),
+      label(p2(8.25,0),"x",{y:355}),label(p2(0,8.25),"y",{x:30}),label(p2(0,0),"0",{x:30,y:354,fontSize:12}),
+      stage>=3&&e("path",{"data-testid":"us-2d-curve",d:xyPath(p2,0),fill:"none",stroke:"#5eead4",strokeWidth:2.8}),
+      stage>=3&&pts.map(p=>marker(p2(p.x,p.y),p.label+"′",p.color,{key:p.label,"data-testid":"us-2d-point"})),
+      stage<3&&e("text",{x:195,y:179,fill:"#aabed1",fontSize:13,textAnchor:"middle"},"평면 투영 단계에서 나타납니다")
+    );
+    return e("section",{className:"us-basic","data-stage":stage,"data-level":level,"data-preset":preset},
+      e("div",{className:"us-steps","aria-label":"도출 단계"},stageNames.map((name,i)=>e("button",{key:i,type:"button","data-step":i,"aria-pressed":stage===i,onClick:()=>chooseStage(i)},["⓪","①","②","③","④"][i]+" "+name))),
+      e("div",{className:"us-explain","aria-live":"polite"},descriptions[stage]),
+      e("div",{className:"us-layout"},
+        e("div",{className:"us-panel"},e("h3",null,"3차원 효용곡면 · U = 4√(xy)"),graph3),
+        e("div",{className:"us-panel"},e("h3",null,"2차원 소비공간"),graph2)),
+      stage>=1&&e("table",{className:"us-table","aria-label":"세 소비묶음의 효용 비교"},
+        e("thead",null,e("tr",null,["소비묶음","x","y","효용 U"].map(v=>e("th",{key:v,scope:"col"},v)))),
+        e("tbody",null,pts.map(p=>e("tr",{key:p.label,"data-x":p.x,"data-y":p.y,"data-u":mode.ufn(p.x,p.y)},
+          e("th",{scope:"row",style:{color:p.color}},p.label),e("td",null,f(p.x)),e("td",null,f(p.y)),e("td",null,f(mode.ufn(p.x,p.y))))))),
+      stage>=2&&e("div",{className:"us-formula"}, "U = "+level+"  ⇔  xy = "+f(c)+(stage>=3?"  ⇔  y = "+f(c)+" / x":"")),
+      stage===4&&e("div",{className:"us-level"},e("label",{htmlFor:"us-level"},"효용 수준 U = "+level),e("input",{id:"us-level",type:"range",min:4,max:16,step:4,value:level,onChange:v=>setLevel(Number(v.target.value))}),e("span",null,"4–16"),e("button",{type:"button",onClick:()=>setPreset(p=>(p+1)%factors.length)},"다른 세 조합")),
+      e("div",{className:"us-actions"},
+        e("button",{type:"button",disabled:stage===0,onClick:()=>chooseStage(stage-1)},"이전 단계"),
+        e("button",{type:"button",disabled:stage===4,onClick:()=>chooseStage(stage+1)},"다음 단계"),
+        e("button",{type:"button",onClick:()=>{if(playing){setPlaying(false);}else{setStage(0);setPlaying(true);}}},playing?"자동 재생 정지":"전체 과정 자동 재생"),
+        e("button",{type:"button",onClick:reset},"초기화")),
+      stage===4&&e("div",{className:"us-ordinal"},"같은 무차별곡선 위의 묶음은 무차별합니다. 이 단조적 선호에서 더 높은 무차별곡선은 더 선호됩니다. 표시 좌표는 소수 셋째 자리까지 반올림합니다.")
+    );
+  }
+  return function UtilityLab(){
+    const [tab,setTab]=useState({i:-1,version:0});
+    const pick=i=>setTab(v=>({i,version:v.version+1}));
+    return e("div",{className:"us-lab"},
+      e("style",null,css),
+      e("h1",{className:"us-heading"},"효용곡면과 무차별곡선"),
+      e("nav",{className:"us-tabs","aria-label":"학습 탭"},
+        e("button",{type:"button",className:"us-basic-tab","aria-pressed":tab.i===-1,onClick:()=>pick(-1)},"① 기본 원리"),
+        modes.map((m,i)=>e("button",{key:i,type:"button",className:"s-mbtn","aria-pressed":tab.i===i,onClick:()=>pick(i)},["②","③","④"][i]+" "+m.label+" ("+m.hLabel+")"))),
+      tab.i===-1?e(Basic,{key:"basic"+tab.version}):e(React.Fragment,null,
+        e("div",{className:"us-ordinal"},"같은 소비 비율을 유지하는 방사선(예: x=y)을 따라, 동일한 효용 수치 증가분에 대응하는 무차별곡선 간격을 비교합니다. 세 함수는 모두 xy의 증가함수로서 선호 순서는 같습니다."),
+        e(MapPanel,{key:"map"+tab.version,initialMode:tab.i}))
+    );
+  };
+}
+
+export default makeUtilityLab({createElement,Fragment,useState,useEffect},MODES,UtilityMap);
