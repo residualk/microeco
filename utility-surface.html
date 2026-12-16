@@ -136,7 +136,7 @@ function makeUtilityLab(React, modes, MapPanel) {
     ".us-lab{max-width:1440px;margin:auto;padding:8px 12px;color:#dde4ed;font:13px system-ui,'Malgun Gothic',sans-serif;line-height:1.45;min-width:0}",
     ".us-heading{font-size:20px;font-weight:700;color:#93c5fd;text-align:center;margin:0 0 6px}",
     ".us-tabs,.us-steps,.us-actions{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}",
-    ".us-tabs button,.us-steps button,.us-actions button{flex:1 1 auto;min-width:0;background:#182632;color:#dbeafe;border:1px solid #536a7f;border-radius:6px;padding:6px 9px;font:inherit;cursor:pointer}",
+    ".us-tabs button,.us-steps button,.us-actions button,.us-level button{flex:1 1 auto;min-width:0;background:#182632;color:#dbeafe;border:1px solid #536a7f;border-radius:6px;padding:6px 9px;font:inherit;cursor:pointer}",
     ".us-tabs button[aria-pressed=true],.us-steps button[aria-pressed=true]{border-color:#5eead4;background:#183e40;color:#99f6e4;font-weight:700}",
     ".us-lab button:focus-visible,.us-lab input:focus-visible{outline:2px solid #facc15;outline-offset:2px}",
     ".us-lab button:disabled{opacity:.5;cursor:default}",
@@ -147,16 +147,40 @@ function makeUtilityLab(React, modes, MapPanel) {
     ".us-panel h3{margin:0 0 3px;text-align:center;font-size:14px;color:#a5d8e6}",
     ".us-panel svg{display:block;width:100%;height:auto;max-height:390px}",
     ".us-explain{padding:6px 9px;border-left:3px solid #5eead4;background:#172b32;margin:6px 0;color:#e5edf6}",
-    ".us-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;text-align:right}",
+    ".us-table{width:min(100%,640px);margin:4px auto 0;border-collapse:collapse;font-variant-numeric:tabular-nums;text-align:center;table-layout:fixed}",
     ".us-table th,.us-table td{padding:2px 5px;border-bottom:1px solid #344357}.us-table th:first-child,.us-table td:first-child{text-align:left}",
     ".us-formula{color:#fde68a;font-weight:600;margin:4px 0;text-align:center}",
-    ".us-level{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0}.us-level input{flex:1 1 140px;min-width:0;accent-color:#5eead4}",
+    ".us-level{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px auto;max-width:850px}.us-level input{flex:1 1 140px;min-width:0;accent-color:#5eead4}.us-level button{flex:0 0 auto}",
     ".us-ordinal{padding:5px 8px;color:#c6d5e3;background:#17232c;border-radius:5px;margin:3px 0}",
     "html:not(.compact) .us-panel svg{max-height:510px}",
-    "@media(min-width:900px){html.compact .us-panel svg{max-height:min(365px,var(--compact-chart-max,365px))}}",
+    "@media(min-width:900px){html.compact .us-panel svg{max-height:clamp(225px,calc(100vh - 480px),390px)}html.compact .us-basic .us-table th,html.compact .us-basic .us-table td{padding:1px 5px}}",
     "@media(max-width:679px){.us-layout{grid-template-columns:minmax(0,1fr)}.us-heading{font-size:17px}.us-tabs button{flex:1 1 42%}.us-steps button{flex:1 1 29%}}",
     "@media(min-width:680px) and (max-width:999px){html.compact.econviz-embedded #root>.us-lab{height:auto!important;overflow:visible!important;display:block!important}}"
   ].join("\n");
+  // Basic-tab camera separates the x and y directions to make the three vertical
+  // projections visually distinct. The original map camera remains unchanged.
+  const projectBasic=(x,y,u)=>({px:280+26*x-24*y,py:340+7.5*(x+y)-8.4*u});
+  const basicSurface=(()=>{
+    const m=modes[0], N=28, cells=[];
+    const path=coords=>coords.map(([x,y,u],i)=>{
+      const p=projectBasic(x,y,u);return (i?"L":"M")+p.px.toFixed(2)+","+p.py.toFixed(2);
+    }).join(" ");
+    for(let i=0;i<N;i++)for(let j=0;j<N;j++){
+      const x=8*i/N,y=8*j/N,w=8/N;
+      const corners=[[x,y],[x+w,y],[x+w,y+w],[x,y+w]];
+      const u=m.ufn(x+w/2,y+w/2);
+      const t=Math.min(1,u/32);
+      cells.push({order:i+j,d:path(corners.map(([a,b])=>[a,b,m.ufn(a,b)]))+"Z",
+        fill:"rgb("+Math.round(26+36*t)+","+Math.round(56+72*t)+","+Math.round(91+67*t)+")"});
+    }
+    cells.sort((a,b)=>a.order-b.order);
+    const grid=[];
+    for(let v=0;v<=8;v++){
+      grid.push(path(Array.from({length:65},(_,i)=>[v,i/8,m.ufn(v,i/8)])));
+      grid.push(path(Array.from({length:65},(_,i)=>[i/8,v,m.ufn(i/8,v)])));
+    }
+    return {cells,grid,floor:path([[0,0,0],[8,0,0],[8,8,0],[0,8,0]])+"Z"};
+  })();
   function Basic() {
     const [stage,setStage] = useState(0);
     const [level,setLevel] = useState(8);
@@ -164,7 +188,7 @@ function makeUtilityLab(React, modes, MapPanel) {
     const [playing,setPlaying] = useState(false);
     const mode = modes[0], c=mode.xy_of_k(level), t=Math.sqrt(c);
     const pts=factors[preset].map((k,i)=>({label:"ABC"[i],x:t*k,y:t/k,color:pointColors[i]}));
-    const p3=(x,y,u)=>mode.proj(x,y,u);
+    const p3=projectBasic;
     const p2=(x,y)=>({px:42+x*39,py:337-y*39});
     const xyPath=(project,u)=>Array.from({length:161},(_,i)=>{
       const x=c/8+(8-c/8)*i/160, p=project(x,c/x,u);
@@ -186,17 +210,17 @@ function makeUtilityLab(React, modes, MapPanel) {
     },[playing,stage]);
     const chooseStage=n=>{setPlaying(false);setStage(n);};
     const reset=()=>{setPlaying(false);setStage(0);setLevel(8);setPreset(0);};
-    const o=p3(0,0,0), xx=p3(9.5,0,0), yy=p3(0,9.5,0), uu=p3(0,0,35);
-    const graph3=e("svg",{viewBox:"-36 0 560 510",role:"img","aria-label":"3차원 효용곡면과 수평 절단 및 수직 투영"},
-      e("path",{d:mode.floorPath,fill:"#15233c",stroke:"#738da8"}),
-      mode.quads.map((q,i)=>e("path",{key:"q"+i,d:q.d,fill:q.fill,stroke:q.stroke,strokeWidth:.35,opacity:stage>=1?.62:1})),
-      mode.gridX.concat(mode.gridY).map((d,i)=>e("path",{key:"g"+i,d,fill:"none",stroke:"#b2d1e8",opacity:.25,strokeWidth:.65})),
+    const o=p3(0,0,0), xx=p3(8.65,0,0), yy=p3(0,8.65,0), uu=p3(0,0,35);
+    const graph3=e("svg",{viewBox:"0 20 560 455",role:"img","aria-label":"3차원 효용곡면과 수평 절단 및 수직 투영"},
+      e("path",{d:basicSurface.floor,fill:"#15233c",stroke:"#738da8"}),
+      basicSurface.cells.map((q,i)=>e("path",{key:"q"+i,d:q.d,fill:q.fill,stroke:q.fill,strokeWidth:.4,opacity:stage>=1?.74:1})),
+      basicSurface.grid.map((d,i)=>e("path",{key:"g"+i,d,fill:"none",stroke:"#b2d1e8",opacity:.33,strokeWidth:.65})),
       line(o,xx),line(o,yy),line(o,uu),
-      label(xx,"x",{x:xx.px+4,y:xx.py+12}),label(yy,"y",{x:yy.px+7}),label(uu,"U",{x:uu.px-15}),
+      label(xx,"x",{x:xx.px+4,y:xx.py+12}),label(yy,"y",{x:yy.px-14,y:yy.py+12}),label(uu,"U",{x:uu.px-15}),
       [2,4,6,8].flatMap(v=>[label(p3(v,0,0),v,{key:"x"+v,y:p3(v,0,0).py+15,fill:"#aabed1",fontSize:12}),label(p3(0,v,0),v,{key:"y"+v,x:p3(0,v,0).px+6,fill:"#aabed1",fontSize:12})]),
-      [4,8,12,16,24,30].map(v=>label(p3(0,0,v),v,{key:"u"+v,x:p3(0,0,v).px-9,textAnchor:"end",fill:"#aabed1",fontSize:12})),
+      [4,8,12,16,24,30].filter(v=>stage<1||v!==level).map(v=>label(p3(0,0,v),v,{key:"u"+v,x:p3(0,0,v).px-9,textAnchor:"end",fill:"#dbeafe",fontSize:12,stroke:"#0b0f14",strokeWidth:2,paintOrder:"stroke"})),
       stage>=2&&e("path",{"data-testid":"us-plane",d:plane,fill:"#60a5fa",fillOpacity:.15,stroke:"#93c5fd",strokeDasharray:"5 3",strokeWidth:1.4}),
-      stage>=1&&e("g",null,line(p3(0,0,level),p3(0,8,level),{stroke:"#facc15",strokeDasharray:"4 4",opacity:.85}),label(p3(0,0,level),"U = "+level,{x:p3(0,0,level).px-12,y:p3(0,0,level).py-9,textAnchor:"end",fill:"#fde68a",fontWeight:700})),
+      stage>=1&&e("g",null,line(p3(0,0,level),p3(0,8,level),{stroke:"#facc15",strokeDasharray:"4 4",opacity:.85}),label(p3(0,0,level),"U = "+level,{x:p3(0,0,level).px-10,y:p3(0,0,level).py-5,textAnchor:"end",fill:"#fde68a",fontWeight:700,stroke:"#0b0f14",strokeWidth:3,paintOrder:"stroke"})),
       stage>=2&&e("path",{"data-testid":"us-intersection",d:xyPath(p3,level),fill:"none",stroke:"#facc15",strokeWidth:3}),
       stage>=3&&e("path",{"data-testid":"us-floor-curve",d:xyPath(p3,0),fill:"none",stroke:"#5eead4",strokeWidth:2.7,strokeDasharray:"6 3"}),
       stage>=3&&pts.map(p=>e("g",{key:"drop"+p.label},
