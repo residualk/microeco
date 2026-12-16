@@ -42,7 +42,10 @@ def load(browser, file):
     errors = []
     page.on("pageerror", lambda exc: errors.append(str(exc)))
     page.goto(URL+"/"+file, wait_until="domcontentloaded", timeout=20000)
-    page.locator("#root input[type=range]").first.wait_for()
+    if file == "utility-surface.html":
+        page.locator(".us-basic").wait_for()
+    else:
+        page.locator("#root input[type=range]").first.wait_for()
     page.locator("#compact-toggle").click()
     page.wait_for_timeout(150)
     return page, errors
@@ -76,6 +79,16 @@ def cobb_case(page, params):
         obs.append({"Q":q,"displayed":vals,"expected":expected})
     return {"parameters":params,"rows":obs}
 
+
+def utility_source_sync():
+    marker="/* Basic principle and four-tab shell."
+    def shared(path):
+        content=(ROOT/path).read_text(encoding="utf-8")
+        start=content.index(marker)
+        end=content.index("\n}",start)+2
+        return content[start:end]
+    assert shared("src/utility-surface.jsx")==shared("utility-surface.html")
+    return {"shared_source_matches_bundle":True}
 
 def utility_basic_case(page, level, preset):
     page.locator(".us-basic-tab").click()
@@ -114,10 +127,28 @@ def utility_basic_case(page, level, preset):
         assert pairs==[(level/8,level/2),(level/4,level/4),(level/2,level/8)]
     # Independent coordinate test on every point sampled in the projected curve.
     path=page.get_by_test_id("us-2d-curve").get_attribute("d")
-    for px,py in re.findall(r"[ML]([0-9.]+),([0-9.]+)",path):
+    samples=re.findall(r"[ML]([0-9.]+),([0-9.]+)",path)
+    assert len(samples)==161
+    for px,py in samples:
         x=(float(px)-42)/39
         y=(337-float(py))/39
         assert abs(x*y-(level/4)**2)<.003
+    # Each vertical segment must connect the actual top and floor markers.
+    drops=page.get_by_test_id("us-drop").all()
+    top=page.get_by_test_id("us-top-point").all()
+    projected=page.get_by_test_id("us-2d-point").all()
+    for (x,y),drop,marker,point in zip(pairs,drops,top,projected):
+        x1,y1,x2,y2=(float(drop.get_attribute(k)) for k in ("x1","y1","x2","y2"))
+        assert abs(x1-x2)<1e-9 and y2>y1
+        circ=marker.locator("circle")
+        assert abs(float(circ.get_attribute("cx"))-x1)<1e-9
+        assert abs(float(circ.get_attribute("cy"))-y1)<1e-9
+        floor=drop.locator("..").locator("circle")
+        assert abs(float(floor.get_attribute("cx"))-x2)<1e-9
+        assert abs(float(floor.get_attribute("cy"))-y2)<1e-9
+        p2=point.locator("circle")
+        assert abs(float(p2.get_attribute("cx"))-(42+39*x))<1e-9
+        assert abs(float(p2.get_attribute("cy"))-(337-39*y))<1e-9
     page.get_by_role("button",name="초기화",exact=True).click()
     assert basic.get_attribute("data-stage")=="0"
     assert basic.get_attribute("data-level")=="8"
@@ -704,6 +735,7 @@ try:
         for file in ["production-surface.html","utility-surface.html"]:
             page, errors = load(browser,file)
             if file=="utility-surface.html":
+                check(file,"shared source and standalone code match",utility_source_sync)
                 for level in [4,8,12,16]:
                     for preset in range(3):
                         check(file,f"basic level={level}, preset={preset}",lambda level=level,preset=preset:utility_basic_case(page,level,preset))
