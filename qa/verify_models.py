@@ -76,6 +76,66 @@ def cobb_case(page, params):
         obs.append({"Q":q,"displayed":vals,"expected":expected})
     return {"parameters":params,"rows":obs}
 
+
+def utility_basic_case(page, level, preset):
+    page.locator(".us-basic-tab").click()
+    basic=page.locator(".us-basic")
+    assert basic.get_attribute("data-stage")=="0"
+    assert page.get_by_test_id("us-top-point").count()==0
+    assert page.get_by_test_id("us-2d-curve").count()==0
+    basic.locator('[data-step="1"]').click()
+    assert page.get_by_test_id("us-top-point").count()==3
+    assert page.get_by_test_id("us-plane").count()==0
+    basic.locator('[data-step="2"]').click()
+    assert page.get_by_test_id("us-plane").count()==1
+    assert page.get_by_test_id("us-intersection").count()==1
+    assert page.get_by_test_id("us-2d-curve").count()==0
+    basic.locator('[data-step="3"]').click()
+    assert page.get_by_test_id("us-drop").count()==3
+    assert page.get_by_test_id("us-2d-point").count()==3
+    assert page.get_by_test_id("us-floor-curve").count()==1
+    basic.locator('[data-step="4"]').click()
+    set_range(page.locator("#us-level"),level)
+    for _ in range(preset):
+        page.get_by_role("button",name="다른 세 조합",exact=True).click()
+    assert int(basic.get_attribute("data-level"))==level
+    rows=basic.locator("tbody tr").all()
+    assert len(rows)==3
+    pairs=[]
+    for row in rows:
+        x,y,u=(float(row.get_attribute("data-"+k)) for k in ("x","y","u"))
+        assert 0<x<=8 and 0<y<=8
+        assert math.isclose(x*y,(level/4)**2,rel_tol=1e-12)
+        assert math.isclose(4*math.sqrt(x*y),u,rel_tol=1e-12)
+        assert math.isclose(u,level,rel_tol=1e-12)
+        pairs.append((x,y))
+    assert len(set(pairs))==3
+    if preset==0:
+        assert pairs==[(level/8,level/2),(level/4,level/4),(level/2,level/8)]
+    # Independent coordinate test on every point sampled in the projected curve.
+    path=page.get_by_test_id("us-2d-curve").get_attribute("d")
+    for px,py in re.findall(r"[ML]([0-9.]+),([0-9.]+)",path):
+        x=(float(px)-42)/39
+        y=(337-float(py))/39
+        assert abs(x*y-(level/4)**2)<.003
+    page.get_by_role("button",name="초기화",exact=True).click()
+    assert basic.get_attribute("data-stage")=="0"
+    assert basic.get_attribute("data-level")=="8"
+    assert basic.get_attribute("data-preset")=="0"
+    return {"level":level,"preset":preset,"pairs":pairs,"steps":True,"reset":True}
+
+def utility_auto_case(page):
+    page.locator(".us-basic-tab").click()
+    page.get_by_role("button",name="전체 과정 자동 재생",exact=True).click()
+    page.locator('.us-basic[data-stage="4"]').wait_for(timeout=10000)
+    page.get_by_role("button",name="전체 과정 자동 재생",exact=True).wait_for()
+    page.locator(".s-mbtn").nth(0).click()
+    assert page.locator(".us-basic").count()==0
+    assert float(page.locator(".s-ctrl input[type=range]").input_value())==0
+    page.locator(".us-basic-tab").click()
+    assert page.locator('.us-basic[data-stage="0"]').count()==1
+    return {"autoplay":True,"tab_reset":True}
+
 def surface_case(page, file, mode, h, A, level):
     page.locator(".s-mbtn").nth(mode).click()
     slider = page.locator(".s-ctrl input[type=range]")
@@ -643,6 +703,11 @@ try:
         page.close()
         for file in ["production-surface.html","utility-surface.html"]:
             page, errors = load(browser,file)
+            if file=="utility-surface.html":
+                for level in [4,8,12,16]:
+                    for preset in range(3):
+                        check(file,f"basic level={level}, preset={preset}",lambda level=level,preset=preset:utility_basic_case(page,level,preset))
+                check(file,"basic autoplay and tab reset",lambda:utility_auto_case(page))
             for mode,(h,A) in enumerate([(1,4),(.6,7.5),(2,.8)]):
                 for level in [4,8,12]:
                     check(file,f"h={h}, level={level}",lambda mode=mode,h=h,A=A,level=level:surface_case(page,file,mode,h,A,level))
