@@ -4,9 +4,15 @@ python -m playwright install chromium; python qa/verify_ui.py
 """
 import json, pathlib, re, subprocess, threading, http.server, socketserver
 from playwright.sync_api import sync_playwright
+from scope import selected_topics, report_dir
 ROOT=pathlib.Path.cwd()
-OUT=ROOT/"qa-results"; OUT.mkdir(exist_ok=True)
+OUT=report_dir(ROOT); OUT.mkdir(parents=True,exist_ok=True)
 files=[p for p in sorted(ROOT.glob("*.html")) if p.name not in {"index.html","insurance-market.html"}]+list(ROOT.glob("templates/*-template.html"))
+topics=selected_topics(ROOT)
+if topics is not None:
+    files=[p for p in files if p.parent==ROOT and p.stem in topics]
+    if {p.stem for p in files} != topics-{"insurance-market"} or not files:
+        raise SystemExit("Invalid or empty UI selection")
 class Quiet(http.server.SimpleHTTPRequestHandler):
     def log_message(self,*args): pass
 server=socketserver.ThreadingTCPServer(("127.0.0.1",0),Quiet)
@@ -207,4 +213,4 @@ print("DESKTOP_OVERFLOW:",json.dumps([{"file":r["file"],"viewport":r["viewport"]
 review=[{"file":r["file"],"viewport":r["viewport"],"flags":r["review_flags"]} for r in results if r.get("review_flags")]
 print("REVIEW_FLAGS:",json.dumps(review,ensure_ascii=False))
 print(f"SMOKE: {len(results)} cases, {len(fail)} flagged; {len(desktop_overflow)} desktop layouts exceed viewport. Visual review and model-specific numerical checks still required.")
-raise SystemExit(bool(fail))
+raise SystemExit(bool(fail) or len(results)!=4*len(files) or not results)
