@@ -174,7 +174,7 @@ with sync_playwright() as p:
                 row["toggle"]=toggle(page)
                 if w in (1366,390):
                     probe_modes(page,page,row,f.stem,str(w))
-                if f.stem=="utility-surface":row["utility_tabs"]=utility_tabs(page,page,f.stem,str(w))
+                if f.stem in ("utility-surface","production-surface"):row["utility_tabs"]=utility_tabs(page,page,f.stem,str(w))
                 if f.stem.endswith("-template"):row["template_controls"]=template_controls(page,f.stem)
                 row["errors"]=errors
             except Exception as e:row["exception"]=str(e);row["errors"]=errors
@@ -193,7 +193,7 @@ with sync_playwright() as p:
             row["height_messages"]=page.evaluate("window.msg")
             row["frame_controls"]=frame.locator("button:visible,input:visible").count()
             probe_modes(frame,page,row,f.stem,"iframe-760",embedded=True)
-            if f.stem=="utility-surface":row["utility_tabs"]=utility_tabs(frame,page,f.stem,"iframe-760")
+            if f.stem in ("utility-surface","production-surface"):row["utility_tabs"]=utility_tabs(frame,page,f.stem,"iframe-760")
             row["errors"]=errors
         except Exception as e:row["exception"]=str(e);row["errors"]=errors
         results.append(row);page.close()
