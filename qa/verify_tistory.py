@@ -55,7 +55,7 @@ try:
                         m.locator("summary").first.click()
                 elif slug in pilot:
                     assert parsed["headings"]==["핵심 질문","강의 중 핵심 실험","다음 질문"]
-                    assert parsed["core"]==2 and parsed["answers"]>=3 and parsed["extra"]==["학생 자율 실험"]
+                    assert parsed["core"]==(3 if slug=="giffen-good" else 2) and parsed["answers"]>=(4 if slug=="giffen-good" else 3) and parsed["extra"]==["학생 자율 실험"]
                     assert page.locator("#preview article details").first.is_visible()
                     page.locator("#preview article details summary").first.click()
                     assert page.locator("#preview article details").first.get_attribute("open") is not None
