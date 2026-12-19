@@ -417,34 +417,43 @@ def compare_effects(actual,expected):
     return {"displayed":actual,"expected":expected}
 
 def giffen_case(page,params):
-    A,B,M,px,py,ratio=params
+    b,M,px,py,pnew=params
     ranges=page.locator("#root input[type=range]")
     for i,v in enumerate(params):set_range(ranges.nth(i),v)
-    pnew=px*ratio
-    assert 0<px<py and 0<pnew<py
-    # Independently maximize the piecewise-linear utility on the budget.
-    # Candidate points: both endpoints and the intersection of the two pieces.
-    def optimum(p):
-        def y(x):return (M-p*x)/py
-        def utility(x):return min(y(x)+B,A*(x+y(x)))
-        kink=(B+(1-A)*M/py)/(A+(1-A)*p/py)
-        candidates=[0,M/p]
-        if 0<kink<M/p:candidates.append(kink)
-        best=max(candidates,key=utility)
-        assert best==kink and all(utility(best)>utility(x)+1e-9 for x in candidates if x!=best)
-        return best
-    x1,x3=optimum(px),optimum(pnew)
-    # At these strict interior kinks the Hicks optimum is the same bundle.
+    page.get_by_role("button",name="처음 단계",exact=True).click()
+    def u(x,y):return y-b*math.exp((8.4-1.2*x-y)/b)
+    def marshall(p):
+        x=golden_max(lambda t:u(t,(M-p*t)/py),0,M/p)
+        return x,(M-p*x)/py
+    x1,y1=marshall(px)
+    x3,y3=marshall(pnew)
+    target=u(x1,y1)
+    def ordinate(x):
+        lo,hi=0,30
+        for _ in range(65):
+            mid=(lo+hi)/2
+            if u(x,mid)<target:lo=mid
+            else:hi=mid
+        return hi
+    def cost(x):return pnew*x+py*ordinate(x)
+    x2=golden_max(lambda t:-cost(t),0,cost(x1)/pnew)
     choose_steps(page,["①","②","③"])
-    obs=compare_effects(read_effects(page),{"SE":0,"IE":x3-x1,"PE":x3-x1})
-    text=page.locator("#root").inner_text()
-    m=re.search(r"∂x/∂Pₓ\s*=\s*([-+]?\d+\.\d+)",text)
-    assert m,"missing price derivative"
-    # Finite-difference check independent of the page's derivative expression.
-    eps=1e-4
-    derivative=(optimum(px+eps)-optimum(px-eps))/(2*eps)
-    close(float(m.group(1)),derivative,3,"price derivative")
-    return {"parameters":params,"x1":x1,"x3":x3,"price_derivative":derivative,**obs}
+    obs=compare_effects(read_effects(page),{"SE":x2-x1,"IE":x3-x2,"PE":x3-x1})
+    rows=page.locator(".bundle")
+    assert rows.count()==3
+    for i,(x,y,m) in enumerate([(x1,y1,M),(x2,ordinate(x2),cost(x2)),(x3,y3,M)]):
+        row=rows.nth(i)
+        close(float(row.locator("strong").inner_text()),x,3,"x")
+        for key,v in zip(["x","y","income"],[x,y,m]):
+            assert abs(float(row.get_attribute("data-"+key))-v)<2e-5
+    slope=(marshall(px+.001)[0]-marshall(px-.001)[0])/.002
+    observed=float(page.locator(".model-result").inner_text().split("=")[-1])
+    assert abs(observed-slope)<.001
+    if px!=pnew:
+        page.get_by_role("button",name="수요곡선",exact=True).click()
+        assert page.locator("[data-demand]").is_visible()
+        page.get_by_role("button",name="소비묶음",exact=True).click()
+    return {"parameters":params,"x1":x1,"x2":x2,"x3":x3,"price_derivative":slope,**obs}
 
 def golden_max(fn,lo,hi):
     # Numerical optimization of a concave objective on a closed interval.
@@ -487,7 +496,7 @@ def inferior_case(page,params):
     assert ("보상 모서리해" in page.locator("#root").inner_text())==(y2<1e-5)
     return {"parameters":params,"bundles":bundles,"cost":cost(x2),**obs}
 
-def inferior_controls(page):
+def inferior_controls(page,giffen=False):
     ranges=page.locator("#root input[type=range]")
     def preset(label):
         page.get_by_role("button",name=label,exact=True).click()
@@ -512,6 +521,18 @@ def inferior_controls(page):
         page.locator(".layer."+k).press("Enter")
         layers(bool(b),bool(c))
         amounts(2,4)
+    if giffen:
+        for name,x2,x3 in [("가격 하락",4.537,3.468),("하락 확대",4.794,3.326),("가격 상승",3.238,5.064)]:
+            preset(name)
+            amounts(4)
+            choose_steps(page,["①","②","③"])
+            amounts(4,x2,x3)
+            preset("처음 단계")
+            amounts(4)
+        preset("↺ 초기화")
+        layers(True,True)
+        assert [float(ranges.nth(i).input_value()) for i in range(5)]==[.54,30,3,5,2]
+        return {"presets":4,"layer_combinations":4,"reset":True}
     for name,x2,x3 in [("가격 하락",9,6),("가격 상승",1,2)]:
         preset(name)
         amounts(4)
@@ -565,9 +586,9 @@ def hicks_slutsky_case(page,params):
 
 def invalid_recovery(page,file):
     ranges=page.locator("#root input[type=range]")
-    price=ranges.nth(3)  # Pᵧ for the square-root lab, Pₓ for Giffen
+    price=ranges.nth(3)  # Pᵧ
     original=float(price.input_value())
-    set_range(price,4)
+    set_range(price,3 if file=="giffen-good.html" else 4)
     assert page.get_by_text("분석 범위 밖:",exact=False).is_visible()
     assert not page.locator(".hs-main>div").first.is_visible()
     assert page.get_by_role("button",name=re.compile("^①")).is_disabled()
@@ -578,7 +599,7 @@ def invalid_recovery(page,file):
 
 def phase3(browser):
     suites=[
-        ("giffen-good.html",giffen_case,[(1.5,5,24,3,4,.5),(1.6,6,24,3,4,.8),(1.5,5,24,3,4,1.1),(1.5,5,24,3,4,1.)]),
+        ("giffen-good.html",giffen_case,[(.54,30,3,5,p) for p in (2,1.5,4,3,3.1)]+[(.9,30,3,5,1),(.4,31,3,5,4)]),
         ("inferior-good.html",inferior_case,[(7,30,3,6,2),(7,30,3,6,6),(7,30,3,6,3),
           (7,30,3,6,3.1),(7,30,3,6,.5),(7,30,3,6,10),(7,22,3,6,1.5),
           (7,41,3,6,6),(6.5,27,2.5,5.5,1.7),(9,48,5,8,7.5)]),
@@ -597,8 +618,7 @@ def phase3(browser):
     for file in ["giffen-good.html","inferior-good.html"]:
         if not wanted(file): continue
         page,errors=load(browser,file)
-        if file=="inferior-good.html":
-            check(file,"presets and income comparison",lambda:inferior_controls(page))
+        check(file,"presets and income comparison",lambda:inferior_controls(page,file=="giffen-good.html"))
         check(file,"invalid parameter recovery",lambda:invalid_recovery(page,file))
         check(file,"recovery browser errors",lambda:assert_no_errors(errors))
         page.close()

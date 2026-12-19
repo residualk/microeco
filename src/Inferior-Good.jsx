@@ -219,8 +219,9 @@ export default function App(){
   .resets button{background:#0d1821;color:#c0cfdf;border:1px solid #40556a!important;font-size:13px;text-align:center!important;border-radius:5px}
   .hs-main button{font-family:inherit;cursor:pointer}
   .hs-main button:focus-visible,.hs-main input:focus-visible{outline:3px solid #fbbf24;outline-offset:2px}
-  .hs-main .stage{display:grid;grid-template-columns:minmax(300px, .85fr) minmax(380px,1.25fr);align-items:stretch;min-width:0}
-  .compare{display:flex;flex-direction:column;justify-content:center;gap:14px;padding:18px 22px;background:#101e2a;border-right:1px solid #32485b;min-width:0}
+  .hs-main .controls,.stage .diagram{order:-1}
+  .hs-main .stage{display:grid;grid-template-columns:minmax(380px,1.25fr) minmax(300px, .85fr);align-items:stretch;min-width:0}
+  .compare{display:flex;flex-direction:column;justify-content:center;gap:14px;padding:18px 22px;background:#101e2a;border-left:1px solid #32485b;min-width:0}
   .compare-head,.bundle>div:first-child,.layers,.legend{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
   .compare-head b{font-size:21px}
   .compare-head span,.sub,.compare p,.bundle span{color:#b3c8da;font-size:13px}
@@ -255,7 +256,7 @@ export default function App(){
   html.compact .effects:not(:has(.effect-grid)){display:none}
   @container (max-width:1080px){
     .hs-main .stage{grid-template-columns:1fr}
-    .compare{padding:12px;gap:12px;border-right:0;border-bottom:1px solid #32485b}
+    .compare{padding:12px;gap:12px;border-left:0;border-top:1px solid #32485b}
     .compare-head b{font-size:18px}
     .bundle strong{font-size:20px}
     .quantities{gap:8px}
@@ -303,7 +304,7 @@ export default function App(){
     {invalid&&<div style={{background:"rgba(248,113,113,0.12)",border:"1px solid rgba(248,113,113,0.5)",color:T.red,padding:"8px 14px",fontSize:14,fontWeight:700}}>분석 범위 밖: {M>=B*Py?"예산 범위에 y ≥ B인 소비묶음이 포함됩니다.":"초기 선택이 y = 0인 모서리해입니다."} 소득을 {B*Py/2}보다 크고 {B*Py}보다 작게 조정하거나 초기화하세요.</div>}
 
     <div style={{padding:"6px 8px",display:"flex",flexDirection:"column",gap:6}}>
-    <div className="hs-main" style={{display:"grid",gridTemplateColumns:"1fr 305px",gap:6,alignItems:"start"}}>
+    <div className="hs-main" style={{display:"grid",gridTemplateColumns:"305px minmax(0,1fr)",gap:6,alignItems:"start"}}>
 
       {invalid?<div className="stage"/>:<div className="stage" style={panel}>
         <Compare D={D} base={base} M={M} refM={refM} step={step}

@@ -80,6 +80,7 @@ def probe_modes(context, page, row, stem, suffix, embedded=False):
     page.wait_for_timeout(550)
     detail=snapshot(context)
     row["detail"]=detail
+    if stem in ("giffen-good","inferior-good"):row["detail_layout"]=consumer_layout(context)
     changed=button.inner_text()!=label and detail["mode"]!=before["mode"]
     if embedded:
         row["detail_messages"]=page.evaluate("window.msg.slice()")
@@ -159,6 +160,38 @@ def template_controls(page,stem):
     page.locator('[data-ui="reset"]').click();check(default)
     return "pass"
 
+def consumer_layout(context):
+    boxes=context.evaluate("""()=>['.controls','.diagram','.compare'].map(sel=>{
+      const {left,right,top,bottom}=document.querySelector(sel).getBoundingClientRect();
+      return {left,right,top,bottom};
+    })""")
+    controls,chart,compare=boxes
+    assert controls["right"]<=chart["left"]+1 or controls["bottom"]<=chart["top"]+1,boxes
+    if context.evaluate("document.querySelector('#root').clientWidth>1080"):
+        assert controls["right"]<=chart["left"]+1 and chart["right"]<=compare["left"]+1,boxes
+    else:
+        assert chart["bottom"]<=compare["top"]+1,boxes
+    return boxes
+
+def consumer_steps(context,page,stem,suffix):
+    context.get_by_role("button",name="가격 하락",exact=True).click()
+    graph=context.locator(".diagram svg")
+    for step in ["①","②","③"]:
+        context.get_by_role("button",name=re.compile("^"+step)).click()
+        page.wait_for_timeout(620)
+    assert context.locator(".bundle").count()==3
+    assert graph.locator("circle").count()==(3 if stem=="giffen-good" else 4)
+    measures=context.evaluate("""()=>{
+      const svg=document.querySelector('.diagram svg');
+      const pts=[...svg.querySelectorAll('circle')].filter(e=>Number(e.getAttribute('cx'))>52).map(e=>e.getBoundingClientRect().x).sort((a,b)=>a-b);
+      return {gap:Math.min(pts[1]-pts[0],pts[2]-pts[1]),width:document.documentElement.scrollWidth-innerWidth,
+        height:document.documentElement.scrollHeight, bottom:svg.getBoundingClientRect().bottom};
+    }""")
+    assert measures["width"]<=3 and measures["gap"]>10,measures
+    measures["layout"]=consumer_layout(context)
+    page.screenshot(path=str(OUT/(stem+"-"+suffix+"-decomposition.png")),full_page=True)
+    return measures
+
 with sync_playwright() as p:
     browser=p.chromium.launch(headless=True,args=['--no-sandbox'])
     for f in files:
@@ -175,6 +208,7 @@ with sync_playwright() as p:
                 if w in (1366,390):
                     probe_modes(page,page,row,f.stem,str(w))
                 if f.stem in ("utility-surface","production-surface"):row["utility_tabs"]=utility_tabs(page,page,f.stem,str(w))
+                if f.stem in ("giffen-good","inferior-good"):row["decomposition"]=consumer_steps(page,page,f.stem,str(w))
                 if f.stem.endswith("-template"):row["template_controls"]=template_controls(page,f.stem)
                 row["errors"]=errors
             except Exception as e:row["exception"]=str(e);row["errors"]=errors
@@ -193,6 +227,7 @@ with sync_playwright() as p:
             row["height_messages"]=page.evaluate("window.msg")
             row["frame_controls"]=frame.locator("button:visible,input:visible").count()
             probe_modes(frame,page,row,f.stem,"iframe-760",embedded=True)
+            if f.stem in ("giffen-good","inferior-good"):row["decomposition"]=consumer_steps(frame,page,f.stem,"iframe-760")
             if f.stem in ("utility-surface","production-surface"):row["utility_tabs"]=utility_tabs(frame,page,f.stem,"iframe-760")
             row["errors"]=errors
         except Exception as e:row["exception"]=str(e);row["errors"]=errors
