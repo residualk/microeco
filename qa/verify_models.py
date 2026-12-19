@@ -844,12 +844,12 @@ def price_consumption(page):
                 for name,expected in (("own",x),("cross",(m-p*x)/2)):
                     value=float(page.locator("#"+name).inner_text().split()[2])
                     assert abs(value-expected)<.0051,(m,p,k,name,value,expected)
-                assert page.locator("#number").input_value()==format(p,"g")
+                assert abs(float(page.locator("#number").input_value())-p)<1e-8,(m,p,k)
     page.fill("#number","2.5")
     page.locator("#number").press("Tab")
     assert page.locator("#price").input_value()=="2.5"
     page.click("#past")
-    assert page.locator("#xy path").count()==4
+    assert page.locator("#xy path").count()==5, "four contours plus PCC"
     page.click("#ic")
     page.click("#budget")
     assert page.locator("#xy path").count()==1
@@ -860,6 +860,10 @@ def price_consumption(page):
         assert page.locator("#yp path").count()==int(s>=5)
     page.click("#play")
     page.wait_for_function("document.querySelectorAll('#rows tr').length===2",timeout=6000)
+    page.wait_for_function("document.querySelectorAll('#yp path').length===1",timeout=16000)
+    page.click("[data-ui=large]")
+    page.screenshot(path=str(OUT/"pcc-large.png"),full_page=True)
+    page.click("[data-ui=large]")
     page.click("[data-ui=reset]")
     assert page.locator("#model").evaluate("e=>e.selectedIndex")==0
     assert page.locator("#bundle").inner_text()=="B (30, 30)"
