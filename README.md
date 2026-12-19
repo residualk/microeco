@@ -1,6 +1,10 @@
 # microeco
 미시경제학 시각화 템플릿
 
+## 소비자 선택
+
+- [가격소비곡선과 수요곡선의 도출](price-consumption.html) · 세 효용함수와 가격별 최적 소비량 비교. 공통 UI를 내장한 독립 HTML이다.
+
 ## Interactive Lab 제작 및 게시
 
 - **[신규 시뮬레이터 개발 절차서 v1.1](NEW-LAB-WORKFLOW.md)** — 신규 개발 착수 시 우선 참조
