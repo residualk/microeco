@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="720" viewBox="0 0 1160 720" font-family="Malgun Gothic, Apple SD Gothic Neo, Noto Sans CJK KR, sans-serif"><title>가격이 오르면 열등재 소비량은 왜 4에서 2로 줄어들까?</title>
+<rect x="0" y="0" width="1160" height="720" rx="12" fill="#fff"/>
+<text x="42" y="49" font-size="29" fill="#142d44" font-weight="700" text-anchor="start">가격이 오르면 열등재 소비량은 왜 4에서 2로 줄어들까?</text>
+<text x="42" y="85" font-size="19" fill="#4b6073" font-weight="400" text-anchor="start">제곱근 모형의 강의용 예시   ·   소득 30   ·   x재 가격 3 → 6   ·   y재 가격 6   ·   U = √x / (7 − y)</text>
+<path d="M129 590 L129 149" stroke="#dce5ec" stroke-width="1" stroke-dasharray="none"/>
+<text x="129" y="615" text-anchor="middle" fill="#4b6073" font-size="16" font-weight="400">1</text>
+<path d="M181 590 L181 149" stroke="#dce5ec" stroke-width="1" stroke-dasharray="none"/>
+<text x="181" y="615" text-anchor="middle" fill="#4b6073" font-size="16" font-weight="400">2</text>
+<path d="M285 590 L285 149" stroke="#dce5ec" stroke-width="1" stroke-dasharray="none"/>
+<text x="285" y="615" text-anchor="middle" fill="#4b6073" font-size="16" font-weight="400">4</text>
+<path d="M337 590 L337 149" stroke="#dce5ec" stroke-width="1" stroke-dasharray="none"/>
+<text x="337" y="615" text-anchor="middle" fill="#4b6073" font-size="16" font-weight="400">5</text>
+<path d="M389 590 L389 149" stroke="#dce5ec" stroke-width="1" stroke-dasharray="none"/>
+<text x="389" y="615" text-anchor="middle" fill="#4b6073" font-size="16" font-weight="400">6</text>
+<path d="M493 590 L493 149" stroke="#dce5ec" stroke-width="1" stroke-dasharray="none"/>
+<text x="493" y="615" text-anchor="middle" fill="#4b6073" font-size="16" font-weight="400">8</text>
+<path d="M597 590 L597 149" stroke="#dce5ec" stroke-width="1" stroke-dasharray="none"/>
+<text x="597" y="615" text-anchor="middle" fill="#4b6073" font-size="16" font-weight="400">10</text>
+<path d="M701 590 L701 149" stroke="#dce5ec" stroke-width="1" stroke-dasharray="none"/>
+<text x="701" y="615" text-anchor="middle" fill="#4b6073" font-size="16" font-weight="400">12</text>
+<path d="M77 527 L727 527" stroke="#dce5ec" stroke-width="1" stroke-dasharray="none"/>
+<text x="58" y="532" text-anchor="middle" fill="#4b6073" font-size="16" font-weight="400">1</text>
+<path d="M77 464 L727 464" stroke="#dce5ec" stroke-width="1" stroke-dasharray="none"/>
+<text x="58" y="469" text-anchor="middle" fill="#4b6073" font-size="16" font-weight="400">2</text>
+<path d="M77 401 L727 401" stroke="#dce5ec" stroke-width="1" stroke-dasharray="none"/>
+<text x="58" y="406" text-anchor="middle" fill="#4b6073" font-size="16" font-weight="400">3</text>
+<path d="M77 338 L727 338" stroke="#dce5ec" stroke-width="1" stroke-dasharray="none"/>
+<text x="58" y="343" text-anchor="middle" fill="#4b6073" font-size="16" font-weight="400">4</text>
+<path d="M77 275 L727 275" stroke="#dce5ec" stroke-width="1" stroke-dasharray="none"/>
+<text x="58" y="280" text-anchor="middle" fill="#4b6073" font-size="16" font-weight="400">5</text>
+<path d="M77 212 L727 212" stroke="#dce5ec" stroke-width="1" stroke-dasharray="none"/>
+<text x="58" y="217" text-anchor="middle" fill="#4b6073" font-size="16" font-weight="400">6</text>
+<path d="M77 590 L727 590" stroke="#4b6073" stroke-width="1.7" stroke-dasharray="none"/>
+<path d="M77 590 L77 149" stroke="#4b6073" stroke-width="1.7" stroke-dasharray="none"/>
+<text x="60" y="611" text-anchor="middle" fill="#4b6073" font-size="16" font-weight="400">0</text>
+<text x="68" y="136" text-anchor="middle" fill="#4b6073" font-size="16" font-weight="400">y</text>
+<text x="744" y="596" text-anchor="middle" fill="#4b6073" font-size="16" font-weight="400">x</text>
+<path d="M77 149 Q77 369.5 714 590" fill="none" stroke="#2452b5" stroke-width="4"/>
+<path d="M77 149 Q77 369.5 395.5 590" fill="none" stroke="#007666" stroke-width="4"/>
+<path d="M77 275 L597 590" stroke="#142d44" stroke-width="2.5" stroke-dasharray="10 6"/>
+<path d="M77 275 L337 590" stroke="#007666" stroke-width="2.5" stroke-dasharray="10 6"/>
+<path d="M77 212 L389 590" stroke="#b8450c" stroke-width="2.5" stroke-dasharray="10 6"/>
+<path d="M285 590 L285 401" stroke="#2452b5" stroke-width="1.6" stroke-dasharray="3 4"/>
+<circle cx="285" cy="401" r="7" fill="#2452b5" stroke="white" stroke-width="2"/>
+<text x="302" y="385" text-anchor="middle" fill="#2452b5" font-size="21" font-weight="700">E₁</text>
+<path d="M129 590 L129 275" stroke="#b8450c" stroke-width="1.6" stroke-dasharray="3 4"/>
+<circle cx="129" cy="275" r="7" fill="#b8450c" stroke="white" stroke-width="2"/>
+<text x="152" y="261" text-anchor="middle" fill="#b8450c" font-size="21" font-weight="700">E₂</text>
+<path d="M181 590 L181 401" stroke="#007666" stroke-width="1.6" stroke-dasharray="3 4"/>
+<circle cx="181" cy="401" r="7" fill="#007666" stroke="white" stroke-width="2"/>
+<text x="156" y="393" text-anchor="middle" fill="#007666" font-size="21" font-weight="700">E₃</text>
+<rect x="778" y="148" width="342" height="458" rx="12" fill="#f1f6f9"/>
+<text x="803" y="196" font-size="21" fill="#2452b5" font-weight="700" text-anchor="start">E₁   처음 선택    (4, 3)</text>
+<text x="803" y="229" font-size="18" fill="#4b6073" font-weight="400" text-anchor="start">3 × 4 + 6 × 3 = 30</text>
+<text x="803" y="288" font-size="21" fill="#b8450c" font-weight="700" text-anchor="start">E₂   힉스 보상    (1, 5)</text>
+<text x="803" y="321" font-size="18" fill="#4b6073" font-weight="400" text-anchor="start">6 × 1 + 6 × 5 = 36</text>
+<text x="803" y="380" font-size="21" fill="#007666" font-weight="700" text-anchor="start">E₃   최종 선택    (2, 3)</text>
+<text x="803" y="413" font-size="18" fill="#4b6073" font-weight="400" text-anchor="start">6 × 2 + 6 × 3 = 30</text>
+<path d="M800 448 L1098 448" stroke="#c2d3de" stroke-width="1.5" fill="none" stroke-dasharray="none"/>
+<text x="803" y="488" font-size="19" fill="#142d44" font-weight="500" text-anchor="start">대체효과</text>
+<text x="1094" y="488" font-size="21" fill="#142d44" font-weight="700" text-anchor="end">1 − 4 = −3</text>
+<text x="803" y="528" font-size="19" fill="#142d44" font-weight="500" text-anchor="start">소득효과</text>
+<text x="1094" y="528" font-size="21" fill="#142d44" font-weight="700" text-anchor="end">2 − 1 = +1</text>
+<text x="803" y="568" font-size="19" fill="#142d44" font-weight="500" text-anchor="start">가격효과</text>
+<text x="1094" y="568" font-size="21" fill="#142d44" font-weight="700" text-anchor="end">2 − 4 = −2</text>
+<path d="M76 653 L122 653" stroke="#142d44" stroke-width="2.5" fill="none" stroke-dasharray="10 6"/>
+<text x="131" y="659" font-size="16" fill="#142d44" font-weight="400" text-anchor="start">초기 예산선</text>
+<path d="M281 653 L327 653" stroke="#007666" stroke-width="2.5" fill="none" stroke-dasharray="10 6"/>
+<text x="336" y="659" font-size="16" fill="#142d44" font-weight="400" text-anchor="start">새 예산선</text>
+<path d="M486 653 L532 653" stroke="#b8450c" stroke-width="2.5" fill="none" stroke-dasharray="10 6"/>
+<text x="541" y="659" font-size="16" fill="#142d44" font-weight="400" text-anchor="start">보상예산선</text>
+<text x="76" y="696" font-size="18" fill="#4b6073" font-weight="400" text-anchor="start">실선은 무차별곡선이다. 새 가격에서 처음과 같은 효용을 얻으려면 소득이 30에서 36으로 늘어야 한다.</text>
+</svg>
