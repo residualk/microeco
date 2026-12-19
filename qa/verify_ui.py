@@ -203,6 +203,14 @@ with sync_playwright() as p:
                 page.goto(url+"/"+row["file"],wait_until="domcontentloaded",timeout=20000)
                 page.wait_for_timeout(350)
                 row.update(inspect(page))
+                if f.stem=="price-consumption":
+                    for k in [1,2,0]:
+                        page.select_option("#model",index=k)
+                        page.wait_for_timeout(120)
+                        xy,xp,yp=[page.locator("#"+name+" circle").nth(1).bounding_box() for name in ("xy","xp","yp")]
+                        assert abs(xy["x"]-xp["x"])<1
+                        if w>700:assert abs(xp["y"]-yp["y"])<1
+                        if w==1366:page.screenshot(path=str(OUT/f"pcc-{k}.png"),full_page=True)
                 row["range"]=first_range(page)
                 row["toggle"]=toggle(page)
                 if w in (1366,390):

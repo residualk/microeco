@@ -1,0 +1,234 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>가격소비곡선과 수요곡선의 도출</title>
+<style>
+/* Interactive Lab UI v1.0 — standalone responsive starter */
+:root{color-scheme:light;--bg:#f2f5f5;--card:#fff;--ink:#153b45;--muted:#52666d;--line:#d2dcdc;--accent:#087d80;--secondary:#b76849;font:13px/1.45 system-ui,"Malgun Gothic",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink)}button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.lab-header{background:#153b45;color:white;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;flex-wrap:wrap}.lab-header h1{font-size:19px;margin:0}.lab-actions{display:flex;gap:6px;flex-wrap:wrap}.lab-actions button{background:#28515a;color:#fff;border:1px solid #78969d;border-radius:4px;padding:5px 9px}
+.lab{max-width:1600px;margin:auto;padding:8px 12px}.lab-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:8px}.lab-kpis>div,.lab-panel{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px;min-width:0}.lab-kpis output{display:block;font-size:21px;font-weight:700;color:var(--accent)}.lab-grid{display:grid;grid-template-columns:240px minmax(0,1fr) 280px;gap:8px;align-items:start}.lab-panel h2{font-size:15px;margin:0 0 8px}.lab-panel p{margin:5px 0}.lab-input{display:grid;grid-template-columns:minmax(0,1fr) 72px;gap:5px;align-items:center;margin-bottom:9px}.lab-input label{grid-column:1/-1}.lab-input input{width:100%;min-width:0;accent-color:var(--accent)}.lab-panel svg,.lab-panel canvas{display:block;max-width:100%;height:auto;margin:auto}.lab-chart svg{width:100%;max-height:calc(100vh - 195px);min-height:150px}.lab-chart-pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}.lab-panel table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}.lab-panel td,.lab-panel th{padding:4px;border-bottom:1px solid var(--line);text-align:right}.lab-panel td:first-child,.lab-panel th:first-child{text-align:left}.lab-note{color:var(--muted);font-size:12px}.lab-details{margin-top:8px}.lab-large{font-size:15px}.lab-large .lab-panel h2{font-size:17px}
+@media(min-width:1000px){html:not(.embed):not(.detail) .lab-panel{max-height:calc(100dvh - 145px);overflow:auto}html:not(.detail) .lab-details:not([open]){display:block}}
+html.detail .lab-grid{grid-template-columns:240px minmax(0,1fr)}html.detail .lab-results{grid-column:2}html.detail .lab-chart svg{max-height:none}
+@media(max-width:999px){.lab-grid,html.detail .lab-grid{grid-template-columns:minmax(0,1fr)}html.detail .lab-results{grid-column:auto}.lab-chart svg{max-height:420px}.lab-panel{max-height:none;overflow:visible}}
+@media(max-width:599px){.lab-chart-pair{grid-template-columns:1fr}.lab-header h1{font-size:16px}.lab{padding:6px}.lab-input{grid-template-columns:minmax(0,1fr) 80px}}
+html.embed .lab-panel{max-height:none;overflow:visible}html.embed .lab-chart svg{max-height:440px}
+@media print{.lab-actions,.lab-controls{display:none}.lab-grid,html.detail .lab-grid{display:block}.lab-panel{break-inside:avoid;max-height:none!important;overflow:visible!important}}
+
+/* Embedded tablet: preserve readable charts and controls without stacking all panels. */
+@media screen and (min-width:680px) and (max-width:999px){
+  html.embed .lab-header{padding:6px 10px}
+  html.embed .lab-header h1{font-size:17px}
+  html.embed .lab{padding:8px 10px}
+  html.embed:not(.detail) .lab-grid{grid-template-columns:220px minmax(0,1fr)}
+  html.embed:not(.detail) .lab-results{grid-column:1/-1}
+  html.embed:not(.detail) .lab-chart svg{max-height:385px}
+  html.embed.detail .lab-grid{grid-template-columns:minmax(0,1fr)}
+  html.embed.detail .lab-chart svg{max-height:none}
+}
+
+body{word-break:keep-all;font-variant-numeric:tabular-nums}
+.lab{display:grid;grid-template-columns: minmax(235px,20fr) 44fr 36fr;grid-template-rows: 55fr 45fr;gap:10px;height:calc(100dvh - 58px);min-height:660px}
+.lab .lab-panel{padding:14px;border-radius:10px;max-height:none!important}
+aside{grid-row:span 2;display:flex;flex-direction:column;gap:12px}
+h2,h3,p{margin:0}.lab .lab-panel h2{font-size:1.17rem;margin:0}
+h3{font-size:1rem}small,.muted{color:#48616b;font-size:.96rem}
+button,select,input[type=number]{border:1px solid #b5cacc;border-radius:6px;background:white;color:var(--ink);padding:6px}
+aside button:hover,tbody button:hover{background:#edf5f5}.lab-actions button:hover{background:#40717a;color:white}button[aria-pressed=true],#play{background:#086c70;color:white}
+select,input[type=range]{width:100%}input{accent-color:#06777b}input[type=number]{width:66px;text-align:center;font-weight:bold}
+.row,.head{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.steps{display:grid;grid-template-columns:1fr 1fr;gap:5px}.steps button{text-align:left}
+aside section{display:grid;gap:5px}aside label{font-weight:600}
+fieldset{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:6px}fieldset label{display:flex;align-items:center}
+.plot{display:flex;flex-direction:column;gap:6px;min-height:0}
+svg{width:100%;flex:1;min-height:0;display:block;font-size:1rem}
+.head b{color:#a1450d}.key{display:flex;gap:12px;flex-wrap:wrap}
+.key span:before{content:"";display:inline-block;width:20px;border-top:3px solid #08777b;vertical-align:middle;margin-right:5px}
+.key .budget:before{border-top:2px dashed #526884}.key .ic:before{border-color:#9261ac}
+table{border-collapse:collapse;width:100%;text-align:center;margin:9px 0;font-size:1.08rem}
+td,th{padding:6px 2px;border-bottom:1px solid #dae4e7}
+th{background:#eef4f5;font-size:.95rem}tr.active{color:#963c04;background:#fff2e5;font-weight:bold}
+tbody button{padding:2px 12px;font-weight:bold;color:#086568}
+.note{background:#eaf6f5;padding:10px;border-radius:7px;line-height:1.65}
+#delta{font-weight:bold;color:#086568;margin-bottom:3px}
+#explain{display:none}.detail #explain{display:block;margin:8px auto 24px;max-width:1100px;padding:18px;line-height:1.85}
+.detail .lab,.embed .lab{height:800px}.detail .lab{height:920px}
+@media(max-width:1100px){.lab .lab-panel{padding:10px}.lab{gap:7px}aside{gap:9px}}
+@media(max-width:999px){
+.lab,.detail .lab,.embed .lab{height:auto;grid-template-columns:1fr 1fr;grid-template-rows:auto 350px 280px}
+aside{grid-column:span 2;grid-row:auto;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:8px 18px}
+aside .prompt{display:none}.steps{grid-template-columns:repeat(3,1fr)}#guide{grid-column:span 2}
+}
+@media(max-width:700px){
+.lab,.detail .lab,.embed .lab{display:flex;flex-direction:column}
+aside{display:flex;align-items:stretch}.plot{height:290px}#top{height:345px}#compare{order:5}
+.lab-header h1{font-size:17px}.lab-actions button{padding:5px 7px}.steps{grid-template-columns:repeat(2,1fr)}
+}
+
+.lab-panel td,.lab-panel th,.lab-panel td:first-child,.lab-panel th:first-child{text-align:center;padding:6px 2px}
+.lab-panel p{margin:0}
+#projection{position:absolute;z-index:0;pointer-events:none;border-left:1.6px dashed #ba520e;opacity:.75}
+#second .head{position:relative;background:white;z-index:1}
+@media(max-width:999px){.head{min-height:50px;align-content:center}.head b{width:100%}.lab-panel td,.lab-panel th{padding:4px 1px}}
+@media(min-width:1000px) and (max-height:810px){aside{gap:8px}.lab-large aside{gap:6px}.lab-large .prompt{padding:6px}}
+</style>
+<header class="lab-header"><h1>가격소비곡선과 수요곡선의 도출</h1><div class="lab-actions">
+<button data-ui="detail" aria-pressed="false">상세 보기</button><button data-ui="large" aria-pressed="false">큰 글자</button><button data-ui="reset">초기화</button><button data-ui="full">전체 화면</button></div></header>
+<main class="lab">
+<aside class="lab-panel">
+<section><h2>실험 조건</h2>
+<label for="model">효용함수</label><select id="model">
+<option>제곱근 합 · √X + √Y</option><option>콥·더글러스 · √(XY)</option><option>조화평균형 · XY/(X+Y)</option></select></section>
+<section><div class="row"><label for="income">소득 M</label><input id="money" type="number" min="60" max="180" step="10" value="120" aria-label="소득 직접 입력"></div>
+<input id="income" type="range" min="60" max="180" step="10" value="120"><small>60 ~ 180　·　Y재 가격 2 고정</small></section>
+<section><div class="row"><label for="price">X재 가격 Pₓ</label><input id="number" type="number" min="1" max="4" step=".05" value="2" aria-label="가격 직접 입력"></div>
+<input id="price" type="range" min="1" max="4" step=".05" value="2"><div class="row"><small>1 낮음</small><small>높음 4</small></div></section>
+<fieldset><label><input id="budget" type="checkbox" checked>예산선</label><label><input id="ic" type="checkbox" checked>무차별곡선</label><label><input id="past" type="checkbox">다른 가격의 선</label></fieldset>
+<section id="guide"><h3>도출 과정</h3><div class="steps" id="steps"></div>
+<button id="play">▶ 처음부터 자동 재생</button></section>
+<p class="note prompt">X재 가격이 내리면 Y재도 더 많이 소비할까요? 먼저 예측한 뒤 A, B, C를 비교하세요.</p>
+</aside>
+<section class="lab-panel plot" id="top"><div class="head"><h2>① 최적 소비점과 가격소비곡선</h2><b id="bundle"></b></div>
+<div class="key"><span class="budget">예산선</span><span class="ic">무차별곡선</span><span id="pcc">가격소비곡선</span></div>
+<svg id="xy" role="img" aria-label="X와 Y 소비량 평면의 최적 소비점"></svg></section>
+<section class="lab-panel" id="compare"><h2>가격별 최적 소비량</h2>
+<table><thead><tr><th>선택점</th><th>X재 가격</th><th>X 소비량</th><th>Y 소비량</th></tr></thead><tbody id="rows"></tbody></table>
+<div class="note" aria-live="polite"><p id="delta"></p><p id="result"></p></div></section>
+<section class="lab-panel plot" id="second"><div class="head"><h2>② X재의 수요곡선</h2><b id="own"></b></div><svg id="xp" role="img" aria-label="X 소비량과 X 가격"></svg></section>
+<section class="lab-panel plot"><div class="head"><h2>③ Y재의 교차수요곡선</h2><b id="cross"></b></div><svg id="yp" role="img" aria-label="Y 소비량과 X 가격"></svg></section>
+</main><div id="projection"></div>
+<section id="explain" class="lab-panel"><h2>한 선택점에서 세 그래프로</h2>
+<p>소득 M과 Y재 가격을 고정하고 X재 가격 Pₓ만 바꿉니다. 예산선 PₓX + 2Y = M은 Y절편 M/2를 중심으로 회전합니다. 소비량 단위는 개, 소득과 가격은 각각 화폐 단위와 개당 화폐 단위입니다.</p>
+<p>①에서 예산선과 가장 높은 도달 가능한 무차별곡선의 접점을 찾습니다. 가격별 접점을 이으면 가격소비곡선이 됩니다. 같은 점의 X 소비량을 ②의 가로축에, Y 소비량을 ③의 가로축에 옮깁니다. 두 그래프의 세로축은 모두 X재 가격입니다.</p>
+<h3>최적 소비량은 어떻게 계산할까요?</h3>
+<p>세 효용함수 모두 주어진 범위에서 내부해를 갖습니다. 한계대체율 MUₓ/MUᵧ = Pₓ/2를 풀면 Y/X = (Pₓ/2)ˢ입니다. 지수 s는 제곱근 합에서 2, 콥·더글러스에서 1, 조화평균형에서 ½입니다. 예산식에 대입하면 X = M/[Pₓ + 2(Pₓ/2)ˢ]이고 Y = (M − PₓX)/2입니다.</p>
+<p id="calc"></p><p>③에서 오른쪽 위로 향하면 총대체재, 왼쪽 위로 향하면 총보완재입니다. 수직선이면 X재 가격이 바뀌어도 Y재 수요량이 같습니다. 이 분류에는 소득효과가 포함됩니다. 세 모형 모두 X재 자체의 수요곡선은 우하향합니다.</p></section>
+<script>
+/* UI only; model is supplied by the individual page. */
+(()=>{const root=document.documentElement,bar=document.querySelector('.lab-actions');let last=0;
+if(parent!==window)root.classList.add('embed');
+function report(force=false){if(parent===window)return;const h=Math.ceil(document.body.getBoundingClientRect().height);if(force||Math.abs(h-last)>2){last=h;parent.postMessage({type:'econviz-height',h},'*');}}
+bar?.addEventListener('click',e=>{const b=e.target.closest('button[data-ui]');if(!b)return;switch(b.dataset.ui){case 'detail':{const on=root.classList.toggle('detail');b.textContent=on?'한 화면 보기':'상세 보기';b.setAttribute('aria-pressed',String(on));document.querySelectorAll('.lab-details').forEach(d=>{if(on){d.dataset.wasOpen=String(d.open);d.open=true;}else{d.open=d.dataset.wasOpen==='true';delete d.dataset.wasOpen;}});break;}case 'large':{const on=root.classList.toggle('lab-large');b.setAttribute('aria-pressed',String(on));break;}case 'reset':document.dispatchEvent(new Event('lab-reset'));break;case 'full':if(document.fullscreenElement)document.exitFullscreen?.();else root.requestFullscreen?.().catch(()=>{});break;}requestAnimationFrame(()=>report());});
+if(window.ResizeObserver)new ResizeObserver(()=>report()).observe(document.body);
+window.addEventListener('resize',()=>report());window.addEventListener('message',e=>{if(e.source===parent&&e.data?.type==='econviz-ping')report(true);});document.fonts?.ready.then(()=>report());report(true);
+window.bindLabNumber=(range,number,render)=>{const a=document.getElementById(range),b=document.getElementById(number);function sync(source){let v=Number(source.value);if(!Number.isFinite(v)||source.value===''){b.value=a.value;return;}v=Math.max(+a.min,Math.min(+a.max,v));a.value=String(v);b.value=a.value;render();}a.addEventListener('input',()=>sync(a));b.addEventListener('change',()=>sync(b));return ()=>sync(a);};
+})();
+</script><script>
+const $=id=>document.getElementById(id),fmt=v=>String(+v.toFixed(2));
+const titles=['⓪ 최초 균형','① 가격 하락','② 추가 하락','③ 가격소비곡선','④ X재 수요','⑤ Y재 반응'];
+let step=5,timer;
+$('steps').innerHTML=titles.map(t=>'<button>'+t+'</button>').join('');
+function optimum(m,p,k){
+  const r=(p/2)**[2,1,.5][k], x=m/(p+2*r);
+  return {p,x,y:x*r};
+}
+function contour({x,y},v,k){
+  if(k===0){const a=Math.sqrt(x)+Math.sqrt(y)-Math.sqrt(v);return a>=0?a*a:Infinity}
+  if(k===1)return x*y/v;
+  const u=x*y/(x+y);return v>u?v*u/(v-u):Infinity;
+}
+function chart(id,m,k,current,points){
+  const el=$(id),w=el.clientWidth,h=el.clientHeight,top=id==='xy',other=id==='yp';
+  const left=51,right=w-21,bottom=h-32,upper=24,limit=other?m/2:m;
+  const X=x=>left+(right-left)*x/limit,Y=y=>bottom-(bottom-upper)*y/(top?m/2:4);
+  const pos=q=>[X(other?q.y:q.x),Y(top?q.y:q.p)];
+  let svg='';
+  function line(x,y,a,b,c='#dce6e9',dash='',width=1){
+    svg+='<line x1="'+x+'" y1="'+y+'" x2="'+a+'" y2="'+b+'" stroke="'+c+'" stroke-width="'+width+'" stroke-dasharray="'+dash+'"/>';
+  }
+  function label(x,y,t,align='middle',color='#385463',bold=false){
+    svg+='<text x="'+x+'" y="'+y+'" text-anchor="'+align+'" fill="'+color+'" style="paint-order:stroke;stroke:white;stroke-width:4;font-weight:'+(bold?700:500)+'">'+t+'</text>';
+  }
+  const n=w<440?4:6;
+  for(let i=0;i<=n;i++){
+    const v=limit*i/n,a=X(v);
+    line(a,upper,a,bottom);label(a,bottom+18,fmt(v));
+  }
+  for(let i=0;i<=4;i++){
+    const v=top?m*i/8:i,b=Y(v);
+    line(left,b,right,b);label(left-7,b+4,fmt(v),'end');
+  }
+  line(left,upper,left,bottom,'#57747f');line(left,bottom,right,bottom,'#57747f');
+  label(2,14,top?'Y 소비량':'X 가격','start','#153b45',true);
+  label(right,14,other?'Y 소비량 →':'X 소비량 →','end','#153b45',true);
+  if(step<(top?0:other?5:4)){
+    label((left+right)/2,(upper+bottom)/2,other?'⑤에서 Y 소비량을 옮깁니다':'④에서 X 소비량을 옮깁니다');
+    el.innerHTML=svg;return;
+  }
+  function curve(fn,c,width){
+    let d='',pen=false;
+    for(let i=0;i<=720;i++){
+      const [a,b]=fn(i/720);
+      if(!Number.isFinite(b)||b<upper-1||b>bottom+1){pen=false;continue}
+      d+=(pen?'L':'M')+a.toFixed(2)+' '+b.toFixed(2);pen=true;
+    }
+    svg+='<path d="'+d+'" stroke="'+c+'" fill="none" stroke-width="'+width+'"/>';
+  }
+  if(top){
+    function pair(q,faint){
+      if($('budget').checked)line(left,upper,X(m/q.p),bottom,faint?'#aab9cb':'#526884','7 4',faint?1.5:2.2);
+      if($('ic').checked)curve(t=>[X(t*m),Y(contour(q,t*m,k))],faint?'#c9b8d7':'#9261ac',faint?1.5:2.5);
+    }
+    if($('past').checked)points.filter(q=>q.p!==current.p).forEach(q=>pair(q,true));
+    pair(current,false);
+  }
+  if(step>=3)curve(t=>pos(optimum(m,1+t*3,k)),'#08777b',3.3);
+  const [cx,cy]=pos(current),orange='#b74c08';
+  if(id==='xp')line(cx,upper,cx,cy,orange,'4 4',1.6);
+  line(cx,cy,cx,bottom,orange,'4 4',1.6);line(left,cy,cx,cy,orange,'4 4',1.6);
+  function dot(x,y,active){
+    svg+='<circle cx="'+x+'" cy="'+y+'" r="'+(active?6.6:5.2)+'" fill="'+(active?orange:'#08777b')+'" stroke="white" stroke-width="2"/>';
+  }
+  points.forEach((q,i)=>{
+    const [x,y]=pos(q),active=q.p===current.p;
+    dot(x,y,active);
+    const shift=top&&i===0?-13:other&&k===0&&i!==0?-16:other&&k===2&&i===0?-16:16;
+    label(x+shift,y+(y<=upper+13?18:top&&k===2&&i===0?-8:-11),'ABC'[i],'middle',active?orange:'#075d61',true);
+  });
+  if(!points.some(a=>a.p===current.p))dot(cx,cy,true);
+  el.innerHTML=svg;
+  if(id==='xy'){
+    const a=el.getBoundingClientRect(),b=$('xp').getBoundingClientRect();
+    const start=a.top+bottom+22;
+    Object.assign($('projection').style,{display:step>=4?'block':'none',left:(a.left+cx+scrollX)+'px',top:(start+scrollY)+'px',height:Math.max(0,b.top+24-start)+'px'});
+
+  }
+}
+function render(){
+  const m=+$('income').value,p=+$('price').value,k=$('model').selectedIndex;
+  const points=[4,2,1].slice(0,Math.min(3,step+1)).map(v=>optimum(m,v,k));
+  const q=optimum(m,p,k),i=points.findIndex(a=>a.p===p);
+  $('bundle').textContent=(i<0?'현재':'ABC'[i])+' ('+fmt(q.x)+', '+fmt(q.y)+')';
+  $('own').textContent=step>=4?'X = '+fmt(q.x)+' · Pₓ = '+fmt(p):'';
+  $('cross').textContent=step>=5?'Y = '+fmt(q.y)+' · Pₓ = '+fmt(p):'';
+  $('rows').innerHTML=points.map((a,j)=>'<tr class="'+(j===i?'active':'')+'"><td><button data-p="'+a.p+'" aria-label="'+('ABC'[j])+' 선택">'+('ABC'[j])+'</button></td><td>'+a.p+'</td><td>'+fmt(a.x)+'</td><td>'+fmt(a.y)+'</td></tr>').join('');
+  const a=points[0],diff=v=>(v>0?'+':'')+fmt(v);
+  $('delta').textContent='A 대비　X '+diff(q.x-a.x)+'　 Y '+diff(q.y-a.y);
+  $('result').textContent=step<5?['예산선과 무차별곡선의 접점 A를 찾습니다.','Y절편은 그대로이고 X절편이 두 배가 됩니다.','세 점의 Y 소비량은 어떻게 달라졌나요?','가격별 최적점을 이어 가격소비곡선을 그립니다.','①의 X좌표를 ②로 내려 가격과 짝지으세요.'][step]:
+  ['X재 가격이 내리면 Y 소비량이 줄어듭니다. 두 재화는 총대체재입니다.','X재 가격이 내려도 Y 지출은 소득의 절반입니다. ③은 수직선입니다.','X재 가격이 내리면 X와 Y 소비량이 모두 늘어납니다. 두 재화는 총보완재입니다.'][k];
+  $('calc').textContent='현재 선택에서 X 지출 '+fmt(q.x*p)+' + Y 지출 '+fmt(q.y*2)+' = 소득 '+m+'입니다. 표시값은 소수 둘째 자리까지 반올림합니다.';
+  [...$('steps').children].forEach((b,j)=>b.setAttribute('aria-pressed',j===step));
+  for(const name of ['ic','budget'])document.querySelector('.key .'+name).hidden=!$(name).checked;
+  $('pcc').hidden=step<3;
+  for(const id of ['xy','xp','yp'])chart(id,m,k,q,points);
+}
+function stop(){clearInterval(timer);timer=null;$('play').textContent='▶ 처음부터 자동 재생'}
+function setPrice(p){$('price').value=$('number').value=p;render()}
+function stage(s){step=s;setPrice([4,2,1,1,1,1][s])}
+$('steps').onclick=e=>{if(e.target.tagName==='BUTTON'){stop();stage([...$('steps').children].indexOf(e.target))}};
+$('play').onclick=()=>{
+  if(timer)return stop();
+  stage(0);$('play').textContent='■ 재생 중지';
+  timer=setInterval(()=>{stage(step+1);if(step===5)stop()},2200);
+};
+$('rows').onclick=e=>{if(e.target.dataset.p){stop();if(step<3)step=5;setPrice(e.target.dataset.p)}};
+bindLabNumber('price','number',()=>{stop();step=5;render()});
+bindLabNumber('income','money',()=>{stop();render()});
+for(const id of ['model','budget','ic','past'])$(id).onchange=()=>{stop();render()};
+document.addEventListener('lab-reset',()=>{
+  stop();step=5;$('model').selectedIndex=0;$('income').value=$('money').value=120;
+  $('past').checked=false;$('ic').checked=$('budget').checked=true;setPrice(2);
+});
+const resize=new ResizeObserver(render);
+for(const id of ['xy','xp','yp'])resize.observe($(id));
+resize.observe(document.body);
+render();
+</script></html>

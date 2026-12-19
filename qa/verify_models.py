@@ -824,6 +824,53 @@ def assert_no_errors(errors):
     assert not errors, str(errors)
     return {"errors":errors}
 
+def price_consumption(page):
+    for k in range(3):
+        page.select_option("#model",index=k)
+        for m in (60,120,180):
+            set_range(page.locator("#income"),m)
+            for p in (1,1.75,2,3.35,4):
+                set_range(page.locator("#price"),p)
+                # Independent one-dimensional utility maximization on the budget.
+                def utility(x):
+                    y=(m-p*x)/2
+                    return (math.sqrt(x)+math.sqrt(y),math.sqrt(x*y),x*y/(x+y))[k]
+                lo,hi=0,m/p
+                for _ in range(80):
+                    a,b=(2*lo+hi)/3,(lo+2*hi)/3
+                    if utility(a)<utility(b):lo=a
+                    else:hi=b
+                x=(lo+hi)/2
+                for name,expected in (("own",x),("cross",(m-p*x)/2)):
+                    value=float(page.locator("#"+name).inner_text().split()[2])
+                    assert abs(value-expected)<.0051,(m,p,k,name,value,expected)
+                assert abs(float(page.locator("#number").input_value())-p)<1e-8,(m,p,k)
+    page.fill("#number","2.5")
+    page.locator("#number").press("Tab")
+    assert page.locator("#price").input_value()=="2.5"
+    page.click("#past")
+    assert page.locator("#xy path").count()==5, "four contours plus PCC"
+    page.click("#ic")
+    page.click("#budget")
+    assert page.locator("#xy path").count()==1
+    for s in range(6):
+        page.locator("#steps button").nth(s).click()
+        assert page.locator("#rows tr").count()==min(3,s+1)
+        assert page.locator("#xp path").count()==int(s>=4)
+        assert page.locator("#yp path").count()==int(s>=5)
+    page.click("#play")
+    page.wait_for_function("document.querySelectorAll('#rows tr').length===2",timeout=6000)
+    page.wait_for_function("document.querySelectorAll('#yp path').length===1",timeout=16000)
+    page.click("[data-ui=large]")
+    page.screenshot(path=str(OUT/"pcc-large.png"),full_page=True)
+    page.click("[data-ui=large]")
+    page.click("[data-ui=reset]")
+    assert page.locator("#model").evaluate("e=>e.selectedIndex")==0
+    assert page.locator("#bundle").inner_text()=="B (30, 30)"
+    page.click("[data-p='1']")
+    assert page.locator("#bundle").inner_text()=="C (80, 20)"
+    return "45 optima, toggles, stages, autoplay, reset and table"
+
 try:
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True,args=["--no-sandbox"])
@@ -847,6 +894,15 @@ try:
                 for level in [4,8,12]:
                     check(file,f"h={h}, level={level}",lambda mode=mode,h=h,A=A,level=level:surface_case(page,file,mode,h,A,level))
             check(file,"browser errors",lambda: assert_no_errors(errors))
+            page.close()
+        file="price-consumption.html"
+        if wanted(file):
+            page=browser.new_page(viewport={"width":1366,"height":768})
+            errors=[]
+            page.on("pageerror",lambda e:errors.append(str(e)))
+            page.goto(URL+"/"+file)
+            check(file,"optima and controls",lambda:price_consumption(page))
+            check(file,"browser errors",lambda:assert_no_errors(errors))
             page.close()
         phase2(browser)
         file="short-run-cost.html"
