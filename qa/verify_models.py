@@ -456,26 +456,85 @@ def golden_max(fn,lo,hi):
     return (lo+hi)/2
 
 def inferior_case(page,params):
-    theta,M,px,py,ratio=params
+    B,M,px,py,pnew=params
     ranges=page.locator("#root input[type=range]")
     for i,v in enumerate(params):set_range(ranges.nth(i),v)
-    pnew=px*ratio
+    assert B*py/2<M<B*py
     def marshall(p):
-        def utility(y):return math.log((M-py*y)/p+y)+theta*y
+        # Optimize directly on the budget without using the analytical demand.
+        def utility(y):return math.sqrt(max(0,(M-py*y)/p))/(B-y)
         y=golden_max(utility,0,M/py)
         return (M-py*y)/p,y
     x1,y1=marshall(px)
     x3,y3=marshall(pnew)
-    assert min(x1,y1)>1e-5,"test requires initial interior Marshallian solution"
-    U=math.log(x1+y1)+theta*y1
-    ymax=bisect_increasing(lambda y:y*math.exp(theta*y),math.exp(U))
-    def x_at(y):return math.exp(U-theta*y)-y
-    def neg_cost(y):return -(pnew*x_at(y)+py*y)
-    y2=golden_max(neg_cost,0,ymax)
-    x2=x_at(y2)
+    U=math.sqrt(x1)/(B-y1)
+    # The old indifference curve has y = B - sqrt(x)/U.
+    def cost(x):return pnew*x+py*(B-math.sqrt(x)/U)
+    x2=golden_max(lambda x:-cost(x),0,(U*B)**2)
+    y2=B-math.sqrt(x2)/U
     choose_steps(page,["①","②","③"])
     obs=compare_effects(read_effects(page),{"SE":x2-x1,"IE":x3-x2,"PE":x3-x1})
-    return {"parameters":params,"bundles":[[x1,y1],[x2,y2],[x3,y3]],**obs}
+    bundles=[[x1,y1],[x2,y2],[x3,y3]]
+    rows=page.locator(".bundle")
+    assert rows.count()==3
+    for i,(x,y) in enumerate(bundles):
+        row=rows.nth(i)
+        close(float(row.locator("strong").inner_text()),x,3,"x")
+        assert abs(float(row.get_attribute("data-y"))-y)<2e-5
+        assert abs(float(row.get_attribute("data-income"))-[M,cost(x2),M][i])<2e-5
+    assert page.locator('[data-layer="ic"] path').count()==(1 if px==pnew else 2)
+    assert page.locator("svg circle title").count()==(2 if px==pnew else 4)
+    assert ("보상 모서리해" in page.locator("#root").inner_text())==(y2<1e-5)
+    return {"parameters":params,"bundles":bundles,"cost":cost(x2),**obs}
+
+def inferior_controls(page):
+    ranges=page.locator("#root input[type=range]")
+    def preset(label):
+        page.get_by_role("button",name=label,exact=True).click()
+    def amounts(*values):
+        assert [float(s) for s in page.locator(".bundle strong").all_inner_texts()]==list(values)
+    def layers(b,c):
+        for k,on in [("budget",b),("ic",c)]:
+            assert page.locator(".layer."+k).get_attribute("aria-pressed")==str(on).lower()
+            assert page.locator(f'[data-layer="{k}"]').count()==int(on)
+    preset("소득 증가")
+    amounts(4,2)
+    assert "소득확장경로" not in page.locator("#root").inner_text()
+    preset("현재 소득을 기준으로 저장")
+    val=page.locator(".value").nth(1)
+    val.fill("30")
+    val.press("Enter")
+    amounts(2,4)
+    val.fill("999")
+    val.press("Tab")
+    assert val.input_value()=="30"
+    for k,b,c in [("ic",1,0),("budget",0,0),("ic",0,1),("budget",1,1)]:
+        page.locator(".layer."+k).press("Enter")
+        layers(bool(b),bool(c))
+        amounts(2,4)
+    for name,x2,x3 in [("가격 하락",9,6),("가격 상승",1,2)]:
+        preset(name)
+        amounts(4)
+        choose_steps(page,["①","②","③"])
+        amounts(4,x2,x3)
+        compare_effects(read_effects(page),{"SE":x2-4,"IE":x3-x2,"PE":x3-4})
+        preset("처음 단계")
+        amounts(4)
+    for m in [21,42,48]:
+        set_range(ranges.nth(1),m)
+        assert page.get_by_text("분석 범위 밖:",exact=False).is_visible()
+        assert page.locator(".bundle").count()==0
+        assert page.get_by_role("button",name=re.compile("^①")).is_disabled()
+    preset("가격 상승")
+    page.locator(".layer.ic").click()
+    page.get_by_role("button",name=re.compile("^①")).click()
+    page.get_by_role("button",name=re.compile("초기화")).click()
+    page.wait_for_timeout(650)
+    layers(True,True)
+    amounts(4)
+    assert [float(ranges.nth(i).input_value()) for i in range(5)]==[7,30,3,6,2]
+    assert page.get_by_role("button",name=re.compile("^②")).is_disabled()
+    return {"presets":3,"layer_combinations":4,"bounds":3,"reset":True}
 
 def hicks_slutsky_case(page,params):
     M,px,py,alpha,beta,ratio=params
@@ -506,7 +565,7 @@ def hicks_slutsky_case(page,params):
 
 def invalid_recovery(page,file):
     ranges=page.locator("#root input[type=range]")
-    price=ranges.nth(3 if file=="giffen-good.html" else 2)
+    price=ranges.nth(3)  # Pᵧ for the square-root lab, Pₓ for Giffen
     original=float(price.input_value())
     set_range(price,4)
     assert page.get_by_text("분석 범위 밖:",exact=False).is_visible()
@@ -520,7 +579,9 @@ def invalid_recovery(page,file):
 def phase3(browser):
     suites=[
         ("giffen-good.html",giffen_case,[(1.5,5,24,3,4,.5),(1.6,6,24,3,4,.8),(1.5,5,24,3,4,1.1),(1.5,5,24,3,4,1.)]),
-        ("inferior-good.html",inferior_case,[(.15,20,2,4,.8),(.15,20,2,4,.9),(.15,20,2,4,1.1),(.15,20,2,4,1.),(.15,20,2,4,.65),(.15,20,2,4,1.3)]),
+        ("inferior-good.html",inferior_case,[(7,30,3,6,2),(7,30,3,6,6),(7,30,3,6,3),
+          (7,30,3,6,3.1),(7,30,3,6,.5),(7,30,3,6,10),(7,22,3,6,1.5),
+          (7,41,3,6,6),(6.5,27,2.5,5.5,1.7),(9,48,5,8,7.5)]),
         ("hicks-slutsky.html",hicks_slutsky_case,[(40,4,4,.4,.6,.5),(40,4,4,.4,.6,1.5),(40,4,4,.4,.6,1.)])
     ]
     for file,fn,cases in suites:
@@ -536,6 +597,8 @@ def phase3(browser):
     for file in ["giffen-good.html","inferior-good.html"]:
         if not wanted(file): continue
         page,errors=load(browser,file)
+        if file=="inferior-good.html":
+            check(file,"presets and income comparison",lambda:inferior_controls(page))
         check(file,"invalid parameter recovery",lambda:invalid_recovery(page,file))
         check(file,"recovery browser errors",lambda:assert_no_errors(errors))
         page.close()
