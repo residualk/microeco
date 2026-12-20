@@ -1,0 +1,250 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>완전경쟁기업의 이윤극대화와 단기공급곡선</title>
+<style>
+/* Interactive Lab UI v1.0 — standalone responsive starter */
+:root{color-scheme:light;--bg:#f2f5f5;--card:#fff;--ink:#153b45;--muted:#52666d;--line:#d2dcdc;--accent:#087d80;--secondary:#b76849;font:13px/1.45 system-ui,"Malgun Gothic",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink)}button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.lab-header{background:#153b45;color:white;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;flex-wrap:wrap}.lab-header h1{font-size:19px;margin:0}.lab-actions{display:flex;gap:6px;flex-wrap:wrap}.lab-actions button{background:#28515a;color:#fff;border:1px solid #78969d;border-radius:4px;padding:5px 9px}
+.lab{max-width:1600px;margin:auto;padding:8px 12px}.lab-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:8px}.lab-kpis>div,.lab-panel{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px;min-width:0}.lab-kpis output{display:block;font-size:21px;font-weight:700;color:var(--accent)}.lab-grid{display:grid;grid-template-columns:240px minmax(0,1fr) 280px;gap:8px;align-items:start}.lab-panel h2{font-size:15px;margin:0 0 8px}.lab-panel p{margin:5px 0}.lab-input{display:grid;grid-template-columns:minmax(0,1fr) 72px;gap:5px;align-items:center;margin-bottom:9px}.lab-input label{grid-column:1/-1}.lab-input input{width:100%;min-width:0;accent-color:var(--accent)}.lab-panel svg,.lab-panel canvas{display:block;max-width:100%;height:auto;margin:auto}.lab-chart svg{width:100%;max-height:calc(100vh - 195px);min-height:150px}.lab-chart-pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}.lab-panel table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}.lab-panel td,.lab-panel th{padding:4px;border-bottom:1px solid var(--line);text-align:right}.lab-panel td:first-child,.lab-panel th:first-child{text-align:left}.lab-note{color:var(--muted);font-size:12px}.lab-details{margin-top:8px}.lab-large{font-size:15px}.lab-large .lab-panel h2{font-size:17px}
+@media(min-width:1000px){html:not(.embed):not(.detail) .lab-panel{max-height:calc(100dvh - 145px);overflow:auto}html:not(.detail) .lab-details:not([open]){display:block}}
+html.detail .lab-grid{grid-template-columns:240px minmax(0,1fr)}html.detail .lab-results{grid-column:2}html.detail .lab-chart svg{max-height:none}
+@media(max-width:999px){.lab-grid,html.detail .lab-grid{grid-template-columns:minmax(0,1fr)}html.detail .lab-results{grid-column:auto}.lab-chart svg{max-height:420px}.lab-panel{max-height:none;overflow:visible}}
+@media(max-width:599px){.lab-chart-pair{grid-template-columns:1fr}.lab-header h1{font-size:16px}.lab{padding:6px}.lab-input{grid-template-columns:minmax(0,1fr) 80px}}
+html.embed .lab-panel{max-height:none;overflow:visible}html.embed .lab-chart svg{max-height:440px}
+@media print{.lab-actions,.lab-controls{display:none}.lab-grid,html.detail .lab-grid{display:block}.lab-panel{break-inside:avoid;max-height:none!important;overflow:visible!important}}
+
+/* Embedded tablet: preserve readable charts and controls without stacking all panels. */
+@media screen and (min-width:680px) and (max-width:999px){
+  html.embed .lab-header{padding:6px 10px}
+  html.embed .lab-header h1{font-size:17px}
+  html.embed .lab{padding:8px 10px}
+  html.embed:not(.detail) .lab-grid{grid-template-columns:220px minmax(0,1fr)}
+  html.embed:not(.detail) .lab-results{grid-column:1/-1}
+  html.embed:not(.detail) .lab-chart svg{max-height:385px}
+  html.embed.detail .lab-grid{grid-template-columns:minmax(0,1fr)}
+  html.embed.detail .lab-chart svg{max-height:none}
+}
+
+:root{color-scheme:dark;--bg:#0a111a;--card:#101c27;--ink:#e4edf5;--line:#2c4254;--muted:#b9cbd9;--accent:#61dfce;font-size:14px}
+.lab{max-width:1380px;font-variant-numeric:tabular-nums}
+.lab header,nav,.bar,#choices,#history,.pick,figcaption{display:flex;flex-wrap:wrap;align-items:center;gap:7px}
+nav button{flex:1;white-space:nowrap;font-weight:650}
+button,.lab input[type=number]{background:#162838;border:1px solid #385369;border-radius:6px;color:inherit;padding:6px 9px}
+button:hover,button:focus-visible{border-color:#65dfce}
+button[aria-pressed=true],button.primary{background:#146460;border-color:#51c8bd;color:white}
+button:disabled{opacity:.5;cursor:default}
+.bar,footer,figure,.pick{border:1px solid var(--line);background:var(--card);border-radius:9px;margin:8px 0 0;padding:9px 12px}
+.bar label,.pick label{display:flex;align-items:center;gap:6px;white-space:nowrap}
+input[type=range]{accent-color:#53d7c5;min-width:65px;width:155px}
+input[type=number]{width:7em;color:#8ce7d9}
+#choices{margin-left:auto}
+#question{font-size:1.1em;margin:9px 0 0}
+#facts{margin-left:auto;color:#ffda86;font-weight:600}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+figure{min-width:0}figcaption{font-weight:600}figcaption strong{margin-right:auto}figcaption span{margin-left:6px}
+svg{display:block;width:100%;touch-action:pan-y;cursor:crosshair}
+footer{border-left:4px solid var(--accent)}
+footer b{color:#73e1d4}#message{margin:4px 0 0}
+#history button{padding:3px 7px;font-size:.95em}#history{margin-top:5px}
+details{margin:8px 0;color:#c2d4e4}summary{cursor:pointer}
+[hidden]{display:none!important}
+@media(min-width:1000px){html:not(.detail):not(.embed) figure svg{max-height:clamp(245px,calc(100vh - 470px),400px)}}
+@media(max-width:999px){#choices,#facts{margin-left:0}figure{padding:7px}figcaption{min-height:48px}figcaption strong{width:100%}.lab{font-size:13px}nav button{padding:6px}}
+@media(max-width:719px){.pair{grid-template-columns:1fr;gap:0}nav button{flex:1 0 42%}.bar,.pick{padding:7px}input[type=range]{width:115px}.lab-header h1{font-size:16px}}
+.lab-large .lab{font-size:16px}
+</style>
+<header class="lab-header"><h1>완전경쟁기업의 이윤극대화와 단기공급곡선</h1>
+<div class="lab-actions"><button data-ui="detail" aria-pressed="false">상세 보기</button><button data-ui="large" aria-pressed="false">큰 글자</button><button data-ui="reset">초기화</button><button data-ui="full">전체 화면</button></div></header>
+<main class="lab">
+<nav aria-label="학습 단계"><button>1. 총수입과 총비용</button><button>2. MR과 MC</button><button>3. 조업중단과 손익분기</button><button>4. 단기공급곡선</button></nav>
+<div class="bar"><label>가격 P <input id="price" type="range" min="0" max="60" step="0.01"></label><input id="pn" aria-label="가격 직접 입력" type="number" min="0" max="60" step="any">
+<div id="choices"></div><button id="next">다음 가격 →</button></div>
+<h2 id="question"></h2>
+<div class="pick">
+<label id="ql">비교량 Q <input type="range" id="qty" min="0" max="11" step=".01"></label><input type="number" id="qn" aria-label="생산량 직접 입력" min="0" max="11" step=".01">
+<button id="zero">조업중단</button><button id="lower">하락부 교점</button><button id="upper">상승부 교점</button><button id="best" class="primary">최적량 찾기</button>
+<button id="record" class="primary">현재 가격 기록</button><button id="series">여섯 가격 기록</button><button id="clear">기록 지우기</button>
+<label id="showLabel"><input type="checkbox" id="show">공급곡선 표시</label><span id="facts"></span>
+</div>
+<div class="pair"><figure></figure><figure></figure></div>
+<footer><b id="result"></b><div id="message"></div><div id="history"></div></footer>
+<details class="lab-details"><summary>실험 조건과 계산 방법</summary>
+<p>기업은 시장가격을 주어진 것으로 받아들입니다. 자본은 고정되어 있고 임금은 10, 단기적으로 회피할 수 없는 고정비용은 100입니다. 단기 생산비용 실험과 같은 생산기술을 사용합니다. C는 AVC 최저점, D는 ATC 최저점입니다. 가격은 0~60, 비교 생산량은 0~11입니다. Q=11에서 MC=80이므로 이 가격 범위에서 최적 생산량이 오른쪽 경계에 잘리지 않습니다.</p>
+<p>TR = P×Q, TC = 100 + 10L, 이윤 π = TR − TC입니다. MR = P이고 MC = 10/MP입니다. 한계수입이 한계비용보다 높으면 생산을 조금 늘릴 때 이윤이 증가합니다. MC 하락부의 교점은 이윤의 국소 최솟값입니다. 상승부 교점에서도 조업중단 이윤 −100과 비교하세요.</p>
+<p>조업을 계속할 때와 중단할 때의 이윤 차이는 TR − TVC입니다. P = min AVC = 40/3에서 Q=0과 Q=6을 모두 선택할 수 있습니다. 두 점 사이의 양의 생산량은 최적이 아닙니다. 특수 가격 버튼은 반올림 전 수치를 사용합니다. 표시 범위 밖의 곡선은 생략합니다.</p>
+<p>1~3단계에서 그래프의 가로축 위치를 눌러 비교량을 선택합니다. 4단계에서는 가격을 바꾼 후 기록하고 점을 눌러 당시의 선택을 확인하세요. 개별 기업의 단기공급만 다룹니다.</p></details>
+</main>
+<script>
+/* UI only; model is supplied by the individual page. */
+(()=>{const root=document.documentElement,bar=document.querySelector('.lab-actions');let last=0;
+if(parent!==window)root.classList.add('embed');
+function report(force=false){if(parent===window)return;const h=Math.ceil(document.body.getBoundingClientRect().height);if(force||Math.abs(h-last)>2){last=h;parent.postMessage({type:'econviz-height',h},'*');}}
+bar?.addEventListener('click',e=>{const b=e.target.closest('button[data-ui]');if(!b)return;switch(b.dataset.ui){case 'detail':{const on=root.classList.toggle('detail');b.textContent=on?'한 화면 보기':'상세 보기';b.setAttribute('aria-pressed',String(on));document.querySelectorAll('.lab-details').forEach(d=>{if(on){d.dataset.wasOpen=String(d.open);d.open=true;}else{d.open=d.dataset.wasOpen==='true';delete d.dataset.wasOpen;}});break;}case 'large':{const on=root.classList.toggle('lab-large');b.setAttribute('aria-pressed',String(on));break;}case 'reset':document.dispatchEvent(new Event('lab-reset'));break;case 'full':if(document.fullscreenElement)document.exitFullscreen?.();else root.requestFullscreen?.().catch(()=>{});break;}requestAnimationFrame(()=>report());});
+if(window.ResizeObserver)new ResizeObserver(()=>report()).observe(document.body);
+window.addEventListener('resize',()=>report());window.addEventListener('message',e=>{if(e.source===parent&&e.data?.type==='econviz-ping')report(true);});document.fonts?.ready.then(()=>report());report(true);
+window.bindLabNumber=(range,number,render)=>{const a=document.getElementById(range),b=document.getElementById(number);function sync(source){let v=Number(source.value);if(!Number.isFinite(v)||source.value===''){b.value=a.value;return;}v=Math.max(+a.min,Math.min(+a.max,v));a.value=String(v);b.value=a.value;render();}a.addEventListener('input',()=>sync(a));b.addEventListener('change',()=>sync(b));return ()=>sync(a);};
+})();
+</script>
+<script>
+(()=>{
+'use strict';
+const Q=t=>t*(6+t*(26+t*(-35+14*t)));
+const L=t=>t*(22+t*(-23+t*(16+12*t)))+8*t*(1-t)**2*(2*t-1)**2;
+const dQ=t=>6+t*(52+t*(-105+56*t));
+const dL=t=>22+t*(-46+t*(48+48*t))+8*(1-t)*(2*t-1)*(-10*t*t+9*t-1);
+function point(t,w,f){
+ const q=Q(t),l=L(t),mp=dQ(t)/dL(t),v=w*l;
+ return {t,L:l,Q:q,TP:q,AP:l?q/l:null,MP:mp,TVC:v,TC:f+v,FC:f,AFC:q?f/q:null,AVC:q?v/q:null,ATC:q?(v+f)/q:null,MC:w/mp};
+}
+function inverse(fn,v,a=0,b=1){
+ if(v<=fn(a))return a;
+ if(v>=fn(b))return b;
+ for(let j=0;j<55;j++){const m=(a+b)/2;if(fn(m)<v)a=m;else b=m}
+ return (a+b)/2;
+}
+function extrema(w,f){
+ let a=0,b=.5;
+ const m=t=>dL(t)/dQ(t);
+ for(let j=0;j<64;j++){
+  const x=(2*a+b)/3,y=(a+2*b)/3;
+  if(m(x)<m(y))b=y;else a=x;
+ }
+ return [(a+b)/2,.5,inverse(t=>w*(Q(t)*m(t)-L(t)),f,.5)];
+}
+
+const at=t=>point(t,10,100),byQ=q=>at(inverse(Q,q));
+const [I,C,D]=extrema(10,100).map(at);
+const floor=C.AVC,even=D.ATC;
+const prices=[10,floor,20,even,35,50],titles=['10','40/3 · 조업중단가격','20','손익분기 '+even.toFixed(2),'35','50'];
+const fmt=x=>Math.abs(x)<1e-8?'0.00':x.toFixed(2);
+const profit=(p,r)=>p*r.Q-r.TC;
+function solve(p){
+ const low=p>=I.MC&&p<=at(0).MC?at(inverse(t=>-at(t).MC,-p,0,I.t)):null;
+ const high=p>=I.MC?at(inverse(t=>at(t).MC,p,I.t,1)):null;
+ const candidates=[at(0),at(1),low,high].filter(Boolean);
+ const max=Math.max(...candidates.map(r=>profit(p,r)));
+ const opts=candidates.filter(r=>(p===floor?Math.abs(profit(p,r)-max)<1e-9:profit(p,r)===max)).filter((r,j,a)=>a.findIndex(v=>Math.abs(v.Q-r.Q)<1e-8)===j);
+ return {low,high,max,opts,best:opts[opts.length-1]};
+}
+window.firmModel={solve,prices,at};
+const $=id=>document.getElementById(id),tabs=[...document.querySelectorAll('nav button')],figs=document.querySelectorAll('figure');
+const grid=Array.from({length:401},(_,j)=>at(j/400));
+const color={TC:'#79baff',TR:'#55dfc6',MC:'#ff9077',AVC:'#4ee0bf',ATC:'#c7a3ff',P:'#ffd276',π:'#86c7ff',S:'#51e0c4'};
+let p=10,tab=0,sol=solve(p),r=sol.high,history=[];
+const quantities=s=>s.opts.map(z=>fmt(z.Q)).join(' 또는 ');
+const reason=()=>sol.opts.length===2?'생산과 조업중단 무차별':p<floor?'조업중단':p===even?'손익분기':p<even?'손실을 줄이기 위해 생산':'양의 경제적 이윤';
+function choose(price){
+ p=price;sol=solve(p);
+ r=tab===3?sol.best:sol.high||sol.best;
+ render()
+}
+function select(row){if(row){r=row;render()}}
+function save(price){if(!history.includes(price))history.push(price);history.sort((a,b)=>a-b)}
+function graph(index,title,keys,min,max,kind){
+ const X=q=>48+430*q/11,Y=v=>264-242*(v-min)/(max-min),id='panel'+index;
+ const line=(a,b,c,d,col,dash='',width=1.5)=>'<path d="M'+X(a)+' '+Y(b)+'L'+X(c)+' '+Y(d)+'" stroke="'+col+'" stroke-dasharray="'+dash+'" stroke-width="'+width+'"/>';
+ const dot=(x,y,col,size=5,fill=col)=>'<circle cx="'+X(x)+'" cy="'+Y(y)+'" r="'+size+'" fill="'+fill+'" stroke="'+col+'" stroke-width="2"/>';
+ const tag=(x,y,text,col)=>'<text x="'+X(x)+'" y="'+Y(y)+'" fill="'+col+'">'+text+'</text>';
+ const value=(k,z)=>k==='TR'?p*z.Q:k==='π'?profit(p,z):k==='P'?p:k==='S'?z.MC:z[k];
+ let svg='<svg viewBox="0 0 510 302" role="img" aria-label="'+title+'" fill="#bdd1e1" font-size="'+(innerWidth<1000?17:14)+'"><defs><clipPath id="'+id+'"><rect x="39" y="14" width="449" height="259"/></clipPath></defs>';
+ for(let j=0;j<=4;j++){
+  const v=min+(max-min)*j/4;
+  svg+=line(0,v,11,v,'#294053','',1)+'<text text-anchor="end" x="41" y="'+(Y(v)+5)+'">'+ +v.toFixed(1)+'</text>'
+ }
+ for(const x of [0,2,4,6,8,10,11])svg+='<text text-anchor="middle" x="'+X(x)+'" y="289">'+x+'</text>';
+ svg+='<text x="493" y="289">Q</text><g clip-path="url(#'+id+')">'+line(0,0,11,0,'#6a8092')+line(0,min,0,max,'#6a8092');
+ if(kind==='area'&&r.Q>0){
+  const fill=p>=r.ATC?'#48dec3':'#ff876f';
+  svg+='<rect x="48" y="'+Y(Math.max(p,r.ATC))+'" width="'+(X(r.Q)-48)+'" height="'+Math.abs(Y(p)-Y(r.ATC))+'" fill="'+fill+'" fill-opacity=".23"/>'+line(0,r.ATC,r.Q,r.ATC,fill,'4 3');
+ }
+ if(kind==='pi')svg+=line(0,-100,11,-100,'#ffae76','5 4')+tag(.3,-90,'조업중단 −100','#ffae76');
+ if(kind==='supply'&&$('show').checked)svg+=line(0,0,0,floor,color.S,'',5);
+ for(const k of keys){
+  const series=k==='S'?[C,...grid.filter(z=>z.Q>6)]:grid;
+  const pts=series.filter(z=>value(k,z)!=null).map(z=>X(z.Q).toFixed(2)+','+Y(value(k,z)).toFixed(2)).join(' ');
+  svg+='<polyline points="'+pts+'" fill="none" stroke="'+color[k]+'" stroke-width="'+(k==='S'?4:2.6)+'" stroke-dasharray="'+(k==='ATC'?'9 3 2 3':k==='AVC'?'6 3':'')+'"/>'
+ }
+ if(kind==='supply'){
+  if($('show').checked)svg+=dot(0,floor,color.S)+dot(6,floor,color.S)+tag(.3,floor+1,'40/3',color.S);
+  for(const h of history)for(const a of solve(h).opts)svg+=dot(a.Q,h,'#e0f3ff',4);
+  for(const a of sol.opts)svg+=(sol.opts.length===2?'':line(0,p,a.Q,p,color.P,'4 4'))+line(a.Q,0,a.Q,p,color.P,'4 4')+dot(a.Q,p,color.P,7,'none');
+ }else{
+  svg+=line(r.Q,min,r.Q,max,'#f5d482','4 4');
+  if(kind==='total'){
+   const tr=p*r.Q;
+   svg+=line(r.Q,r.TC,r.Q,tr,tr>=r.TC?color.TR:color.MC,'',5)+dot(r.Q,tr,color.TR)+dot(r.Q,r.TC,color.TC);
+   svg+=line(r.Q-2,r.TC-2*r.MC,r.Q+2,r.TC+2*r.MC,color.MC,'6 3',2);
+  }else if(kind==='pi'){
+   for(const a of sol.opts)svg+=dot(a.Q,sol.max,color.TR,7,'none');
+   svg+=dot(r.Q,profit(p,r),color.P);
+  }else{
+   for(const a of [sol.low,sol.high])if(a)svg+=dot(a.Q,p,'#ffffff',5,'#132636');
+   if(kind==='decision')svg+=dot(C.Q,floor,color.AVC)+dot(D.Q,even,color.ATC)+tag(5.65,floor-max*.08,'C',color.AVC)+tag(8.3,even-max*.07,'D',color.ATC);
+   svg+=dot(r.Q,p,color.P,7,'none');
+   if(kind==='area'&&r.Q)svg+=dot(r.Q,r.ATC,color.ATC);
+   if(kind==='mc')svg+=dot(r.Q,r.MC,color.MC);
+  }
+ }
+ const legend=keys.map(k=>'<span style="color:'+color[k]+'">'+(k==='P'?'P = MR':k==='S'?'단기공급':k)+'</span>').join('');
+ figs[index].innerHTML='<figcaption><strong>'+title+'</strong>'+legend+'</figcaption>'+svg+'</g></svg>'
+}
+function render(){
+ const pi=profit(p,r),gain=p*r.Q-r.TVC;
+ const current=prices.indexOf(p),qstar=quantities(sol);
+ $('price').value=p;$('pn').value=+p.toFixed(6);
+ $('qty').value=r.Q;$('qn').value=+r.Q.toFixed(2);
+ tabs.forEach((b,j)=>b.setAttribute('aria-pressed',j===tab));
+ [...$('choices').children].forEach((b,j)=>b.setAttribute('aria-pressed',current===j));
+ for(const k of ['ql','qn','zero','lower','upper','best'])$(k).hidden=tab===3;
+ for(const k of ['record','series','clear','showLabel','history'])$(k).hidden=tab!==3;
+ $('lower').disabled=!sol.low||sol.low.Q<1e-7||p===I.MC;
+ $('upper').disabled=!sol.high;
+ $('question').textContent=['총수입과 총비용의 수직 차이는 어디에서 가장 클까?','가격과 한계비용이 같다면 언제나 이윤이 최대일까?','손실을 감수하고도 생산하는 편이 유리할까?','가격별 최적 생산량을 기록하면 MC의 어느 부분이 남을까?'][tab];
+ $('facts').textContent='P '+(p===floor?'40/3':fmt(p))+'　'+(tab===3?'최적 Q '+qstar:'Q '+fmt(r.Q)+'　이윤 '+fmt(pi));
+ const yMin=Math.floor(Math.min(-100,11*p-370,sol.low?profit(p,sol.low):-100)/40)*40-40;
+ const yMax=Math.max(40,Math.ceil(sol.max/40)*40+40);
+ if(tab===0)graph(0,'수직 거리와 TC 접선',['TR','TC'],0,Math.max(400,Math.ceil(p*11/100)*100),'total');
+ else graph(0,tab===1?'한계수입과 한계비용':'조업중단점과 손익분기점',tab===1?['P','MC']:['P','MC','AVC','ATC'],0,Math.max(40,Math.ceil((p+5)/10)*10),tab===1?'mc':'decision');
+ if(tab===0||tab===2)graph(1,'이윤과 조업중단 이윤',['π'],yMin,yMax,'pi');
+ if(tab===1)graph(1,'이윤·손실 면적',['P','MC','ATC'],0,Math.max(40,Math.ceil((p+5)/10)*10),'area');
+ if(tab===3)graph(1,'공급량과 가격 P', $('show').checked?['S']:[],0,64,'supply');
+ $('result').textContent=reason()+'　|　최적 Q = '+qstar+'　·　최대 이윤 '+fmt(sol.max)+'　·　조업중단 이윤 −100';
+ const delta=Math.abs(p-r.MC)<1e-7?'두 기울기가 같습니다.':p>r.MC?'생산을 조금 늘리면 이윤이 증가합니다.':'이 점에서 이윤곡선의 기울기는 음수입니다.';
+ const info=[
+ 'TR '+fmt(p*r.Q)+' − TC '+fmt(r.TC)+' = '+fmt(pi)+'　|　TR 기울기 '+fmt(p)+' · TC 기울기 '+fmt(r.MC)+'. '+delta,
+ 'MR − MC = '+fmt(p-r.MC)+'. '+delta+' '+(r.Q?'(P − ATC) × Q = '+fmt(pi)+(r.ATC>Math.max(40,Math.ceil((p+5)/10)*10)?' (면적 상단은 축 밖)':''):'Q=0에서는 ATC가 정의되지 않습니다.')+(sol.low&&sol.low.Q>0?' 하락부 교점은 이윤의 국소 최솟값입니다.':''),
+ '선택한 Q에서 TR − TVC = '+fmt(gain)+'. '+(!r.Q?'생산을 멈춰도 FC 100은 지불합니다.':Math.abs(gain)<1e-8?'고정비용만큼 손실이 나서 조업중단과 같습니다.':gain>0?'조업중단보다 이윤이 '+fmt(gain)+'만큼 큽니다.':'조업중단보다 손실이 '+fmt(-gain)+'만큼 큽니다.'),
+ '기록한 가격 '+history.length+'개 · 금색 고리는 현재 선택입니다. '+($('show').checked?'P < 40/3이면 Q=0, P = 40/3이면 Q=0 또는 6, 그 위에서는 MC의 상승부가 공급곡선입니다.':'현재 가격을 기록한 뒤 다음 가격으로 이동하세요. 기록을 누르면 그 가격으로 돌아갑니다.')
+ ];
+ $('message').textContent=info[tab];
+ $('history').innerHTML=tab===3?history.map((h,i)=>'<button data-price="'+i+'">'+(h===floor?'40/3':fmt(h))+' → '+quantities(solve(h))+'</button>').join(''):'';
+}
+tabs.forEach((b,j)=>b.onclick=()=>{tab=j;if(tab===3)r=sol.best;render()});
+prices.forEach((v,i)=>{const b=document.createElement('button');b.textContent=titles[i];b.onclick=()=>choose(v);$('choices').append(b)});
+function bind(a,b,max,fn){
+ $(a).oninput=()=>fn(+$(a).value);
+ $(b).onchange=()=>{const v=$(b).valueAsNumber;if(Number.isFinite(v))fn(Math.max(0,Math.min(max,v)));else render()}
+}
+bind('price','pn',60,choose);bind('qty','qn',11,v=>select(byQ(v)));
+$('next').onclick=()=>choose(prices.find(v=>v>p+1e-8)||prices[0]);
+$('zero').onclick=()=>select(at(0));$('best').onclick=()=>select(sol.best);
+$('lower').onclick=()=>select(sol.low);$('upper').onclick=()=>select(sol.high);
+$('show').onchange=render;
+$('record').onclick=()=>{save(p);render()};
+$('series').onclick=()=>{prices.forEach(save);render()};
+$('clear').onclick=()=>{history=[];$('show').checked=false;render()};
+$('history').onclick=e=>{if(e.target.dataset.price!=null)choose(history[+e.target.dataset.price])};
+figs.forEach(fig=>fig.onclick=e=>{
+ const svg=fig.querySelector('svg');
+ if(!svg.contains(e.target))return;
+ const pt=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());
+ if(tab!==3)select(byQ(Math.max(0,Math.min(11,11*(pt.x-48)/430))));
+ else if(fig===figs[1]){
+  for(const h of history)for(const a of solve(h).opts)if(Math.hypot(pt.x-48-a.Q*430/11,pt.y-264+h*242/64)<12){choose(h);return}
+ }
+});
+document.addEventListener('lab-reset',()=>{tab=0;history=[];$('show').checked=false;choose(10)});
+window.addEventListener('resize',render);
+render()
+})();
+</script></html>

@@ -281,6 +281,61 @@ def nonhomothetic_case(page,mode):
     assert any(isinstance(x.get("displayed"),list) and "status" not in x for x in obs),"no in-domain results"
     return {"mode":name,"rows":obs}
 
+def firm_case(page):
+    observed=page.evaluate("""()=>{
+      const {solve,prices}=window.firmModel;
+      return [...prices,...Array.from({length:121},(_,i)=>i/2),13.33332,13.33334].map(p=>{
+        const {opts,max,low,high}=solve(p);
+        return [p,opts.map(r=>r.Q),max,low&&low.Q,high&&high.Q]
+      })
+    }""")
+    grid=[]
+    for j in range(20001):
+        t=j/20000
+        grid.append((6*t+26*t**2-35*t**3+14*t**4,100+10*(30*t-71*t**2+120*t**3-84*t**4+32*t**5)))
+    for p,opts,profit,low,high in observed:
+        top,q=max((p*x-c,x) for x,c in grid)
+        assert abs(top-profit)<1e-5,(p,profit,top)
+        assert min(abs(q-x) for x in opts)<.001,(q,opts)
+        if abs(p-40/3)<1e-10:
+            assert len(opts)==2 and abs(opts[1]-6)<1e-7 and opts[0]==0
+        else:
+            assert len(opts)==1 and ((p<40/3)==(opts[0]==0))
+    assert abs(observed[0][3]-2.2473)<.0001 and abs(observed[0][4]-4.7606)<.0001
+    assert abs(observed[3][2])<1e-8 and abs(observed[2][2]+55.32)<.01
+    for k in range(4):
+        page.locator('nav button').nth(k).click()
+        page.locator('#choices button').nth([0,4,2,1][k]).click()
+        if k==0:
+            page.locator('#lower').click()
+            assert '2.25' in page.locator('#facts').inner_text()
+            page.locator('#upper').click()
+            assert '-118.18' in page.locator('#facts').inner_text()
+            page.locator('#best').click()
+            assert '0.00' in page.locator('#facts').inner_text()
+        if k==1:assert page.locator('figure').last.locator('svg g rect').count()==1
+        if k==2:assert '-55.32' in page.locator('#result').inner_text()
+        if k==3:
+            page.locator('#record').click()
+            page.locator('#series').click()
+            page.locator('#show').check()
+            assert page.locator('#history button').count()==6
+            assert '0.00 또는 6.00' in page.locator('#result').inner_text()
+        for w,h in [(1366,768),(1440,900),(390,844),(760,850)]:
+            page.set_viewport_size({'width':w,'height':h})
+            page.wait_for_timeout(90)
+            bounds=page.evaluate('[document.body.scrollWidth,document.body.offsetHeight]')
+            assert bounds[0]<=w+3,(k,w,bounds)
+            if w>=1366:assert bounds[1]<=h+3,(k,w,bounds)
+            if w in (1366,390):page.screenshot(path=str(OUT/f'firm-{k+1}-{w}.png'),full_page=True)
+        page.set_viewport_size({'width':1366,'height':768})
+    page.locator('#clear').click()
+    assert not page.locator('#history button').count()
+    page.locator('[data-ui=reset]').click()
+    assert page.locator('#price').input_value()=='10'
+    return {'prices':len(observed),'layouts':16,'presets':observed[:6]}
+
+
 def production_cost_case(page):
     # Independently expand the labor polynomial and use central differences.
     def labor(t):return 30*t-71*t**2+120*t**3-84*t**4+32*t**5
@@ -1088,6 +1143,15 @@ try:
             page.on("pageerror",lambda e:errors.append(str(e)))
             page.goto(URL+"/"+file)
             check(file,"optima and controls",lambda:price_consumption(page))
+            check(file,"browser errors",lambda:assert_no_errors(errors))
+            page.close()
+        file="competitive-firm.html"
+        if wanted(file):
+            page=browser.new_page(viewport={"width":1366,"height":768})
+            errors=[]
+            page.on("pageerror",lambda e:errors.append(str(e)))
+            page.goto(URL+"/"+file)
+            check(file,"profit and short-run supply",lambda:firm_case(page))
             check(file,"browser errors",lambda:assert_no_errors(errors))
             page.close()
         phase2(browser)
