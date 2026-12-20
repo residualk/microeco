@@ -51,6 +51,8 @@ def load(browser, file):
     errors = []
     page.on("pageerror", lambda exc: errors.append(str(exc)))
     page.goto(URL+"/"+file, wait_until="domcontentloaded", timeout=20000)
+    if file=="short-run-cost.html":
+        page.locator("#srMode").click()
     if file in ("utility-surface.html", "production-surface.html"):
         page.locator(".us-basic").wait_for()
     else:
@@ -279,6 +281,125 @@ def nonhomothetic_case(page,mode):
     assert any(isinstance(x.get("displayed"),list) and "status" not in x for x in obs),"no in-domain results"
     return {"mode":name,"rows":obs}
 
+def firm_case(page):
+    observed=page.evaluate("""()=>{
+      const {solve,prices}=window.firmModel;
+      return [...prices,...Array.from({length:121},(_,i)=>i/2),13.33332,13.33334].map(p=>{
+        const {opts,max,low,high}=solve(p);
+        return [p,opts.map(r=>r.Q),max,low&&low.Q,high&&high.Q]
+      })
+    }""")
+    grid=[]
+    for j in range(20001):
+        t=j/20000
+        grid.append((6*t+26*t**2-35*t**3+14*t**4,100+10*(30*t-71*t**2+120*t**3-84*t**4+32*t**5)))
+    for p,opts,profit,low,high in observed:
+        top,q=max((p*x-c,x) for x,c in grid)
+        assert abs(top-profit)<1e-5,(p,profit,top)
+        assert min(abs(q-x) for x in opts)<.001,(q,opts)
+        if abs(p-40/3)<1e-10:
+            assert len(opts)==2 and abs(opts[1]-6)<1e-7 and opts[0]==0
+        else:
+            assert len(opts)==1 and ((p<40/3)==(opts[0]==0))
+    assert abs(observed[0][3]-2.2473)<.0001 and abs(observed[0][4]-4.7606)<.0001
+    assert abs(observed[3][2])<1e-8 and abs(observed[2][2]+55.32)<.01
+    for k in range(4):
+        page.locator('nav button').nth(k).click()
+        page.locator('#choices button').nth([0,4,2,1][k]).click()
+        if k==0:
+            page.locator('#lower').click()
+            assert '2.25' in page.locator('#facts').inner_text()
+            page.locator('#upper').click()
+            assert '-118.18' in page.locator('#facts').inner_text()
+            page.locator('#best').click()
+            assert '0.00' in page.locator('#facts').inner_text()
+        if k==1:assert page.locator('figure').last.locator('svg g rect').count()==1
+        if k==2:assert '-55.32' in page.locator('#result').inner_text()
+        if k==3:
+            page.locator('#record').click()
+            page.locator('#series').click()
+            page.locator('#show').check()
+            assert page.locator('#history button').count()==6
+            assert '0.00 또는 6.00' in page.locator('#result').inner_text()
+        for w,h in [(1366,768),(1440,900),(390,844),(760,850)]:
+            page.set_viewport_size({'width':w,'height':h})
+            page.wait_for_timeout(90)
+            bounds=page.evaluate('[document.body.scrollWidth,document.body.offsetHeight]')
+            assert bounds[0]<=w+3,(k,w,bounds)
+            if w>=1366:assert bounds[1]<=h+3,(k,w,bounds)
+            if w in (1366,390):page.screenshot(path=str(OUT/f'firm-{k+1}-{w}.png'),full_page=True)
+        page.set_viewport_size({'width':1366,'height':768})
+    page.locator('#clear').click()
+    assert not page.locator('#history button').count()
+    page.locator('[data-ui=reset]').click()
+    assert page.locator('#price').input_value()=='10'
+    return {'prices':len(observed),'layouts':16,'presets':observed[:6]}
+
+
+def production_cost_case(page):
+    # Independently expand the labor polynomial and use central differences.
+    def labor(t):return 30*t-71*t**2+120*t**3-84*t**4+32*t**5
+    def output(t):return 6*t+26*t**2-35*t**3+14*t**4
+    observed=page.evaluate("""() => [5,10,15].flatMap(w=>[0,100,200].map(f=>{
+      const {point,extrema}=window.shortRunModel;
+      return {w,f,points:Array.from({length:101},(_,j)=>point(j/100,w,f)),
+              marks:extrema(w,f).map(t=>point(t,w,f))};
+    }))""")
+    for row in observed:
+        w,f=row['w'],row['f']
+        for j,p in enumerate(row['points']):
+            t=j/100
+            h=1e-5
+            q,l=output(t),labor(t)
+            mp=(output(t+h)-output(t-h))/(labor(t+h)-labor(t-h))
+            assert mp>0
+            expected=dict(L=l,Q=q,TVC=w*l,TC=f+w*l,MP=mp,MC=w/mp)
+            if j:expected.update(AP=q/l,AVC=w*l/q,ATC=(w*l+f)/q,AFC=f/q)
+            else:assert all(p[key] is None for key in ('AP','AVC','ATC','AFC'))
+            for key,val in expected.items():
+                assert abs(p[key]-val)<1e-5,(j,key,p[key],val)
+        i,c,d=row['marks']
+        assert abs(i['Q']-3.41880569)<1e-6 and abs(c['Q']-6)<1e-8
+        assert abs(c['L']-8)<1e-8 and abs(c['MP']-c['AP'])<1e-9
+        assert abs(c['MC']-c['AVC'])<1e-8 and abs(d['MC']-d['ATC'])<1e-8
+        for p,key in [(i,'MC'),(c,'AVC'),(d,'ATC')]:
+            assert p[key]<=min(r[key] for r in row['points'][1:])+1e-8
+    page.locator('#compact-toggle').click()
+    page.locator('#srC').click()
+    assert 'L 8.00'  in page.locator('#srRead').inner_text()
+    for j in range(5):
+        page.locator(f'#sr [data-step="{j}"]').click()
+        assert page.locator('#sr svg:visible').count()==2
+        assert 'Q 6.00' in page.locator('#srRead').inner_text()
+        for width,height in [(1366,768),(1440,900),(390,844),(760,850)]:
+            page.set_viewport_size({'width':width,'height':height})
+            page.wait_for_timeout(80)
+            bounds=page.locator('#sr').evaluate('e=>[e.scrollWidth,e.clientWidth,e.offsetHeight+document.querySelector("#compact-toolbar").offsetHeight]')
+            assert bounds[0]<=bounds[1]+3,(j,width,bounds)
+            if width>=1366:assert bounds[2]<=height+3,(j,width,bounds)
+            if width in (1366,390):
+                page.screenshot(path=str(OUT/f'short-run-{j+1}-{width}.png'),full_page=True)
+        page.set_viewport_size({'width':1366,'height':768})
+        if j==3:
+            for key in ('AVC','ATC','AFC','전체'):
+                page.locator(f'#sr [data-avg="{key}"]').click()
+    page.locator('#srD').click()
+    assert 'Q 8.08' in page.locator('#srRead').inner_text()
+    page.locator('#srC').click()
+    page.locator('#srBase').check()
+    set_range(page.locator('#slideF'),150)
+    assert '38.33' in page.locator('#sr figcaption').last.inner_text()
+    set_range(page.locator('#slideW'),15)
+    assert 'MC 20.00' in page.locator('#srRead').inner_text()
+    page.locator('#srPlay').click()
+    page.wait_for_timeout(200)
+    page.locator('#srReset').click()
+    assert not page.locator('#srBase').is_checked()
+    assert page.locator('#slideW').input_value()=='10'
+    page.locator('#compact-toggle').click()
+    return {'points':909,'stages':5,'layouts':20}
+
+
 def short_cost_case(page,params,mode,targets=(2,5,8)):
     FC,A,B,C=params
     page.locator(".rtw-tabs button").nth(mode).click()
@@ -351,6 +472,9 @@ def phase2(browser):
     file="short-run-cost.html"
     if wanted(file):
         page,errors=load(browser,file)
+        page.locator('#srMode').click()
+        check(file,"production and cost identities",lambda:production_cost_case(page))
+        page.locator('#srMode').click()
         for params in [(100,1,9,30),(80,1.5,6,40)]:
             for mode in [1,2]:
                 check(file,f"cost mode {mode}, {params}",lambda mode=mode,params=params:short_cost_case(page,params,mode))
@@ -1019,6 +1143,15 @@ try:
             page.on("pageerror",lambda e:errors.append(str(e)))
             page.goto(URL+"/"+file)
             check(file,"optima and controls",lambda:price_consumption(page))
+            check(file,"browser errors",lambda:assert_no_errors(errors))
+            page.close()
+        file="competitive-firm.html"
+        if wanted(file):
+            page=browser.new_page(viewport={"width":1366,"height":768})
+            errors=[]
+            page.on("pageerror",lambda e:errors.append(str(e)))
+            page.goto(URL+"/"+file)
+            check(file,"profit and short-run supply",lambda:firm_case(page))
             check(file,"browser errors",lambda:assert_no_errors(errors))
             page.close()
         phase2(browser)
