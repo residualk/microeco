@@ -250,7 +250,7 @@ function niceTicks(min, max, target = 5) {
    ========================================================================= */
 export default function EconomyWideEfficiency() {
   const [tab,go]=useState(0), [key,reset]=useState(0);
-  const [n,setN]=useState(2), [qxInt,setQxInt]=useState(20), [qyInt,setQyInt]=useState(20);
+  const [n,setN]=useState(1.15), [qxInt,setQxInt]=useState(20), [qyInt,setQyInt]=useState(20);
   const [lxFrac,setLxFrac]=useState(.5);
   const shared={n,setN,qxInt,setQxInt,qyInt,setQyInt,lxFrac,setLxFrac,go};
   const questions=[
@@ -263,7 +263,7 @@ export default function EconomyWideEfficiency() {
     <header><h1>경제 전체의 효율성</h1>
       {["① 생산계약곡선 → PPF","② 생산량 → 소비 상자","③ MRT와 MRS 비교"].map((s,i)=>
         <button key={s} aria-pressed={i===tab} onClick={()=>go(i)}>{s}</button>)}
-      <button onClick={()=>{go(0);setN(2);setQxInt(20);setQyInt(20);setLxFrac(.5);reset(key+1)}}>초기화</button>
+      <button onClick={()=>{go(0);setN(1.15);setQxInt(20);setQyInt(20);setLxFrac(.5);reset(key+1)}}>초기화</button>
     </header>
     <h2>{questions[tab]}</h2>
     <main key={key}>
@@ -304,8 +304,9 @@ function Trial({x,y,c,ax,box,max}) {
 }
 
 function PPFTab({n,setN,qxInt,setQxInt,qyInt,setQyInt,lxFrac,setLxFrac,go}) {
+  const [curve,showCurve]=useState(false);
   const [marks,setMarks]=useState([]),[shown,reveal]=useState(false);
-  useEffect(()=>{setMarks([]);reveal(false)},[n,qxInt,qyInt]);
+  useEffect(()=>{setMarks([]);showCurve(false);reveal(false)},[n,qxInt,qyInt]);
   const [dragging, setDragging] = useState(false);
   const panelRef = useRef(null);
 
@@ -338,42 +339,39 @@ function PPFTab({n,setN,qxInt,setQxInt,qyInt,setQyInt,lxFrac,setLxFrac,go}) {
     return pts.join(" ");
   }, [projPPF, AX, box, LT]);
 
-  const xIsoKx = useCallback(lx => Math.pow(cur.qx / Math.pow(Math.max(EPS, lx), AX), 1 / (1 - AX)), [cur.qx, AX]);
+  const xIsoKx = useCallback(lx => Math.pow(cur.qx / Math.pow(Math.max(0, lx), AX), 1 / (1 - AX)), [cur.qx, AX]);
   const yIsoKx = useCallback(lx => {
-    const Ly = LT - lx; if (Ly <= EPS) return NaN;
+    const Ly = LT - lx; if (Ly <= 0) return NaN;
     const Ky = Math.pow(cur.qy / Math.pow(Ly, 1 - AX), 1 / AX);
     return KT - Ky;
   }, [cur.qy, AX, LT, KT]);
 
   const rts = useMemo(() => (AX / (1 - AX)) * (cur.Kx / cur.Lx), [AX, cur.Kx, cur.Lx]);
 
-  const isoPaths = useMemo(() => {
-    const sx = projLK.toPx(1) - projLK.toPx(0);
-    const sy = projLK.toPy(0) - projLK.toPy(1);
-    const HALF_PX = 50;
-    const denom = Math.hypot(sx, rts * sy) || 1;
-    const halfLx = (HALF_PX / denom);
-    const build = (fn) => {
-      const lo = Math.max(EPS, cur.Lx - halfLx), hi = Math.min(LT - EPS, cur.Lx + halfLx);
-      const N = 60, pts = [];
-      for (let i = 0; i <= N; i++) {
-        const lx = lo + (hi - lo) * (i / N);
-        const kx = fn(lx);
-        if (!isFinite(kx) || kx < -2 || kx > KT + 2) continue;
-        pts.push(`${pts.length === 0 ? "M" : "L"}${projLK.toPx(lx).toFixed(1)},${projLK.toPy(kx).toFixed(1)}`);
+  // Sample both sides of the exact tangency and clip to feasible inputs.
+  const isoPath = fn => {
+    const pts=[];
+    for(const end of [0,LT]){
+      let edge=end;
+      if(!(fn(edge)>=0 && fn(edge)<=KT)){
+        let a=cur.Lx,b=end;
+        for(let i=0;i<50;i++){
+          const x=(a+b)/2,k=fn(x);
+          if(k>=0 && k<=KT)a=x; else b=x;
+        }
+        edge=a;
       }
-      return { d: pts.join(" "), lo, hi };
-    };
-    return { x: build(xIsoKx), y: build(yIsoKx), halfLx };
-  }, [projLK, xIsoKx, yIsoKx, cur.Lx, rts, LT, KT]);
-  const xIsoPath = isoPaths.x.d;
-  const yIsoPath = isoPaths.y.d;
-
-  const commonTangent = useMemo(
-    () => tangentSegThrough(projLK, cur.Lx, cur.Kx, -rts, Math.max(isoPaths.halfLx * 1.15, 1.2), LT, KT),
-    [projLK, cur.Lx, cur.Kx, rts, isoPaths.halfLx, LT, KT]
-  );
-
+      const side=Array.from({length:181},(_,i)=>{
+        const x=cur.Lx+(edge-cur.Lx)*i/180;
+        const k=fn(x);
+        return projLK.toPx(x).toFixed(2)+","+projLK.toPy(Math.min(KT,Math.max(0,k))).toFixed(2);
+      });
+      pts.push(...(end===0?side.reverse():side.slice(1)));
+    }
+    return "M"+pts.join(" L");
+  };
+  const xIsoPath=isoPath(xIsoKx),yIsoPath=isoPath(yIsoKx);
+  const commonTangent=tangentSegThrough(projLK,cur.Lx,cur.Kx,-rts,.38*Math.hypot(1,rts)/Math.hypot(1/LT,rts/KT),LT,KT);
 
   const labelPts = useMemo(() => {
     const fracs = marks;
@@ -412,13 +410,13 @@ function PPFTab({n,setN,qxInt,setQxInt,qyInt,setQyInt,lxFrac,setLxFrac,go}) {
   return (
     <div className="ec-body2" style={S.body2}>
       <div className="panel" style={S.gbox}>
-        <div style={S.panelTitle}>요소 배분 · 보라색 생산계약곡선　<span style={{color:T.blue}}>사과</span> · <span style={{color:T.pink}}>옷</span> 등량곡선</div>
+        <div style={S.panelTitle}>요소 배분 · {curve?"생산계약곡선":"두 등량곡선의 접점"}　<span style={{color:T.blue}}>사과</span> · <span style={{color:T.pink}}>옷</span> 등량곡선</div>
         <svg className="plot" ref={panelRef} viewBox={`0 0 ${SW} ${SH}`} style={{ display: "block", width: "100%", height: "auto", touchAction: "none" }}>
           {ticksL.map(v => (<line key={"gx" + v} x1={projLK.toPx(v)} y1={projLK.toPy(0)} x2={projLK.toPx(v)} y2={projLK.toPy(K_AXIS)} stroke={T.grid} strokeWidth="1" />))}
           {ticksK.map(v => (<line key={"gy" + v} x1={projLK.toPx(0)} y1={projLK.toPy(v)} x2={projLK.toPx(L_AXIS)} y2={projLK.toPy(v)} stroke={T.grid} strokeWidth="1" />))}
           {/* 에지워스 상자 테두리 — 실제 LT×KT 크기로(상자가 커지고 작아지는 게 보임) */}
           <rect x={projLK.toPx(0)} y={projLK.toPy(KT)} width={projLK.toPx(LT) - projLK.toPx(0)} height={projLK.toPy(0) - projLK.toPy(KT)} fill="none" stroke={T.muted} strokeWidth="1.6" />
-          <path d={contractPath} fill="none" stroke={T.purple} strokeWidth="2.8" />
+          <path visibility={curve?"visible":"hidden"} d={contractPath} fill="none" stroke={T.purple} strokeWidth="2.8" />
           {labelPts.map((p, i) => (
             <g key={"lab" + i}>
               <circle cx={projLK.toPx(p.Lx)} cy={projLK.toPy(p.Kx)} r="3.5" fill={T.muted} />
@@ -429,7 +427,7 @@ function PPFTab({n,setN,qxInt,setQxInt,qyInt,setQyInt,lxFrac,setLxFrac,go}) {
           <path d={yIsoPath} fill="none" stroke={T.pink} strokeWidth="2.2" opacity="0.95" />
           {/* 접점에서의 공통 접선 (두 등량곡선이 공유) */}
           <line x1={commonTangent.x1} y1={commonTangent.y1} x2={commonTangent.x2} y2={commonTangent.y2}
-            stroke={T.orange} strokeWidth="1.8" strokeDasharray="5,4" opacity="0.9" />
+            stroke={T.orange} strokeWidth="2.4" strokeDasharray="7,4" opacity="0.9" />
           <rect x={projLK.toPx(0)} y={projLK.toPy(K_AXIS)} width={GW} height={GH} fill="none" stroke={T.axis} strokeWidth="1.6" />
           {ticksL.map(v => (<text key={"tx" + v} x={projLK.toPx(v)} y={projLK.toPy(0) + 18} textAnchor="middle" fontSize="15" fill={T.muted}>{v}</text>))}
           {ticksK.map(v => (<text key={"ty" + v} x={projLK.toPx(0) - 10} y={projLK.toPy(v) + 4} textAnchor="end" fontSize="15" fill={T.muted}>{v}</text>))}
@@ -446,11 +444,12 @@ function PPFTab({n,setN,qxInt,setQxInt,qyInt,setQyInt,lxFrac,setLxFrac,go}) {
         <input style={{width:"100%"}} type="range" min=".001" max=".999" step=".001" value={lxFrac} onChange={e=>setLxFrac(+e.target.value)}/></label>
         <div className="actions">
           <button disabled={marks.length>=3||marks.some(v=>Math.abs(v-lxFrac)<.001)} onClick={()=>setMarks([...marks,lxFrac])}>현재 점 기록 ({marks.length}/3)</button>
-          <button onClick={()=>{setMarks([.25,.5,.8]);setLxFrac(.8);reveal(false)}}>세 점 예시</button>
+          <button onClick={()=>{setMarks([.25,.5,.8]);setLxFrac(.8);showCurve(false);reveal(false)}}>세 점 예시</button>
+          <button aria-pressed={curve} onClick={()=>showCurve(!curve)}>{curve?"계약곡선 숨기기":"계약곡선 연결"}</button>
           <button onClick={()=>reveal(!shown)}>{shown?"PPF 숨기기":"PPF 연결"}</button>
-          <button onClick={()=>{setMarks([]);reveal(false)}}>기록 지우기</button>
+          <button onClick={()=>{setMarks([]);showCurve(false);reveal(false)}}>기록 지우기</button>
         </div>
-        <div>{marks.length===0?"주황색 점을 옮겨 생산량을 기록하세요.":marks.map((v,i)=>{
+        <div>{marks.length===0?"주황색 접점을 옮겨 세 점을 기록한 뒤 두 곡선을 연결하세요.":marks.map((v,i)=>{
           const p=ppfFromLx(v*LT,AX,box);
           return <button key={i} onClick={()=>setLxFrac(v)}>{'ABC'[i]} ({p.qx.toFixed(2)}, {p.qy.toFixed(2)})</button>
         })}</div>
@@ -493,8 +492,8 @@ function PPFTab({n,setN,qxInt,setQxInt,qyInt,setQyInt,lxFrac,setLxFrac,go}) {
 
         <button className="next" onClick={()=>go(1)}>선택한 생산량으로 소비 상자 만들기 →</button>
         <details><summary>생산 조건 변경 · AX = {AX.toFixed(3)}</summary>
-        <input aria-label="곡률" type="range" min={1.1} max={5} step={0.1} value={n} onChange={e => setN(parseFloat(e.target.value))} style={{ width: "100%" }} />
-        <div style={S.sliderVal}>PPF 곡률 n = {n.toFixed(1)} (콥-더글라스 지수 AX = {AX.toFixed(3)})</div>
+        <input aria-label="곡률" type="range" min={1.1} max={5} step={0.05} value={n} onChange={e => setN(parseFloat(e.target.value))} style={{ width: "100%" }} />
+        <div style={S.sliderVal}>PPF 곡률 n = {n.toFixed(2)} (콥-더글라스 지수 AX = {AX.toFixed(3)})</div>
         <div style={{ display: "flex", gap: 12 }}>
           <div style={{ flex: 1 }}>
             <input aria-label="사과 최대 생산량" type="range" min={6} max={30} step={1} value={qxInt} onChange={e => setQxInt(parseFloat(e.target.value))} style={{ width: "100%" }} />
@@ -768,8 +767,8 @@ function MRTTab({n,setN,qxInt,setQxInt,qyInt,setQyInt,lxFrac,setLxFrac,go,stage}
 
         <label><input type="checkbox" checked={compare} onChange={e=>setCompare(e.target.checked)}/> C의 접선을 P로 평행이동해 비교</label>
         <details><summary>생산 조건 변경</summary>
-        <input aria-label="곡률" type="range" min={1.1} max={5} step={0.1} value={n} onChange={e => { setAuto(false); setN(parseFloat(e.target.value)); setGapHist([]); }} style={{ width: "100%" }} />
-        <div style={S.sliderVal}>PPF 곡률 n = {n.toFixed(1)}</div>
+        <input aria-label="곡률" type="range" min={1.1} max={5} step={0.05} value={n} onChange={e => { setAuto(false); setN(parseFloat(e.target.value)); setGapHist([]); }} style={{ width: "100%" }} />
+        <div style={S.sliderVal}>PPF 곡률 n = {n.toFixed(2)}</div>
         <div style={{ display: "flex", gap: 12 }}>
           <div style={{ flex: 1 }}>
             <input aria-label="사과 최대 생산량" type="range" min={6} max={30} step={1} value={qxInt} onChange={e => { setAuto(false); setQxInt(parseFloat(e.target.value)); setGapHist([]); }} style={{ width: "100%" }} />
@@ -879,7 +878,7 @@ const CSS = `
 .lesson button[aria-pressed=true],.lesson .next{background:#12504b;border-color:#4bceb6;color:#ecfff9}
 .lesson button{font-size:15px}
 .lesson .ec-body2,.mix{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px!important}
-.lesson .panel{padding:12px!important}
+.lesson .panel{padding:12px!important}.ec-body2 .actions button{padding:6px 8px;font-size:14px}
 .lesson svg{display:block;margin:auto;max-width:100%}
 .lesson .plot{width:min(100%,530px)!important}
 .compact .lesson .plot{width:min(100%,max(310px,calc(100dvh - 404px)),490px)!important}

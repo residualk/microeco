@@ -762,8 +762,26 @@ def asymmetric_ppf_case(page,n,xmax,ymax):
 
 def economy_lesson(page):
     page.get_by_role("button",name="초기화").click()
+    curves=page.locator(".ec-body2 path[visibility]")
+    def revealed():
+        return curves.evaluate_all("els=>els.map(e=>getComputedStyle(e).visibility==='visible')")
+    assert revealed()==[False,False]
+    for value in [.25,.5,.8]:
+        set_range(page.locator(".ec-body2 input").first,value)
+        page.get_by_role("button",name=re.compile("^현재 점 기록")).click()
+    assert page.locator(".ec-body2 svg g circle").count()==6
+    assert revealed()==[False,False]
+    page.get_by_text("계약곡선 연결",exact=True).click()
+    assert revealed()==[True,False]
+    page.get_by_text("PPF 연결",exact=True).click()
+    assert revealed()==[True,True]
+    page.get_by_text("계약곡선 숨기기",exact=True).click()
+    assert revealed()==[False,True]
+    page.get_by_text("기록 지우기",exact=True).click()
+    assert revealed()==[False,False]
     page.get_by_text("세 점 예시",exact=True).click()
     assert page.locator(".ec-body2 svg g circle").count()==6
+    page.get_by_text("계약곡선 연결",exact=True).click()
     page.get_by_text("PPF 연결",exact=True).click()
     page.get_by_role("button",name=re.compile(r"^B ")).click()
     base=info_pair(page.locator(".panel:visible"),"Qx,Qy")
@@ -794,7 +812,7 @@ def economy_lesson(page):
         assert abs(totals[0]-base[0]-(i-.5))<.007
         # Independently compute efficient output at the new X by solving for labor.
         lo,hi=0.,20.
-        alpha=.899
+        alpha=.70960524261
         for _ in range(55):
             l=(lo+hi)/2
             k=box_contract(alpha,1-alpha,l)
@@ -856,7 +874,7 @@ def phase4(browser):
     if wanted(file):
         page,errors=open_box(browser,file)
         page.locator(".ec-body2 summary").click()
-        for n in [2,3,5]:
+        for n in [1.15,2,3,5]:
             check(file,f"symmetric PPF n={n}",lambda n=n:ppf_case(page,n))
         for n,x,y in [(1.1,30,6),(1.1,6,30),(2,30,10),(5,10,30)]:
             check(file,f"asymmetric PPF n={n}, intercepts={x}/{y}",lambda n=n,x=x,y=y:asymmetric_ppf_case(page,n,x,y))
