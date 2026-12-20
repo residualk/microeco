@@ -14,6 +14,7 @@ SOURCE_MAP={
     "src/Inferior-Good.jsx":"inferior-good",
     "src/LongRunCost-LAC.jsx":"long-run-cost",
     "src/ProductionBox-Reallocation.jsx":"edgeworth-production",
+    "src/short-run-production.inc":"short-run-cost",
     "src/ShortRun-Cost.jsx":"short-run-cost",
     "src/production-surface.jsx":"production-surface",
     "src/utility-surface.jsx":"utility-surface",

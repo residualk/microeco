@@ -51,6 +51,8 @@ def load(browser, file):
     errors = []
     page.on("pageerror", lambda exc: errors.append(str(exc)))
     page.goto(URL+"/"+file, wait_until="domcontentloaded", timeout=20000)
+    if file=="short-run-cost.html":
+        page.locator("#srMode").click()
     if file in ("utility-surface.html", "production-surface.html"):
         page.locator(".us-basic").wait_for()
     else:
@@ -279,6 +281,59 @@ def nonhomothetic_case(page,mode):
     assert any(isinstance(x.get("displayed"),list) and "status" not in x for x in obs),"no in-domain results"
     return {"mode":name,"rows":obs}
 
+def production_cost_case(page):
+    # Independently expand the labor polynomial and use central differences.
+    def labor(t):return 30*t-71*t**2+120*t**3-84*t**4+32*t**5
+    def output(t):return 6*t+26*t**2-35*t**3+14*t**4
+    observed=page.evaluate("""() => [5,10,15].flatMap(w=>[0,100,200].map(f=>{
+      const {point,extrema}=window.shortRunModel;
+      return {w,f,points:Array.from({length:101},(_,j)=>point(j/100,w,f)),
+              marks:extrema(w,f).map(t=>point(t,w,f))};
+    }))""")
+    for row in observed:
+        w,f=row['w'],row['f']
+        for j,p in enumerate(row['points']):
+            t=j/100
+            h=1e-5
+            q,l=output(t),labor(t)
+            mp=(output(t+h)-output(t-h))/(labor(t+h)-labor(t-h))
+            assert mp>0
+            expected=dict(L=l,Q=q,TVC=w*l,TC=f+w*l,MP=mp,MC=w/mp)
+            if j:expected.update(AP=q/l,AVC=w*l/q,ATC=(w*l+f)/q,AFC=f/q)
+            else:assert all(p[key] is None for key in ('AP','AVC','ATC','AFC'))
+            for key,val in expected.items():
+                assert abs(p[key]-val)<1e-5,(j,key,p[key],val)
+        i,c,d=row['marks']
+        assert abs(i['Q']-3.41880569)<1e-6 and abs(c['Q']-6)<1e-8
+        assert abs(c['L']-8)<1e-8 and abs(c['MP']-c['AP'])<1e-9
+        assert abs(c['MC']-c['AVC'])<1e-8 and abs(d['MC']-d['ATC'])<1e-8
+        for p,key in [(i,'MC'),(c,'AVC'),(d,'ATC')]:
+            assert p[key]<=min(r[key] for r in row['points'][1:])+1e-8
+    page.locator('#srC').click()
+    assert 'L 8.00' in page.locator('#srRead').inner_text()
+    for j in range(5):
+        page.locator(f'#sr [data-step="{j}"]').click()
+        assert page.locator('#sr svg:visible').count()==2
+        assert 'Q 6.00' in page.locator('#srRead').inner_text()
+        if j==3:
+            for key in ('AVC','ATC','AFC','전체'):
+                page.locator(f'#sr [data-avg="{key}"]').click()
+    page.locator('#srD').click()
+    assert 'Q 8.08' in page.locator('#srRead').inner_text()
+    page.locator('#srC').click()
+    page.locator('#srBase').check()
+    set_range(page.locator('#slideF'),150)
+    assert '38.33' in page.locator('#sr figcaption').last.inner_text()
+    set_range(page.locator('#slideW'),15)
+    assert 'MC 20.00' in page.locator('#srRead').inner_text()
+    page.locator('#srPlay').click()
+    page.wait_for_timeout(200)
+    page.locator('#srReset').click()
+    assert not page.locator('#srBase').is_checked()
+    assert page.locator('#slideW').input_value()=='10'
+    return {'points':909,'stages':5}
+
+
 def short_cost_case(page,params,mode,targets=(2,5,8)):
     FC,A,B,C=params
     page.locator(".rtw-tabs button").nth(mode).click()
@@ -351,6 +406,9 @@ def phase2(browser):
     file="short-run-cost.html"
     if wanted(file):
         page,errors=load(browser,file)
+        page.locator('#srMode').click()
+        check(file,"production and cost identities",lambda:production_cost_case(page))
+        page.locator('#srMode').click()
         for params in [(100,1,9,30),(80,1.5,6,40)]:
             for mode in [1,2]:
                 check(file,f"cost mode {mode}, {params}",lambda mode=mode,params=params:short_cost_case(page,params,mode))
