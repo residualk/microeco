@@ -869,6 +869,7 @@ def price_consumption(page):
                 assert counts()==want,(k,s,name,counts())
                 assert float(page.locator("#price").input_value())==p
                 if k==0:page.screenshot(path=str(OUT/f"pcc-stage-{s}-{name}.png"),full_page=True)
+                assert page.locator("#"+name).evaluate("b=>getComputedStyle(b).backgroundColor")== "rgb(8, 108, 112)", name
             if not k and s:
                 delta=page.locator("#delta").inner_text()
                 assert ("X +20" if s==1 else "X +50") in delta and "Y -10" in delta,delta

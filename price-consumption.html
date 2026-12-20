@@ -32,7 +32,7 @@ aside{grid-row:span 2;display:flex;flex-direction:column;gap:12px}
 h2,h3,p{margin:0}.lab .lab-panel h2{font-size:1.17rem;margin:0}
 h3{font-size:1rem}small,.muted{color:#48616b;font-size:.96rem}
 button,select,input[type=number]{border:1px solid #b5cacc;border-radius:6px;background:white;color:var(--ink);padding:6px}
-aside button:hover,tbody button:hover{background:#edf5f5}.lab-actions button:hover{background:#40717a;color:white}button[aria-pressed=true],#play{background:#086c70;color:white}
+aside button:where(:not([aria-pressed=true])):hover,tbody button:hover{background:#edf5f5}.lab-actions button:hover{background:#40717a;color:white}button[aria-pressed=true],#play{background:#086c70;color:white}
 select,input[type=range]{width:100%}input{accent-color:#06777b}input[type=number]{width:66px;text-align:center;font-weight:bold}
 .row,.head{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
 .steps{display:grid;grid-template-columns:1fr 1fr;gap:5px}.steps button{text-align:left}
