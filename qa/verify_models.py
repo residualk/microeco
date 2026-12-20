@@ -885,19 +885,23 @@ def price_consumption(page):
             if not k and s:
                 delta=page.locator("#delta").inner_text()
                 assert ("X +20" if s==1 else "X +50") in delta and "Y -10" in delta,delta
-        # Independent cost minimization on the initial indifference curve.
+        # Independent cost minimization on each previous indifference curve.
         for n in range(1,6):
             page.click("#hnext")
             assert page.locator("#xy .compensated").count()==(1 if n<3 else 2)
             assert page.locator("#xp .compensated").count()==min(2,n//2)
-            assert page.locator("#xp path:not(.compensated)").count()==1+int(n==5)
+            assert page.locator("#xp path:not(.compensated)").count()==1+2*int(n==5)
             assert page.locator("#yp path").count()==1
             p=2 if n<3 else 1
             A=[(10,40),(15,30),(120/(4+2*math.sqrt(2)),60/(1+math.sqrt(2)))][k]
+            if n>=3:A=(30,30)
+            assert page.locator("#price").input_value()=="1"
+            assert page.is_checked("#past")
+            assert page.locator("#xy path:not(.compensated)").count()>=4
             u=A[0]*A[1]/sum(A)
             def y(x):
-                if k==0:return (math.sqrt(90)-math.sqrt(x))**2
-                if k==1:return 450/x
+                if k==0:return (math.sqrt(A[0])+math.sqrt(A[1])-math.sqrt(x))**2
+                if k==1:return A[0]*A[1]/x
                 return u*x/(x-u)
             lo,hi=(u+.001 if k==2 else .001),90
             for _ in range(75):

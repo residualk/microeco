@@ -131,9 +131,9 @@ aside{display:flex;align-items:stretch}.plot{height:290px}#top{height:345px}#com
 <p>세 효용함수 모두 주어진 범위에서 내부해를 갖습니다. 한계대체율 MUₓ/MUᵧ = Pₓ/2를 풀면 Y/X = (Pₓ/2)ˢ입니다. 지수 s는 제곱근 합에서 2, 콥·더글러스에서 1, 조화평균형에서 ½입니다. 예산식에 대입하면 X = M/[Pₓ + 2(Pₓ/2)ˢ]이고 Y = (M − PₓX)/2입니다.</p>
 <p id="calc"></p>
 <h3>힉스 보상수요는 무엇을 고정할까요?</h3>
-<p>일반수요는 소득 M을 고정합니다. 힉스 보상수요는 최초점 A의 효용을 유지하는 최소 지출 소비묶음을 각 가격에서 구합니다. ①에서 B와 C의 예산선을 각각 평행 이동해 A의 무차별곡선에 접하게 하면 B′와 C′를 얻습니다. 가격이 내리는 이 실험에서는 같은 효용을 유지하는 데 필요한 지출이 줄어듭니다.</p>
-<p>두 보상점 모두 A를 기준으로 합니다. ②에서는 각 보상점의 X 소비량과 그때의 X재 가격을 짝짓습니다. A에서 보상점까지의 X 변화가 대체효과이고 보상점에서 같은 가격의 일반수요점까지의 X 변화가 소득효과입니다. ③은 소득을 고정한 교차수요를 유지합니다.</p>
-<p>같은 가격에서는 최적 소비량의 비율이 일정합니다. 일반수요 묶음에 [U(A)/U(현재 소비묶음)]의 1/d 제곱을 곱합니다. 동차 차수 d는 제곱근 합에서 ½, 나머지 두 모형에서 1입니다.</p><p>③에서 오른쪽 위로 향하면 총대체재, 왼쪽 위로 향하면 총보완재입니다. 수직선이면 X재 가격이 바뀌어도 Y재 수요량이 같습니다. 이 분류에는 소득효과가 포함됩니다. 세 모형 모두 X재 자체의 수요곡선은 우하향합니다.</p></section>
+<p>일반수요는 소득을 고정합니다. 이 실험에서는 가격이 바뀔 때마다 직전 일반 소비점의 효용을 유지하는 최소 지출 묶음을 찾습니다. B의 예산선을 평행 이동해 A의 무차별곡선에 접하면 B′, C의 예산선을 평행 이동해 B의 무차별곡선에 접하면 C′입니다.</p>
+<p>②에서 A–B′와 B–C′는 서로 다른 힉스 보상수요곡선의 일부입니다. X 소비량의 변화 중 A→B′와 B→C′는 대체효과이고 B′→B와 C′→C는 소득효과입니다. ③은 소득을 고정한 교차수요입니다.</p>
+<p>같은 가격에서는 최적 소비량의 비율이 일정합니다. 일반수요 묶음에 [U(직전 일반 소비점)/U(새 일반 소비점)]의 1/d 제곱을 곱합니다. 동차 차수 d는 제곱근 합에서 ½, 나머지 두 모형에서 1입니다.</p><p>③에서 오른쪽 위로 향하면 총대체재, 왼쪽 위로 향하면 총보완재입니다. 수직선이면 X재 가격이 바뀌어도 Y재 수요량이 같습니다. 이 분류에는 소득효과가 포함됩니다. 세 모형 모두 X재 자체의 수요곡선은 우하향합니다.</p></section>
 <script>
 /* UI only; model is supplied by the individual page. */
 (()=>{const root=document.documentElement,bar=document.querySelector('.lab-actions');let last=0;
@@ -154,11 +154,11 @@ function optimum(m,p,k){
 }
 let hs=0,saved;
 const purple='#5142a0';
-const hNames=['힉스 보상수요 · ① B′ 찾기','② B′ 찍기','① C′ 찾기','② C′ 찍기','A·B′·C′ 연결','처음부터 다시'];
-function compensated(m,p,k){
+const hNames=['힉스 보상수요 · ① B′ 찾기','② B′ 찍기','① C′ 찾기','② C′ 찍기','A–B′, B–C′ 연결','처음부터 다시'];
+function compensated(m,p,k,ref){
   // Degree-one representations of the same preferences.
   const scale=({x,y})=>[(Math.sqrt(x)+Math.sqrt(y))**2,Math.sqrt(x*y),x*y/(x+y)][k];
-  const q=optimum(m,p,k),r=scale(optimum(m,4,k))/scale(q);
+  const q=optimum(m,p,k),r=scale(optimum(m,ref,k))/scale(q);
   return {p,x:q.x*r,y:q.y*r,cost:m*r};
 }
 function contour({x,y},v,k){
@@ -208,12 +208,16 @@ function chart(id,m,k,current,points){
   if(top){
     function pair(q,faint){
       if($('budget').checked)line(left,upper,X(m/q.p),bottom,faint?'#aab9cb':'#526884','7 4',faint?1.5:2.2);
-      if($('ic').checked)curve(t=>[X(t*m),Y(contour(hs?points[0]:q,t*m,k))],faint?'#c9b8d7':'#9261ac',faint?1.5:2.5);
+      if($('ic').checked)curve(t=>[X(t*m),Y(contour(q,t*m,k))],faint?'#c9b8d7':'#9261ac',faint?1.5:2.5);
     }
-    if(!hs&&$('past').checked)points.filter(q=>q.p!==current.p).forEach(q=>pair(q,true));
+    if($('past').checked)points.filter(q=>q.p!==current.p).forEach(q=>pair(q,true));
     pair(current,false);
+    if(hs&&$('ic').checked){
+      const ref=points[hs<3?0:1];
+      curve(t=>[X(t*m),Y(contour(ref,t*m,k))],purple,2);
+    }
     if(hs&&$('budget').checked){
-      const h=compensated(m,current.p,k);
+      const h=compensated(m,hs<3?2:1,k,hs<3?4:2);
       line(left,Y(h.cost/2),X(h.cost/h.p),bottom,purple,'3 4',2.2);
     }
   }
@@ -221,9 +225,12 @@ function chart(id,m,k,current,points){
     const low=points[points.length-1].p;
     curve(t=>pos(optimum(m,low+t*(4-low),k)),'#08777b',3.3);
   }
-  if(hs===5&&id==='xp')curve(t=>pos(compensated(m,1+3*t,k)),purple,2.8,'7 4');
+  if(hs===5&&id==='xp'){
+    curve(t=>pos(compensated(m,2+2*t,k,4)),purple,2.8,'7 4');
+    curve(t=>pos(compensated(m,1+t,k,2)),purple,2.8,'7 4');
+  }
   const [cx,cy]=pos(current),orange='#b74c08';
-  if(revealed&&(!hs||other)){
+  if(revealed){
     if(id==='xp')line(cx,upper,cx,cy,orange,'4 4',1.6);
     line(cx,cy,cx,bottom,orange,'4 4',1.6);line(left,cy,cx,cy,orange,'4 4',1.6);
   }
@@ -237,12 +244,12 @@ function chart(id,m,k,current,points){
     label(x+shift,y+(y<=upper+13?18:top&&k===2&&i===0?-8:-11),'ABC'[i],'middle',active?orange:'#075d61',true);
   });
   const projecting=hs===2||hs===4||hs===5;
-  const hx=hs?X(compensated(m,current.p,k).x):cx;
+  const hx=hs?X(compensated(m,hs<3?2:1,k,hs<3?4:2).x):cx;
   if(hs&&!other){
     const count=top?(hs<3?1:2):Math.min(2,Math.floor(hs/2));
     for(let j=1;j<=count;j++){
-      const h=compensated(m,points[j].p,k),[u,v]=pos(h);
-      if(projecting&&h.p===current.p)line(u,top?v:upper,u,top?bottom:v,purple,'4 4',1.6);
+      const h=compensated(m,points[j].p,k,points[j-1].p),[u,v]=pos(h);
+      if(projecting&&h.p===(hs<3?2:1))line(u,top?v:upper,u,top?bottom:v,purple,'4 4',1.6);
       svg+='<path class="compensated" d="M'+u+' '+(v-7)+'l7 7 -7 7 -7 -7Z" fill="'+purple+'" stroke="white" stroke-width="1.5"/>';
       label(u-13,v+(top?17:-10),j===1?'B′':'C′','end',purple,true);
     }
@@ -262,7 +269,7 @@ function render(){
   $('hnext').disabled=!joinX||!joinY;
   $('hnext').textContent=hNames[hs];
   $('backH').hidden=hs<2;$('exitH').hidden=!hs;
-  $('icName').textContent=hs?'A의 무차별곡선':'무차별곡선';
+  $('icName').textContent='무차별곡선';
   $('hkey').hidden=!hs;
   $('headingX').textContent=hs===5?'② 일반수요 ━  힉스 ⋯':'② X재의 수요곡선';
   $('past').disabled=!!hs;
@@ -286,15 +293,16 @@ function render(){
     !free&&step===1?'가격이 다시 절반으로 내리면 두 소비량은 얼마나 달라질까요?':
     ['X재 가격이 내리면 Y 소비량이 줄어듭니다. 두 재화는 총대체재입니다.','X재 가격이 내려도 Y 지출은 소득의 절반입니다. ③은 수직선입니다.','X재 가격이 내리면 X와 Y 소비량이 모두 늘어납니다. 두 재화는 총보완재입니다.'][k];
   if(hs){
-    const h=compensated(m,p,k),name=hs<3?'B′':'C′';
+    const target=points[hs<3?1:2],ref=hs<3?'A':'B';
+    const h=compensated(m,target.p,k,2*target.p),name=hs<3?'B′':'C′';
     $('delta').textContent=name+' ('+fmt(h.x)+', '+fmt(h.y)+') · 최소 지출 '+fmt(h.cost);
-    $('result').textContent=hs%2&&hs<5?'①에서 보상예산선은 원래 예산선과 평행하고 A의 무차별곡선에 접합니다.':
-      '② 일반수요 '+fmt(q.x)+'개 · 보상수요 '+fmt(h.x)+'개 · 차이 '+fmt(q.x-h.x)+'개';
-    if(hs>=2)$('own').textContent=hs===3?'X = '+fmt(q.x)+' · Pₓ = '+p:
-      '일반 '+fmt(q.x)+' · 힉스 '+fmt(h.x);
+    $('result').textContent=hs===5?'A–B′는 A의 효용, B–C′는 B의 효용을 유지합니다. 기준이 달라 B′와 C′는 잇지 않습니다.':
+      hs%2?'① '+ref+'의 무차별곡선과 '+(hs===1?'B':'C')+'의 예산선에 평행한 보상예산선의 접점입니다.':
+      '② '+ref+' 효용 기준 · 일반 '+fmt(target.x)+'개 · 보상 '+fmt(h.x)+'개 · 차이 '+fmt(target.x-h.x)+'개';
+    if(hs===2||hs>=4)$('own').textContent='가격 '+target.p+' · 일반 '+fmt(target.x)+' · 힉스 '+fmt(h.x);
   }
   $('calc').textContent='현재 선택에서 X 지출 '+fmt(q.x*p)+' + Y 지출 '+fmt(q.y*2)+' = 소득 '+m+'입니다. 표시값은 소수 둘째 자리까지 반올림합니다.';
-  [...$('steps').children].forEach((b,j)=>b.setAttribute('aria-pressed',!free&&j===(hs&&hs<3?1:step)));
+  [...$('steps').children].forEach((b,j)=>b.setAttribute('aria-pressed',!free&&j===step));
   for(const [id,on] of Object.entries({showX,showY,showP,joinX,joinY,all:free}))$(id).setAttribute('aria-pressed',on);
   $('showP').disabled=step<2;
   $('joinX').disabled=step<2||!showX;
@@ -316,9 +324,9 @@ function hStage(n){
   if(!hs){
     saved={free,p:$('price').value};
     for(const id of ['past','ic','budget'])saved[id]=$(id).checked;
-    $('past').checked=false;$('ic').checked=$('budget').checked=true;
+    $('past').checked=true;$('ic').checked=$('budget').checked=true;
   }
-  hs=n;free=false;setPrice(hs<3?2:1);
+  hs=n;render();
 }
 $('hnext').onclick=()=>hStage(hs===5?1:hs+1);
 $('backH').onclick=()=>hStage(hs-1);
@@ -368,7 +376,7 @@ bindLabNumber('income','money',()=>{stop();render()});
 for(const id of ['model','budget','ic','past'])$(id).onchange=()=>{stop();render()};
 document.addEventListener('lab-reset',()=>{
   stop();leaveH();$('model').selectedIndex=0;$('income').value=$('money').value=120;
-  $('past').checked=false;$('ic').checked=$('budget').checked=true;stage(0);
+  $('past').checked=true;$('ic').checked=$('budget').checked=true;stage(0);
 });
 const resize=new ResizeObserver(render);
 for(const id of ['xy','xp','yp'])resize.observe($(id));
