@@ -114,7 +114,7 @@ aside{display:flex;align-items:stretch}.plot{height:290px}#top{height:345px}#com
 <p class="note prompt">세 점을 찍고 곡선을 연결하세요. 슬라이더는 전체 보기로 전환됩니다.</p>
 </aside>
 <section class="lab-panel plot" id="top"><div class="head"><h2>① 최적 소비점과 가격소비곡선</h2><b id="bundle"></b></div>
-<div class="key"><span class="budget">예산선</span><span class="ic" id="icName">무차별곡선</span><span id="pcc">가격소비곡선</span><b id="hkey" hidden style="color:#5142a0">◆ 힉스</b></div>
+<div class="key"><span class="budget">예산선</span><span class="ic" id="icName">무차별곡선</span><span id="pcc">가격소비곡선</span><b id="hkey" hidden style="color:#5142a0">◆ 힉스 · A 효용 고정</b></div>
 <svg id="xy" role="img" aria-label="X와 Y 소비량 평면의 최적 소비점"></svg></section>
 <section class="lab-panel" id="compare"><h2>가격별 최적 소비량</h2>
 <table><thead><tr><th>선택점</th><th>X재 가격</th><th>X 소비량</th><th>Y 소비량</th></tr></thead><tbody id="rows"></tbody></table>
@@ -131,9 +131,9 @@ aside{display:flex;align-items:stretch}.plot{height:290px}#top{height:345px}#com
 <p>세 효용함수 모두 주어진 범위에서 내부해를 갖습니다. 한계대체율 MUₓ/MUᵧ = Pₓ/2를 풀면 Y/X = (Pₓ/2)ˢ입니다. 지수 s는 제곱근 합에서 2, 콥·더글러스에서 1, 조화평균형에서 ½입니다. 예산식에 대입하면 X = M/[Pₓ + 2(Pₓ/2)ˢ]이고 Y = (M − PₓX)/2입니다.</p>
 <p id="calc"></p>
 <h3>힉스 보상수요는 무엇을 고정할까요?</h3>
-<p>일반수요는 소득을 고정합니다. 이 실험에서는 가격이 바뀔 때마다 직전 일반 소비점의 효용을 유지하는 최소 지출 묶음을 찾습니다. B의 예산선을 평행 이동해 A의 무차별곡선에 접하면 B′, C의 예산선을 평행 이동해 B의 무차별곡선에 접하면 C′입니다.</p>
-<p>②에서 A–B′와 B–C′는 서로 다른 힉스 보상수요곡선의 일부입니다. X 소비량의 변화 중 A→B′와 B→C′는 대체효과이고 B′→B와 C′→C는 소득효과입니다. ③은 소득을 고정한 교차수요입니다.</p>
-<p>같은 가격에서는 최적 소비량의 비율이 일정합니다. 일반수요 묶음에 [U(직전 일반 소비점)/U(새 일반 소비점)]의 1/d 제곱을 곱합니다. 동차 차수 d는 제곱근 합에서 ½, 나머지 두 모형에서 1입니다.</p><p>③에서 오른쪽 위로 향하면 총대체재, 왼쪽 위로 향하면 총보완재입니다. 수직선이면 X재 가격이 바뀌어도 Y재 수요량이 같습니다. 이 분류에는 소득효과가 포함됩니다. 세 모형 모두 X재 자체의 수요곡선은 우하향합니다.</p></section>
+<p>일반수요는 소득을 고정합니다. 힉스 보상수요는 최초점 A의 효용을 고정합니다. ①에서 B와 C의 예산선을 각각 평행 이동하여 A의 무차별곡선에 접하는 B′와 C′를 찾습니다.</p>
+<p>②에서 A·B′·C′를 연결하면 하나의 힉스 보상수요곡선이 됩니다. A와 비교할 때 X 소비량의 변화 중 A→B′와 A→C′는 대체효과이고 B′→B와 C′→C는 소득효과입니다. ③은 소득을 고정한 교차수요입니다.</p>
+<p>같은 가격에서는 최적 소비량의 비율이 일정합니다. 일반수요 묶음에 [U(A)/U(새 일반 소비점)]의 1/d 제곱을 곱합니다. 동차 차수 d는 제곱근 합에서 ½, 나머지 두 모형에서 1입니다.</p><p>③에서 오른쪽 위로 향하면 총대체재, 왼쪽 위로 향하면 총보완재입니다. 수직선이면 X재 가격이 바뀌어도 Y재 수요량이 같습니다. 이 분류에는 소득효과가 포함됩니다. 세 모형 모두 X재 자체의 수요곡선은 우하향합니다.</p></section>
 <script>
 /* UI only; model is supplied by the individual page. */
 (()=>{const root=document.documentElement,bar=document.querySelector('.lab-actions');let last=0;
@@ -154,11 +154,11 @@ function optimum(m,p,k){
 }
 let hs=0,saved;
 const purple='#5142a0';
-const hNames=['힉스 보상수요 · ① B′ 찾기','② B′ 찍기','① C′ 찾기','② C′ 찍기','A–B′, B–C′ 연결','처음부터 다시'];
-function compensated(m,p,k,ref){
+const hNames=['힉스 보상수요 · ① B′ 찾기','② B′ 찍기','① C′ 찾기','② C′ 찍기','A·B′·C′ 연결','처음부터 다시'];
+function compensated(m,p,k){
   // Degree-one representations of the same preferences.
   const scale=({x,y})=>[(Math.sqrt(x)+Math.sqrt(y))**2,Math.sqrt(x*y),x*y/(x+y)][k];
-  const q=optimum(m,p,k),r=scale(optimum(m,ref,k))/scale(q);
+  const q=optimum(m,p,k),r=scale(optimum(m,4,k))/scale(q);
   return {p,x:q.x*r,y:q.y*r,cost:m*r};
 }
 function contour({x,y},v,k){
@@ -213,11 +213,11 @@ function chart(id,m,k,current,points){
     if($('past').checked)points.filter(q=>q.p!==current.p).forEach(q=>pair(q,true));
     pair(current,false);
     if(hs&&$('ic').checked){
-      const ref=points[hs<3?0:1];
+      const ref=points[0];
       curve(t=>[X(t*m),Y(contour(ref,t*m,k))],purple,2);
     }
     if(hs&&$('budget').checked){
-      const h=compensated(m,hs<3?2:1,k,hs<3?4:2);
+      const h=compensated(m,hs<3?2:1,k);
       line(left,Y(h.cost/2),X(h.cost/h.p),bottom,purple,'3 4',2.2);
     }
   }
@@ -226,8 +226,7 @@ function chart(id,m,k,current,points){
     curve(t=>pos(optimum(m,low+t*(4-low),k)),'#08777b',3.3);
   }
   if(hs===5&&id==='xp'){
-    curve(t=>pos(compensated(m,2+2*t,k,4)),purple,2.8,'7 4');
-    curve(t=>pos(compensated(m,1+t,k,2)),purple,2.8,'7 4');
+    curve(t=>pos(compensated(m,1+3*t,k)),purple,2.8,'7 4');
   }
   const [cx,cy]=pos(current),orange='#b74c08';
   if(revealed){
@@ -244,11 +243,11 @@ function chart(id,m,k,current,points){
     label(x+shift,y+(y<=upper+13?18:top&&k===2&&i===0?-8:-11),'ABC'[i],'middle',active?orange:'#075d61',true);
   });
   const projecting=hs===2||hs===4||hs===5;
-  const hx=hs?X(compensated(m,hs<3?2:1,k,hs<3?4:2).x):cx;
+  const hx=hs?X(compensated(m,hs<3?2:1,k).x):cx;
   if(hs&&!other){
     const count=top?(hs<3?1:2):Math.min(2,Math.floor(hs/2));
     for(let j=1;j<=count;j++){
-      const h=compensated(m,points[j].p,k,points[j-1].p),[u,v]=pos(h);
+      const h=compensated(m,points[j].p,k),[u,v]=pos(h);
       if(projecting&&h.p===(hs<3?2:1))line(u,top?v:upper,u,top?bottom:v,purple,'4 4',1.6);
       svg+='<path class="compensated" d="M'+u+' '+(v-7)+'l7 7 -7 7 -7 -7Z" fill="'+purple+'" stroke="white" stroke-width="1.5"/>';
       label(u-13,v+(top?17:-10),j===1?'B′':'C′','end',purple,true);
@@ -293,10 +292,10 @@ function render(){
     !free&&step===1?'가격이 다시 절반으로 내리면 두 소비량은 얼마나 달라질까요?':
     ['X재 가격이 내리면 Y 소비량이 줄어듭니다. 두 재화는 총대체재입니다.','X재 가격이 내려도 Y 지출은 소득의 절반입니다. ③은 수직선입니다.','X재 가격이 내리면 X와 Y 소비량이 모두 늘어납니다. 두 재화는 총보완재입니다.'][k];
   if(hs){
-    const target=points[hs<3?1:2],ref=hs<3?'A':'B';
-    const h=compensated(m,target.p,k,2*target.p),name=hs<3?'B′':'C′';
+    const target=points[hs<3?1:2],ref='A';
+    const h=compensated(m,target.p,k),name=hs<3?'B′':'C′';
     $('delta').textContent=name+' ('+fmt(h.x)+', '+fmt(h.y)+') · 최소 지출 '+fmt(h.cost);
-    $('result').textContent=hs===5?'A–B′는 A의 효용, B–C′는 B의 효용을 유지합니다. 기준이 달라 B′와 C′는 잇지 않습니다.':
+    $('result').textContent=hs===5?'A·B′·C′는 모두 같은 효용을 얻습니다. ②의 보라색 점선은 A의 효용을 고정한 힉스 보상수요곡선입니다.':
       hs%2?'① '+ref+'의 무차별곡선과 '+(hs===1?'B':'C')+'의 예산선에 평행한 보상예산선의 접점입니다.':
       '② '+ref+' 효용 기준 · 일반 '+fmt(target.x)+'개 · 보상 '+fmt(h.x)+'개 · 차이 '+fmt(target.x-h.x)+'개';
     if(hs===2||hs>=4)$('own').textContent='가격 '+target.p+' · 일반 '+fmt(target.x)+' · 힉스 '+fmt(h.x);
