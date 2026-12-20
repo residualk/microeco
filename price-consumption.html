@@ -375,7 +375,7 @@ bindLabNumber('income','money',()=>{stop();render()});
 for(const id of ['model','budget','ic','past'])$(id).onchange=()=>{stop();render()};
 document.addEventListener('lab-reset',()=>{
   stop();leaveH();$('model').selectedIndex=0;$('income').value=$('money').value=120;
-  $('past').checked=true;$('ic').checked=$('budget').checked=true;stage(0);
+  $('past').checked=false;$('ic').checked=$('budget').checked=true;stage(0);
 });
 const resize=new ResizeObserver(render);
 for(const id of ['xy','xp','yp'])resize.observe($(id));
