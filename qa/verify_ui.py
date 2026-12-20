@@ -204,6 +204,7 @@ with sync_playwright() as p:
                 page.wait_for_timeout(350)
                 row.update(inspect(page))
                 if f.stem=="price-consumption":
+                    page.click("#all")
                     for k in [1,2,0]:
                         page.select_option("#model",index=k)
                         page.wait_for_timeout(120)
@@ -211,6 +212,7 @@ with sync_playwright() as p:
                         assert abs(xy["x"]-xp["x"])<1
                         if w>700:assert abs(xp["y"]-yp["y"])<1
                         if w==1366:page.screenshot(path=str(OUT/f"pcc-{k}.png"),full_page=True)
+                    page.click("[data-ui=reset]")
                 row["range"]=first_range(page)
                 row["toggle"]=toggle(page)
                 if w in (1366,390):

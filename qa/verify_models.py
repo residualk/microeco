@@ -853,20 +853,42 @@ def price_consumption(page):
     page.click("#ic")
     page.click("#budget")
     assert page.locator("#xy path").count()==1
-    for s in range(6):
-        page.locator("#steps button").nth(s).click()
-        assert page.locator("#rows tr").count()==min(3,s+1)
-        assert page.locator("#xp path").count()==int(s>=4)
-        assert page.locator("#yp path").count()==int(s>=5)
+    def counts():
+        return page.evaluate("""()=>['xy','xp','yp'].map(id=>document.querySelectorAll('#'+id+' circle').length)""")
+    for k in range(3):
+        page.click("[data-ui=reset]")
+        page.select_option("#model",index=k)
+        for s,p in enumerate([4,2,1]):
+            page.locator("#steps button").nth(s).click()
+            assert counts()==[s+1,s,s],(k,s,counts())
+            assert page.locator("#rows tr").count()==s+1
+            if s==1:page.click("#showP")
+            assert page.locator("#xy path").count()==1+int(s>0)
+            for name,want in [("showX",[s+1,s+1,s]),("showY",[s+1]*3)]:
+                page.click("#"+name)
+                assert counts()==want,(k,s,name,counts())
+                assert float(page.locator("#price").input_value())==p
+                if k==0:page.screenshot(path=str(OUT/f"pcc-stage-{s}-{name}.png"),full_page=True)
+                assert page.locator("#"+name).evaluate("b=>getComputedStyle(b).backgroundColor")== "rgb(8, 108, 112)", name
+            if not k and s:
+                delta=page.locator("#delta").inner_text()
+                assert ("X +20" if s==1 else "X +50") in delta and "Y -10" in delta,delta
+        page.locator("#steps button").nth(1).click()
+        page.click("#showY")
+        assert counts()==[2,1,2]
+        page.click("#showX")
+        assert counts()==[2,2,2]
     page.click("#play")
-    page.wait_for_function("document.querySelectorAll('#rows tr').length===2",timeout=6000)
-    page.wait_for_function("document.querySelectorAll('#yp path').length===1",timeout=16000)
+    page.wait_for_function("document.querySelectorAll('#yp circle').length===1",timeout=9000)
+    page.wait_for_function("document.querySelectorAll('#yp circle').length===3 && document.querySelector('#showP').getAttribute('aria-pressed')==='true'",timeout=22000)
     page.click("[data-ui=large]")
     page.screenshot(path=str(OUT/"pcc-large.png"),full_page=True)
     page.click("[data-ui=large]")
     page.click("[data-ui=reset]")
     assert page.locator("#model").evaluate("e=>e.selectedIndex")==0
-    assert page.locator("#bundle").inner_text()=="B (30, 30)"
+    assert page.locator("#bundle").inner_text()=="A (10, 40)"
+    assert counts()==[1,0,0]
+    page.click("#all")
     page.click("[data-p='1']")
     assert page.locator("#bundle").inner_text()=="C (80, 20)"
     return "45 optima, toggles, stages, autoplay, reset and table"

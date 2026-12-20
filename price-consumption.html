@@ -32,7 +32,7 @@ aside{grid-row:span 2;display:flex;flex-direction:column;gap:12px}
 h2,h3,p{margin:0}.lab .lab-panel h2{font-size:1.17rem;margin:0}
 h3{font-size:1rem}small,.muted{color:#48616b;font-size:.96rem}
 button,select,input[type=number]{border:1px solid #b5cacc;border-radius:6px;background:white;color:var(--ink);padding:6px}
-aside button:hover,tbody button:hover{background:#edf5f5}.lab-actions button:hover{background:#40717a;color:white}button[aria-pressed=true],#play{background:#086c70;color:white}
+aside button:where(:not([aria-pressed=true])):hover,tbody button:hover{background:#edf5f5}.lab-actions button:hover{background:#40717a;color:white}button[aria-pressed=true],#play{background:#086c70;color:white}
 select,input[type=range]{width:100%}input{accent-color:#06777b}input[type=number]{width:66px;text-align:center;font-weight:bold}
 .row,.head{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
 .steps{display:grid;grid-template-columns:1fr 1fr;gap:5px}.steps button{text-align:left}
@@ -69,6 +69,14 @@ aside{display:flex;align-items:stretch}.plot{height:290px}#top{height:345px}#com
 #second .head{position:relative;background:white;z-index:1}
 @media(max-width:999px){.head{min-height:50px;align-content:center}.head b{width:100%}.lab-panel td,.lab-panel th{padding:4px 1px}}
 @media(min-width:1000px) and (max-height:810px){aside{gap:8px}.lab-large aside{gap:6px}.lab-large .prompt{padding:6px}}
+#steps{grid-template-columns:repeat(3,minmax(0,1fr))}
+#steps button,#show button{text-align:center;padding:6px 1px}
+#show{grid-template-columns:1fr 1fr}
+#guide h3{margin-top:3px}#steps small{display:block;color:inherit}
+#guide button[aria-pressed=true]{font-weight:700}
+#guide button:disabled{color:#75848a;background:#f2f5f5;cursor:default}
+#guide{gap:6px}.prompt{font-size:.96rem}
+@media(min-width:701px) and (max-width:999px){#show{grid-template-columns:repeat(4,1fr)}}
 </style>
 <header class="lab-header"><h1>가격소비곡선과 수요곡선의 도출</h1><div class="lab-actions">
 <button data-ui="detail" aria-pressed="false">상세 보기</button><button data-ui="large" aria-pressed="false">큰 글자</button><button data-ui="reset">초기화</button><button data-ui="full">전체 화면</button></div></header>
@@ -82,9 +90,13 @@ aside{display:flex;align-items:stretch}.plot{height:290px}#top{height:345px}#com
 <section><div class="row"><label for="price">X재 가격 Pₓ</label><input id="number" type="number" min="1" max="4" step=".05" value="2" aria-label="가격 직접 입력"></div>
 <input id="price" type="range" min="1" max="4" step=".05" value="2"><div class="row"><small>1 낮음</small><small>높음 4</small></div></section>
 <fieldset><label><input id="budget" type="checkbox" checked>예산선</label><label><input id="ic" type="checkbox" checked>무차별곡선</label><label><input id="past" type="checkbox">다른 가격의 선</label></fieldset>
-<section id="guide"><h3>도출 과정</h3><div class="steps" id="steps"></div>
+<section id="guide"><h3>가격 변화</h3><div class="steps" id="steps">
+<button>⓪ 최초<small>A · 4</small></button><button>① 1단계<small>B · 2</small></button><button>② 2단계<small>C · 1</small></button></div>
+<h3>그래프 표시</h3><div class="steps" id="show">
+<button id="showX">X재 수요</button><button id="showY">Y재 수요</button>
+<button id="showP">가격소비곡선</button><button id="all">전체 보기</button></div>
 <button id="play">▶ 처음부터 자동 재생</button></section>
-<p class="note prompt">X재 가격이 내리면 Y재도 더 많이 소비할까요? 먼저 예측한 뒤 A, B, C를 비교하세요.</p>
+<p class="note prompt">각 단계에서 X재 수요와 Y재 수요를 눌러 보세요. 가격 슬라이더는 전체 보기로 전환됩니다.</p>
 </aside>
 <section class="lab-panel plot" id="top"><div class="head"><h2>① 최적 소비점과 가격소비곡선</h2><b id="bundle"></b></div>
 <div class="key"><span class="budget">예산선</span><span class="ic">무차별곡선</span><span id="pcc">가격소비곡선</span></div>
@@ -96,6 +108,7 @@ aside{display:flex;align-items:stretch}.plot{height:290px}#top{height:345px}#com
 <section class="lab-panel plot"><div class="head"><h2>③ Y재의 교차수요곡선</h2><b id="cross"></b></div><svg id="yp" role="img" aria-label="Y 소비량과 X 가격"></svg></section>
 </main><div id="projection"></div>
 <section id="explain" class="lab-panel"><h2>한 선택점에서 세 그래프로</h2>
+<p>⓪ 최초에서 X재 수요와 Y재 수요를 차례로 누릅니다. ① 1단계와 ② 2단계에서도 같은 순서로 새 점을 추가합니다. 가격소비곡선은 지금까지 관찰한 가격 구간만 연결합니다. 전체 보기에서는 표의 A·B·C 또는 가격 슬라이더로 자유롭게 비교합니다.</p>
 <p>소득 M과 Y재 가격을 고정하고 X재 가격 Pₓ만 바꿉니다. 예산선 PₓX + 2Y = M은 Y절편 M/2를 중심으로 회전합니다. 소비량 단위는 개, 소득과 가격은 각각 화폐 단위와 개당 화폐 단위입니다.</p>
 <p>①에서 예산선과 가장 높은 도달 가능한 무차별곡선의 접점을 찾습니다. 가격별 접점을 이으면 가격소비곡선이 됩니다. 같은 점의 X 소비량을 ②의 가로축에, Y 소비량을 ③의 가로축에 옮깁니다. 두 그래프의 세로축은 모두 X재 가격입니다.</p>
 <h3>최적 소비량은 어떻게 계산할까요?</h3>
@@ -113,9 +126,8 @@ window.bindLabNumber=(range,number,render)=>{const a=document.getElementById(ran
 })();
 </script><script>
 const $=id=>document.getElementById(id),fmt=v=>String(+v.toFixed(2));
-const titles=['⓪ 최초 균형','① 가격 하락','② 추가 하락','③ 가격소비곡선','④ X재 수요','⑤ Y재 반응'];
-let step=5,timer;
-$('steps').innerHTML=titles.map(t=>'<button>'+t+'</button>').join('');
+// The price stage limits the history. Each demand button reveals only the new point.
+let step=0,free=false,showX=false,showY=false,showP=false,timer;
 function optimum(m,p,k){
   const r=(p/2)**[2,1,.5][k], x=m/(p+2*r);
   return {p,x,y:x*r};
@@ -149,8 +161,10 @@ function chart(id,m,k,current,points){
   line(left,upper,left,bottom,'#57747f');line(left,bottom,right,bottom,'#57747f');
   label(2,14,top?'Y 소비량':'X 가격','start','#153b45',true);
   label(right,14,other?'Y 소비량 →':'X 소비량 →','end','#153b45',true);
-  if(step<(top?0:other?5:4)){
-    label((left+right)/2,(upper+bottom)/2,other?'⑤에서 Y 소비량을 옮깁니다':'④에서 X 소비량을 옮깁니다');
+  const revealed=top||(other?showY:showX);
+  if(!revealed)points=free?[]:points.slice(0,-1);
+  if(!points.length){
+    label((left+right)/2,(upper+bottom)/2,other?'Y재 수요를 눌러 보세요':'X재 수요를 눌러 보세요');
     el.innerHTML=svg;return;
   }
   function curve(fn,c,width){
@@ -170,10 +184,15 @@ function chart(id,m,k,current,points){
     if($('past').checked)points.filter(q=>q.p!==current.p).forEach(q=>pair(q,true));
     pair(current,false);
   }
-  if(step>=3)curve(t=>pos(optimum(m,1+t*3,k)),'#08777b',3.3);
+  if(points.length>1&&(!top||showP)){
+    const low=points[points.length-1].p;
+    curve(t=>pos(optimum(m,low+t*(4-low),k)),'#08777b',3.3);
+  }
   const [cx,cy]=pos(current),orange='#b74c08';
-  if(id==='xp')line(cx,upper,cx,cy,orange,'4 4',1.6);
-  line(cx,cy,cx,bottom,orange,'4 4',1.6);line(left,cy,cx,cy,orange,'4 4',1.6);
+  if(revealed){
+    if(id==='xp')line(cx,upper,cx,cy,orange,'4 4',1.6);
+    line(cx,cy,cx,bottom,orange,'4 4',1.6);line(left,cy,cx,cy,orange,'4 4',1.6);
+  }
   function dot(x,y,active){
     svg+='<circle cx="'+x+'" cy="'+y+'" r="'+(active?6.6:5.2)+'" fill="'+(active?orange:'#08777b')+'" stroke="white" stroke-width="2"/>';
   }
@@ -183,52 +202,85 @@ function chart(id,m,k,current,points){
     const shift=top&&i===0?-13:other&&k===0&&i!==0?-16:other&&k===2&&i===0?-16:16;
     label(x+shift,y+(y<=upper+13?18:top&&k===2&&i===0?-8:-11),'ABC'[i],'middle',active?orange:'#075d61',true);
   });
-  if(!points.some(a=>a.p===current.p))dot(cx,cy,true);
+  if(revealed&&!points.some(a=>a.p===current.p))dot(cx,cy,true);
   el.innerHTML=svg;
   if(id==='xy'){
     const a=el.getBoundingClientRect(),b=$('xp').getBoundingClientRect();
     const start=a.top+bottom+22;
-    Object.assign($('projection').style,{display:step>=4?'block':'none',left:(a.left+cx+scrollX)+'px',top:(start+scrollY)+'px',height:Math.max(0,b.top+24-start)+'px'});
+    Object.assign($('projection').style,{display:showX?'block':'none',left:(a.left+cx+scrollX)+'px',top:(start+scrollY)+'px',height:Math.max(0,b.top+24-start)+'px'});
 
   }
 }
 function render(){
   const m=+$('income').value,p=+$('price').value,k=$('model').selectedIndex;
-  const points=[4,2,1].slice(0,Math.min(3,step+1)).map(v=>optimum(m,v,k));
+  const points=[4,2,1].slice(0,step+1).map(v=>optimum(m,v,k));
   const q=optimum(m,p,k),i=points.findIndex(a=>a.p===p);
   $('bundle').textContent=(i<0?'현재':'ABC'[i])+' ('+fmt(q.x)+', '+fmt(q.y)+')';
-  $('own').textContent=step>=4?'X = '+fmt(q.x)+' · Pₓ = '+fmt(p):'';
-  $('cross').textContent=step>=5?'Y = '+fmt(q.y)+' · Pₓ = '+fmt(p):'';
+  $('own').textContent=showX?'X = '+fmt(q.x)+' · Pₓ = '+fmt(p):'';
+  $('cross').textContent=showY?'Y = '+fmt(q.y)+' · Pₓ = '+fmt(p):'';
   $('rows').innerHTML=points.map((a,j)=>'<tr class="'+(j===i?'active':'')+'"><td><button data-p="'+a.p+'" aria-label="'+('ABC'[j])+' 선택">'+('ABC'[j])+'</button></td><td>'+a.p+'</td><td>'+fmt(a.x)+'</td><td>'+fmt(a.y)+'</td></tr>').join('');
-  const a=points[0],diff=v=>(v>0?'+':'')+fmt(v);
-  $('delta').textContent='A 대비　X '+diff(q.x-a.x)+'　 Y '+diff(q.y-a.y);
-  $('result').textContent=step<5?['예산선과 무차별곡선의 접점 A를 찾습니다.','Y절편은 그대로이고 X절편이 두 배가 됩니다.','세 점의 Y 소비량은 어떻게 달라졌나요?','가격별 최적점을 이어 가격소비곡선을 그립니다.','①의 X좌표를 ②로 내려 가격과 짝지으세요.'][step]:
-  ['X재 가격이 내리면 Y 소비량이 줄어듭니다. 두 재화는 총대체재입니다.','X재 가격이 내려도 Y 지출은 소득의 절반입니다. ③은 수직선입니다.','X재 가격이 내리면 X와 Y 소비량이 모두 늘어납니다. 두 재화는 총보완재입니다.'][k];
+  const prev=free?0:Math.max(0,step-1),a=points[prev];
+  const diff=v=>(+v.toFixed(2)>0?'+':'')+fmt(v);
+  const dx='X '+diff(q.x-a.x),dy='Y '+diff(q.y-a.y);
+  const change=[showX?dx:'',showY?dy:''].filter(Boolean).join('　');
+  $('delta').textContent=!free&&step===0?'최초 가격 4 · 선택점 A':
+    ('ABC'[prev]+' → '+(i<0?'현재':'ABC'[i])+'　'+(change||'가격 '+a.p+' → '+fmt(p)));
+  $('result').textContent=!showX?'X재 수요를 눌러 X 소비량을 아래 그래프로 옮겨 보세요.':
+    !showY?'같은 가격에서 Y 소비량은 얼마일까요? Y재 수요를 눌러 보세요.':
+    !free&&step===0?'두 그래프의 세로축은 모두 X재 가격입니다. 1단계에서 가격을 2로 낮춰 보세요.':
+    ['X재 가격이 내리면 Y 소비량이 줄어듭니다. 두 재화는 총대체재입니다.','X재 가격이 내려도 Y 지출은 소득의 절반입니다. ③은 수직선입니다.','X재 가격이 내리면 X와 Y 소비량이 모두 늘어납니다. 두 재화는 총보완재입니다.'][k];
   $('calc').textContent='현재 선택에서 X 지출 '+fmt(q.x*p)+' + Y 지출 '+fmt(q.y*2)+' = 소득 '+m+'입니다. 표시값은 소수 둘째 자리까지 반올림합니다.';
-  [...$('steps').children].forEach((b,j)=>b.setAttribute('aria-pressed',j===step));
+  [...$('steps').children].forEach((b,j)=>b.setAttribute('aria-pressed',!free&&j===step));
+  for(const [id,on] of Object.entries({showX,showY,showP,all:free}))$(id).setAttribute('aria-pressed',on);
+  $('showP').disabled=step===0;
   for(const name of ['ic','budget'])document.querySelector('.key .'+name).hidden=!$(name).checked;
-  $('pcc').hidden=step<3;
+  $('pcc').hidden=!showP;
   for(const id of ['xy','xp','yp'])chart(id,m,k,q,points);
 }
 function stop(){clearInterval(timer);timer=null;$('play').textContent='▶ 처음부터 자동 재생'}
 function setPrice(p){$('price').value=$('number').value=p;render()}
-function stage(s){step=s;setPrice([4,2,1,1,1,1][s])}
-$('steps').onclick=e=>{if(e.target.tagName==='BUTTON'){stop();stage([...$('steps').children].indexOf(e.target))}};
+function stage(s){
+  step=s;free=false;showX=showY=false;
+  if(s===0)showP=false;
+  setPrice([4,2,1][s]);
+}
+function overview(){
+  free=true;step=2;showX=showY=showP=true;render();
+}
+$('steps').onclick=e=>{
+  const b=e.target.closest('button');
+  if(b){stop();stage([...$('steps').children].indexOf(b))}
+};
+$('showX').onclick=()=>{stop();showX=!showX;render()};
+$('showY').onclick=()=>{stop();showY=!showY;render()};
+$('showP').onclick=()=>{stop();showP=!showP;render()};
+$('all').onclick=()=>{stop();overview()};
 $('play').onclick=()=>{
   if(timer)return stop();
   stage(0);$('play').textContent='■ 재생 중지';
-  timer=setInterval(()=>{stage(step+1);if(step===5)stop()},2200);
+  timer=setInterval(()=>{
+    if(!showX)showX=true;
+    else if(!showY)showY=true;
+    else if(step<2)return stage(step+1);
+    else{showP=true;stop()}
+    render();
+  },2200);
 };
-$('rows').onclick=e=>{if(e.target.dataset.p){stop();if(step<3)step=5;setPrice(e.target.dataset.p)}};
-bindLabNumber('price','number',()=>{stop();step=5;render()});
+$('rows').onclick=e=>{
+  if(!e.target.dataset.p)return;
+  stop();
+  if(free)setPrice(e.target.dataset.p);
+  else if(+$('price').value!==+e.target.dataset.p)stage([4,2,1].indexOf(+e.target.dataset.p));
+};
+bindLabNumber('price','number',()=>{stop();overview()});
 bindLabNumber('income','money',()=>{stop();render()});
 for(const id of ['model','budget','ic','past'])$(id).onchange=()=>{stop();render()};
 document.addEventListener('lab-reset',()=>{
-  stop();step=5;$('model').selectedIndex=0;$('income').value=$('money').value=120;
-  $('past').checked=false;$('ic').checked=$('budget').checked=true;setPrice(2);
+  stop();$('model').selectedIndex=0;$('income').value=$('money').value=120;
+  $('past').checked=false;$('ic').checked=$('budget').checked=true;stage(0);
 });
 const resize=new ResizeObserver(render);
 for(const id of ['xy','xp','yp'])resize.observe($(id));
 resize.observe(document.body);
-render();
+stage(0);
 </script></html>
