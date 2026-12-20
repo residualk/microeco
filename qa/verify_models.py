@@ -875,14 +875,44 @@ def price_consumption(page):
                 assert page.locator("#xp path,#yp path").count()==0
                 assert page.is_enabled("#joinX")== (s==2)
                 assert page.is_enabled("#joinY")== (s==2 and name=="showY")
+            assert page.is_disabled("#hnext")
             if s==2:
                 page.click("#joinX")
+                assert page.is_disabled("#hnext")
                 assert page.locator("#xp path").count()==1 and not page.locator("#yp path").count()
                 page.click("#joinY")
                 assert page.locator("#yp path").count()==1
             if not k and s:
                 delta=page.locator("#delta").inner_text()
                 assert ("X +20" if s==1 else "X +50") in delta and "Y -10" in delta,delta
+        # Independent cost minimization on the initial indifference curve.
+        for n in range(1,6):
+            page.click("#hnext")
+            assert page.locator("#xy .compensated").count()==(1 if n<3 else 2)
+            assert page.locator("#xp .compensated").count()==min(2,n//2)
+            assert page.locator("#xp path:not(.compensated)").count()==1+int(n==5)
+            assert page.locator("#yp path").count()==1
+            p=2 if n<3 else 1
+            A=[(10,40),(15,30),(120/(4+2*math.sqrt(2)),60/(1+math.sqrt(2)))][k]
+            u=A[0]*A[1]/sum(A)
+            def y(x):
+                if k==0:return (math.sqrt(90)-math.sqrt(x))**2
+                if k==1:return 450/x
+                return u*x/(x-u)
+            lo,hi=(u+.001 if k==2 else .001),90
+            for _ in range(75):
+                a,b=(2*lo+hi)/3,(lo+2*hi)/3
+                if p*a+2*y(a)<p*b+2*y(b):hi=b
+                else:lo=a
+            actual=list(map(float,re.findall(r"[0-9.]+",page.inner_text("#delta"))))
+            for v,w in zip(actual,[lo,y(lo),p*lo+2*y(lo)],strict=True):
+                assert abs(v-w)<.0051,(n,k,v,w)
+            if k==0 or n==5:page.screenshot(path=str(OUT/f"pcc-hicks-{k}-{n}.png"),full_page=True)
+        page.click("#backH")
+        assert page.locator("#xp path:not(.compensated)").count()==1
+        page.click("#exitH")
+        assert not page.locator(".compensated").count()
+        assert page.locator("#price").input_value()=="1"
         page.locator("#steps button").nth(1).click()
         page.click("#showY")
         assert counts()==[2,1,2]
