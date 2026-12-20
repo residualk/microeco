@@ -1,5 +1,6 @@
 # 단기 생산함수와 비용곡선 · 2026-12-20 KST
 
+- PR #15에서 5단계별 4개 해상도 검사와 화면 기록을 추가했다. 게시물은 핵심 실험 2개와 자율 실험 3개로 구성했다.
 - 기준 main 05a116b0, feature/short-run-production-f2. 비교 후 진행 요청에 따라 추천안 F2 보정 8을 기본으로 채택했다. 0≤t≤1, Q=6t+26t²−35t³+14t⁴, L=22t−23t²+16t³+12t⁴+8t(1−t)²(2t−1)². MP=Q′/L′. 기본 w=10, FC=100. I의 Q≈3.41881, C는 L=8, Q=6, AP=MP=.75, D의 Q≈8.07747. FC=0이면 C=D.
 - short-run-cost.html의 동일 URL에 5단계 학습, I/C/D, 재생, 기울기와 임금·FC 비교를 추가했다. 기존 A/B/C 계수 조작은 상단 비용식 실험으로 분리했다. 이 React 번들과 src/ShortRun-Cost.jsx는 변경하지 않았다. 새 부분은 src/short-run-production.inc를 HTML의 production:start와 production:end 주석 사이에 줄바꿈으로 감싸 그대로 삽입한다. 번들 재생성이 필요 없다. 기존 높이 메시지에 새 main 높이를 포함한다.
 - index.html, templates/tistory-posts.html, qa/scope.py, qa/verify_models.py를 함께 변경했다. Node에서 실제 계산 함수를 실행하고 독립 Python 다항식·중앙차분으로 909점 및 주요 극값을 대조했다. 로컬 브라우저 실행 파일 부재, 원격 브라우저의 로컬 서버 접근 불가. GitHub Actions 결과 및 실제 PC·모바일·iframe 화면은 별도 확인한다.

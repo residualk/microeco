@@ -309,12 +309,22 @@ def production_cost_case(page):
         assert abs(c['MC']-c['AVC'])<1e-8 and abs(d['MC']-d['ATC'])<1e-8
         for p,key in [(i,'MC'),(c,'AVC'),(d,'ATC')]:
             assert p[key]<=min(r[key] for r in row['points'][1:])+1e-8
+    page.locator('#compact-toggle').click()
     page.locator('#srC').click()
-    assert 'L 8.00' in page.locator('#srRead').inner_text()
+    assert 'L 8.00'  in page.locator('#srRead').inner_text()
     for j in range(5):
         page.locator(f'#sr [data-step="{j}"]').click()
         assert page.locator('#sr svg:visible').count()==2
         assert 'Q 6.00' in page.locator('#srRead').inner_text()
+        for width,height in [(1366,768),(1440,900),(390,844),(760,850)]:
+            page.set_viewport_size({'width':width,'height':height})
+            page.wait_for_timeout(80)
+            bounds=page.locator('#sr').evaluate('e=>[e.scrollWidth,e.clientWidth,e.offsetHeight+document.querySelector("#compact-toolbar").offsetHeight]')
+            assert bounds[0]<=bounds[1]+3,(j,width,bounds)
+            if width>=1366:assert bounds[2]<=height+3,(j,width,bounds)
+            if width in (1366,390):
+                page.screenshot(path=str(OUT/f'short-run-{j+1}-{width}.png'),full_page=True)
+        page.set_viewport_size({'width':1366,'height':768})
         if j==3:
             for key in ('AVC','ATC','AFC','전체'):
                 page.locator(f'#sr [data-avg="{key}"]').click()
@@ -331,7 +341,8 @@ def production_cost_case(page):
     page.locator('#srReset').click()
     assert not page.locator('#srBase').is_checked()
     assert page.locator('#slideW').input_value()=='10'
-    return {'points':909,'stages':5}
+    page.locator('#compact-toggle').click()
+    return {'points':909,'stages':5,'layouts':20}
 
 
 def short_cost_case(page,params,mode,targets=(2,5,8)):

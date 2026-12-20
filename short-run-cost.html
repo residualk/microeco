@@ -100,7 +100,7 @@ html.compact.econviz-embedded .rtw-main-grid svg{max-height:330px!important;heig
 #sr .more{padding:8px 0}
 .compact #sr .more{display:none}
 #compact-toolbar{flex-wrap:wrap}
-@media(min-width:1000px){.compact #sr svg{max-height:clamp(255px,calc(100dvh - 420px),380px)}}
+@media(min-width:1000px){.compact #sr svg{max-height:clamp(255px,calc(100dvh - 480px),380px)}}
 @media(max-width:999px){#sr{padding:8px;font-size:13px}#sr fieldset{gap:6px}#sr nav button{padding:6px}#sr input[type=number]{width:4.5em}#sr figcaption{min-height:46px}#sr figcaption strong{width:100%}}
 @media(max-width:719px){#sr fieldset,#sr .charts{grid-template-columns:1fr}#sr header h1{width:100%}#sr input[type=range]{flex:auto}#sr .row{gap:5px}#sr nav button{flex:auto}#compact-toolbar span{display:none}}
 </style>
@@ -113,7 +113,7 @@ html.compact.econviz-embedded .rtw-main-grid svg{max-height:330px!important;heig
 <button id="srI">I · MP 최대</button><button id="srC">C · AP 최대</button><button id="srD">D · ATC 최소</button>
 <label><input id="srSlope" type="checkbox" checked>기울기</label>
 <label><input id="srBase" type="checkbox">기본 비용과 비교</label>
-<label><input id="srAll" type="checkbox">축 전체</label></div>
+<label><input id="srAll" type="checkbox">비용축 확대 해제</label></div>
 <div class="row" id="srFilter"></div>
 <p class="question"></p>
 <div class="charts"><figure></figure><figure></figure></div>
@@ -205,8 +205,10 @@ function setup(){
   const svg=fig.querySelector('svg');if(!svg.contains(e.target))return;
   const x=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse()).x;
   const labor=svg.dataset.axis==='L';
-  jump(inverse(labor?L:Q,(x-48)/430*(labor?27:11)))
+  const limit=tab===0&&fig===main.querySelectorAll("figure")[1]?Math.max(12,Math.ceil(L(t))):labor?27:11;
+  jump(inverse(labor?L:Q,(x-48)/430*limit))
  });
+ window.addEventListener('resize',render);
  recalc();switchTab()
 }
 function switchTab(){
@@ -215,8 +217,11 @@ function switchTab(){
  find('.question').textContent=questions[tab];
  el('srFilter').innerHTML=tab===3?['AVC','ATC','AFC','전체'].map(s=>'<button data-avg="'+s+'">'+s+'</button>').join(''):'';
  el('srFilter').hidden=tab!==3;
+ el('srI').hidden=tab===3;
+ el('srStep').textContent=tab<2?'노동 +1':'생산량 +1';
  el('srFilter').onclick=e=>{if(e.target.dataset.avg){active=e.target.dataset.avg;render()}};
  el('srD').hidden=tab<3;
+ el('srD').textContent='D · ATC 최소';
  for(const key of ['W','F'])el('box'+key).hidden=tab<2;
  el('srBase').parentElement.hidden=tab<2;
  el('srAll').parentElement.hidden=tab<3;
@@ -261,9 +266,9 @@ function chart(idx,title,axis,keys,top,p,zoom=false){
  }
  const key=keys[0];
  marks.forEach((r,j)=>{
-  if(j===2&&tab<3||trace&&r.t>t||j===2&&f===0)return;
+  if(tab===3&&j===0||j===2&&tab<3||trace&&r.t>t||j===2&&f===0)return;
   const k=keys.includes('MP')?'MP':keys.includes('MC')?'MC':key;
-  if(tab===3&&idx===1&&(j===0||!keys.includes(j===1?'AVC':'ATC')))return;
+  if(tab===3&&idx===1&&!keys.includes(j===1?'AVC':'ATC'))return;
   if(r[k]>top||r[axis]>limit)return;
   const x=X(r[axis]),y=Y(r[k]);
   svg+='<circle cx="'+x+'" cy="'+y+'" r="4" fill="#fff"/><text x="'+(x+6)+'" y="'+(y<45?y+21:y-10)+'" fill="#fff" font-weight="bold">'+'ICD'[j]+'</text>'
@@ -285,7 +290,7 @@ function render(){
  if(tab===0)chart(1,'기울기 확대 · 노동 0~'+Math.max(12,Math.ceil(p.L)),'L',['TP'],Math.max(10,Math.ceil(p.Q)),p,true);
  if(tab===1)chart(1,'평균·한계생산물','L',['AP','MP'],1.2,p);
  if(tab>=2)total();
- const top=all?Math.max(120,Math.ceil(Math.max(p.ATC||0,p.MC)/40)*40):Math.max(48,Math.ceil((marks[2].ATC+6)/8)*8);
+ const top=all?Math.max(120,Math.ceil(Math.max(p.ATC||0,8*w)/40)*40):Math.max(48,Math.ceil((marks[2].ATC+6)/8)*8);
  if(tab===3)chart(1,'단위당 비용','Q',active==='전체'?['AVC','ATC','AFC']:[active],top,p);
  if(tab===4)chart(1,'평균·한계비용','Q',['AVC','ATC','MC'],top,p);
  let text='L '+fmt(p.L)+'　→　Q '+fmt(p.Q);
@@ -294,11 +299,12 @@ function render(){
  else if(tab===3)text+='　|　ATC '+fmt(p.ATC)+'　·　AVC '+fmt(p.AVC)+'　·　AFC '+fmt(p.AFC);
  else text+='　|　MP '+fmt(p.MP)+' → MC '+fmt(p.MC)+'　·　AP '+fmt(p.AP)+' → AVC '+fmt(p.AVC);
  el('srRead').textContent=text;
+ if(tab>=3)el('srD').textContent=f?'D · ATC 최소':'D = C · ATC 최소';
  const cmp=(a,b)=>Math.abs(a-b)<1e-7?'=':a>b?'>':'<';
  const rel=(a,b)=>Math.abs(a-b)<1e-7?'최저점입니다':a>b?'상승합니다':'하락합니다';
  const avg={AVC:'FC 절편에서 TC 위의 점까지 그은 선의 기울기는 TVC/Q입니다.',ATC:'원점에서 TC 위의 점까지 그은 선의 기울기는 TC/Q입니다.',AFC:'원점에서 FC선 위의 점까지 그은 선의 기울기는 FC/Q입니다.',전체:'ATC = AFC + AVC. 같은 생산량에서 ATC와 AVC의 높이 차이가 AFC입니다.'};
  const why=[
- '초록 점선은 원점 연결선(AP), 붉은 실선은 접선(MP)입니다. '+(Math.abs(t-marks[0].t)<1e-6?'I에서 접선이 가장 가파릅니다.':t<marks[0].t?'I까지 MP가 증가합니다.':'I를 지나면 MP가 감소합니다.'),
+ '원점 연결선의 기울기는 AP, 접선의 기울기는 MP입니다. '+(Math.abs(t-marks[0].t)<1e-6?'I에서 접선이 가장 가파릅니다.':t<marks[0].t?'I까지 MP가 증가합니다.':'I를 지나면 MP가 감소합니다.'),
  'MP '+cmp(p.MP,p.AP)+' AP. '+(Math.abs(t-.5)<1e-7?'C에서 두 기울기가 같고 AP가 최대입니다.':t<.5?'추가 노동의 생산성이 평균보다 높아 AP가 증가합니다.':'추가 노동의 생산성이 평균보다 낮아 AP가 감소합니다.'),
  '왼쪽의 노동량에 임금을 곱해 오른쪽의 TVC를 구합니다. I 이후에는 MP가 낮아져 한 단위 더 생산하는 비용이 커집니다.',
  avg[active],
