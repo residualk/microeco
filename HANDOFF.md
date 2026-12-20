@@ -1,5 +1,6 @@
 # 단기 생산함수와 비용곡선 · 2026-12-20 KST
 
+- 후속 화면 검수. Qt WebEngine에서 다섯 탭과 I/C/D 중 C·D 이동 및 비용식 전환을 렌더링했다. 구형 브라우저의 fieldset 배치와 dvh 미지원 문제를 보완했다. 새 탭 5개 높이는 1366×768에서 693~737px, 1440×900에서 785~829px. 390px에서 세로 배치, 760px 단독 창에서 615~657px 확인. iframe과 Chromium 검사는 최신 Actions 기준으로 확인한다.
 - PR #15에서 5단계별 4개 해상도 검사와 화면 기록을 추가했다. 게시물은 핵심 실험 2개와 자율 실험 3개로 구성했다.
 - 기준 main 05a116b0, feature/short-run-production-f2. 비교 후 진행 요청에 따라 추천안 F2 보정 8을 기본으로 채택했다. 0≤t≤1, Q=6t+26t²−35t³+14t⁴, L=22t−23t²+16t³+12t⁴+8t(1−t)²(2t−1)². MP=Q′/L′. 기본 w=10, FC=100. I의 Q≈3.41881, C는 L=8, Q=6, AP=MP=.75, D의 Q≈8.07747. FC=0이면 C=D.
 - short-run-cost.html의 동일 URL에 5단계 학습, I/C/D, 재생, 기울기와 임금·FC 비교를 추가했다. 기존 A/B/C 계수 조작은 상단 비용식 실험으로 분리했다. 이 React 번들과 src/ShortRun-Cost.jsx는 변경하지 않았다. 새 부분은 src/short-run-production.inc를 HTML의 production:start와 production:end 주석 사이에 줄바꿈으로 감싸 그대로 삽입한다. 번들 재생성이 필요 없다. 기존 높이 메시지에 새 main 높이를 포함한다.

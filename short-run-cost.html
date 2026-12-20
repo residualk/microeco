@@ -79,10 +79,10 @@ html.compact.econviz-embedded .rtw-main-grid svg{max-height:330px!important;heig
 #sr button[aria-pressed=true]{background:#146460;color:white;border-color:#51c8bd}
 #sr nav{margin:10px 0}
 #sr nav button{flex:1;white-space:nowrap;font-weight:650}
-#sr fieldset,#sr figure,#sr footer{background:#101c27;border:1px solid #243c4d;border-radius:10px;margin:0;min-width:0;padding:10px}
+#sr .controls,#sr figure,#sr footer{background:#101c27;border:1px solid #243c4d;border-radius:10px;margin:0;min-width:0;padding:10px}
 #sr [hidden],#sr[hidden],#root[hidden]{display:none!important}
-#sr fieldset>div{display:flex;gap:6px}#sr fieldset label{flex:1}#sr fieldset:has(#boxW[hidden]){grid-template-columns:1fr}
-#sr fieldset{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+#sr .controls>div{display:flex;gap:6px}#sr .controls label{flex:1;min-width:0}#sr .controls label input{margin-left:6px}#sr figcaption span{margin-left:5px}#sr .controls.single{grid-template-columns:1fr}
+#sr .controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 #sr label{display:flex;align-items:center;gap:7px;white-space:nowrap}
 #sr input{accent-color:#51dcca;min-width:0}
 #sr input[type=range]{width:70px;flex:1}
@@ -100,16 +100,16 @@ html.compact.econviz-embedded .rtw-main-grid svg{max-height:330px!important;heig
 #sr .more{padding:8px 0}
 .compact #sr .more{display:none}
 #compact-toolbar{flex-wrap:wrap}
-@media(min-width:1000px){.compact #sr svg{max-height:clamp(255px,calc(100dvh - 480px),380px)}}
-@media(max-width:999px){#sr{padding:8px;font-size:13px}#sr fieldset{gap:6px}#sr nav button{padding:6px}#sr input[type=number]{width:4.5em}#sr figcaption{min-height:46px}#sr figcaption strong{width:100%}}
-@media(max-width:719px){#sr fieldset,#sr .charts{grid-template-columns:1fr}#sr header h1{width:100%}#sr input[type=range]{flex:auto}#sr .row{gap:5px}#sr nav button{flex:auto}#compact-toolbar span{display:none}}
+@media(min-width:1000px){.compact #sr svg{max-height:clamp(255px,calc(100vh - 480px),380px);max-height:clamp(255px,calc(100dvh - 480px),380px)}}
+@media(max-width:999px){#sr{padding:8px;font-size:13px}#sr .controls{gap:6px}#sr nav button{padding:6px}#sr input[type=number]{width:4.5em}#sr figcaption{min-height:46px}#sr figcaption strong{width:100%}}
+@media(max-width:719px){#sr .controls,#sr .charts{grid-template-columns:1fr}#sr header h1{width:100%}#sr input[type=range]{flex:auto}#sr .row{gap:5px}#sr nav button{flex:auto}#compact-toolbar span{display:none}}
 </style>
 <main id="sr">
 <header><h1>단기 생산함수와 비용곡선</h1>
 <button id="srSize" aria-pressed="false">큰 글자</button><button id="srReset">초기화</button><button id="srFull">전체 화면</button></header>
 <nav aria-label="학습 단계"></nav>
-<fieldset aria-label="생산 및 비용 조건"></fieldset>
-<div class="row"><button id="srPlay">▶ 재생</button><button id="srStep">한 단계</button>
+<div class="controls" role="group" aria-label="생산 및 비용 조건"></div>
+<div class="row"><button id="srPlay">재생</button><button id="srStep">한 단계</button>
 <button id="srI">I · MP 최대</button><button id="srC">C · AP 최대</button><button id="srD">D · ATC 최소</button>
 <label><input id="srSlope" type="checkbox" checked>기울기</label>
 <label><input id="srBase" type="checkbox">기본 비용과 비교</label>
@@ -152,7 +152,7 @@ function extrema(w,f){
  return [(a+b)/2,.5,inverse(t=>w*(Q(t)*m(t)-L(t)),f,.5)];
 }
 window.shortRunModel={point,extrema};
-const names=['① 단기 생산','② AP와 MP','③ 총비용 도출','④ 평균비용','⑤ 한계비용'];
+const names=['1. 단기 생산','2. AP와 MP','3. 총비용 도출','4. 평균비용','5. 한계비용'];
 const questions=['노동을 한 단위 더 투입할 때 생산량은 언제 가장 빠르게 늘어날까?','접선이 원점 연결선보다 가파르면 평균생산물은 어떻게 변할까?','같은 생산점을 비용 그래프에 옮기면 왜 굴곡이 뒤집힐까?','총비용곡선에서 직선을 어디서부터 그어야 AVC와 ATC를 구할 수 있을까?','한계비용은 왜 두 평균비용의 최저점을 차례로 지날까?'];
 const colors={TP:'#78baff',AP:'#4ee0bf',MP:'#ff9379',TC:'#78baff',TVC:'#4ee0bf',FC:'#d7b6ff',AVC:'#4ee0bf',ATC:'#c7a3ff',AFC:'#f6be67',MC:'#ff876f'};
 const dash={AP:'8 3',TVC:'7 4',AVC:'7 3',FC:'3 4',AFC:'3 4',ATC:'12 3 2 3'};
@@ -160,12 +160,12 @@ const specs=[['L','노동 L',27,.01],['Q','생산량 Q',11,.01],['W','임금 w',
 let tab=0,t=.22,w=10,f=100,timer=0,tracing=false,active='AVC',rows,marks;
 const base=Array.from({length:401},(_,i)=>point(i/400,10,100));
 function recalc(){rows=base.map(p=>point(p.t,w,f));marks=extrema(w,f).map(x=>point(x,w,f))}
-function stop(){clearInterval(timer);timer=0;el('srPlay').textContent='▶ 재생'}
+function stop(){clearInterval(timer);timer=0;el('srPlay').textContent='재생'}
 function jump(v){stop();tracing=false;t=Math.min(1,Math.max(0,v));render()}
 function setup(){
  find('nav').innerHTML=names.map((s,i)=>'<button data-step="'+i+'">'+s+'</button>').join('');
  find('nav').onclick=e=>{if(e.target.dataset.step!=null){tab=+e.target.dataset.step;switchTab()}};
- find('fieldset').innerHTML=specs.map(([key,name,max,step,min=0])=>{
+ find('.controls').innerHTML=specs.map(([key,name,max,step,min=0])=>{
   const attrs=' min="'+min+'" max="'+max+'" step="'+step+'" aria-label="'+name;
   return '<div id="box'+key+'"><label>'+name+'<input type="range" id="slide'+key+'"'+attrs+' 조절"></label><input type="number" id="num'+key+'"'+attrs+' 입력"></div>';
  }).join('');
@@ -184,9 +184,9 @@ function setup(){
  for(const id of ['srBase','srSlope','srAll'])el(id).onchange=render;
  el('srStep').onclick=()=>jump(inverse(tab<2?L:Q,(tab<2?L(t):Q(t))+1));
  el('srPlay').onclick=()=>{
-  if(timer){stop();el('srPlay').textContent='▶ 계속';return}
+  if(timer){stop();el('srPlay').textContent='계속';return}
   if(!tracing||t>=1)t=0;
-  tracing=true;el('srPlay').textContent='Ⅱ 일시정지';
+  tracing=true;el('srPlay').textContent='일시정지';
   timer=setInterval(()=>{t=Math.min(1,t+.006);if(t>=1){stop();tracing=false}render()},45);render()
  };
  el('srSize').onclick=()=>{el('srSize').setAttribute('aria-pressed',main.classList.toggle('large'));render()};
@@ -221,7 +221,7 @@ function switchTab(){
  el('srStep').textContent=tab<2?'노동 +1':'생산량 +1';
  el('srFilter').onclick=e=>{if(e.target.dataset.avg){active=e.target.dataset.avg;render()}};
  el('srD').hidden=tab<3;
- el('srD').textContent='D · ATC 최소';
+ 
  for(const key of ['W','F'])el('box'+key).hidden=tab<2;
  el('srBase').parentElement.hidden=tab<2;
  el('srAll').parentElement.hidden=tab<3;
@@ -279,6 +279,7 @@ function chart(idx,title,axis,keys,top,p,zoom=false){
 }
 function render(){
  const p=point(t,w,f),all=el('srAll').checked;
+ find('.controls').classList.toggle('single',tab<2);
  el('boxL').hidden=tab>=2;el('boxQ').hidden=tab<2;
  for(const [k] of specs){
   const val=k==='W'?w:k==='F'?f:fmt(p[k]);
@@ -293,7 +294,7 @@ function render(){
  const top=all?Math.max(120,Math.ceil(Math.max(p.ATC||0,8*w)/40)*40):Math.max(48,Math.ceil((marks[2].ATC+6)/8)*8);
  if(tab===3)chart(1,'단위당 비용','Q',active==='전체'?['AVC','ATC','AFC']:[active],top,p);
  if(tab===4)chart(1,'평균·한계비용','Q',['AVC','ATC','MC'],top,p);
- let text='L '+fmt(p.L)+'　→　Q '+fmt(p.Q);
+ let text='L '+fmt(p.L)+' → Q '+fmt(p.Q);
  if(tab<2)text+='　|　AP '+fmt(p.AP)+'　·　MP '+fmt(p.MP);
  else if(tab===2)text+='　|　TVC = '+w+' × '+fmt(p.L)+' ≈ '+fmt(p.TVC)+'　·　TC '+fmt(p.TC);
  else if(tab===3)text+='　|　ATC '+fmt(p.ATC)+'　·　AVC '+fmt(p.AVC)+'　·　AFC '+fmt(p.AFC);
