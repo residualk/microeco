@@ -354,7 +354,7 @@ doc.style.setProperty('--compact-max',Math.min(520,parent===window?Math.max(260,
 var h=Math.ceil(root.offsetHeight*s)+document.getElementById("sr").offsetHeight;fit.style.height=h+'px';h+=bar.offsetHeight;
 if(h!==last&&parent!==window){last=h;parent.postMessage({type:'econviz-height',h:h},'*');}}
 btn.addEventListener('click',function(){compact=!compact;doc.classList.toggle('compact',compact);btn.textContent=compact?'상세 보기':'한 화면 보기';requestAnimationFrame(apply);});
-window.addEventListener('resize',apply);window.addEventListener('message',function(e){if(e.source===parent&&e.data&&e.data.type==='econviz-ping'){last=0;apply();}});new ResizeObserver(apply).observe(root);new ResizeObserver(apply).observe(document.getElementById("sr"));new ResizeObserver(apply).observe(bar);apply();
+window.addEventListener('resize',apply);window.addEventListener('message',function(e){if(e.source===parent&&e.data&&e.data.type==='econviz-ping'){last=0;apply();}});new ResizeObserver(apply).observe(root);new ResizeObserver(()=>requestAnimationFrame(apply)).observe(document.getElementById("sr"));new ResizeObserver(apply).observe(bar);apply();
 })();</script>
 <style id="visual-qa-round2">
 @media(min-width:680px) and (max-width:999px){
