@@ -862,14 +862,24 @@ def price_consumption(page):
             page.locator("#steps button").nth(s).click()
             assert counts()==[s+1,s,s],(k,s,counts())
             assert page.locator("#rows tr").count()==s+1
-            if s==1:page.click("#showP")
-            assert page.locator("#xy path").count()==1+int(s>0)
+            assert page.is_disabled("#showP")== (s<2)
+            assert page.is_disabled("#joinX") and page.is_disabled("#joinY")
+            if s==2:page.click("#showP")
+            assert page.locator("#xy path").count()==1+int(s==2)
             for name,want in [("showX",[s+1,s+1,s]),("showY",[s+1]*3)]:
                 page.click("#"+name)
                 assert counts()==want,(k,s,name,counts())
                 assert float(page.locator("#price").input_value())==p
                 if k==0:page.screenshot(path=str(OUT/f"pcc-stage-{s}-{name}.png"),full_page=True)
                 assert page.locator("#"+name).evaluate("b=>getComputedStyle(b).backgroundColor")== "rgb(8, 108, 112)", name
+                assert page.locator("#xp path,#yp path").count()==0
+                assert page.is_enabled("#joinX")== (s==2)
+                assert page.is_enabled("#joinY")== (s==2 and name=="showY")
+            if s==2:
+                page.click("#joinX")
+                assert page.locator("#xp path").count()==1 and not page.locator("#yp path").count()
+                page.click("#joinY")
+                assert page.locator("#yp path").count()==1
             if not k and s:
                 delta=page.locator("#delta").inner_text()
                 assert ("X +20" if s==1 else "X +50") in delta and "Y -10" in delta,delta
@@ -880,7 +890,7 @@ def price_consumption(page):
         assert counts()==[2,2,2]
     page.click("#play")
     page.wait_for_function("document.querySelectorAll('#yp circle').length===1",timeout=9000)
-    page.wait_for_function("document.querySelectorAll('#yp circle').length===3 && document.querySelector('#showP').getAttribute('aria-pressed')==='true'",timeout=22000)
+    page.wait_for_function("document.querySelectorAll('#yp circle').length===3 && document.querySelector('#showP').getAttribute('aria-pressed')==='true' && document.querySelectorAll('#xp path,#yp path').length===2",timeout=30000)
     page.click("[data-ui=large]")
     page.screenshot(path=str(OUT/"pcc-large.png"),full_page=True)
     page.click("[data-ui=large]")

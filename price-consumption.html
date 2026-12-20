@@ -77,6 +77,8 @@ aside{display:flex;align-items:stretch}.plot{height:290px}#top{height:345px}#com
 #guide button:disabled{color:#75848a;background:#f2f5f5;cursor:default}
 #guide{gap:6px}.prompt{font-size:.96rem}
 @media(min-width:701px) and (max-width:999px){#show{grid-template-columns:repeat(4,1fr)}}
+@media(min-width:701px) and (max-width:999px){#show{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:1000px) and (max-height:810px){aside{gap:6px}.lab-large .prompt{display:none}}
 </style>
 <header class="lab-header"><h1>가격소비곡선과 수요곡선의 도출</h1><div class="lab-actions">
 <button data-ui="detail" aria-pressed="false">상세 보기</button><button data-ui="large" aria-pressed="false">큰 글자</button><button data-ui="reset">초기화</button><button data-ui="full">전체 화면</button></div></header>
@@ -94,9 +96,10 @@ aside{display:flex;align-items:stretch}.plot{height:290px}#top{height:345px}#com
 <button>⓪ 최초<small>A · 4</small></button><button>① 1단계<small>B · 2</small></button><button>② 2단계<small>C · 1</small></button></div>
 <h3>그래프 표시</h3><div class="steps" id="show">
 <button id="showX">X재 수요</button><button id="showY">Y재 수요</button>
+<button id="joinX">X재 곡선 연결</button><button id="joinY">Y재 곡선 연결</button>
 <button id="showP">가격소비곡선</button><button id="all">전체 보기</button></div>
 <button id="play">▶ 처음부터 자동 재생</button></section>
-<p class="note prompt">각 단계에서 X재 수요와 Y재 수요를 눌러 보세요. 가격 슬라이더는 전체 보기로 전환됩니다.</p>
+<p class="note prompt">세 점을 찍고 곡선을 연결하세요. 슬라이더는 전체 보기로 전환됩니다.</p>
 </aside>
 <section class="lab-panel plot" id="top"><div class="head"><h2>① 최적 소비점과 가격소비곡선</h2><b id="bundle"></b></div>
 <div class="key"><span class="budget">예산선</span><span class="ic">무차별곡선</span><span id="pcc">가격소비곡선</span></div>
@@ -108,7 +111,7 @@ aside{display:flex;align-items:stretch}.plot{height:290px}#top{height:345px}#com
 <section class="lab-panel plot"><div class="head"><h2>③ Y재의 교차수요곡선</h2><b id="cross"></b></div><svg id="yp" role="img" aria-label="Y 소비량과 X 가격"></svg></section>
 </main><div id="projection"></div>
 <section id="explain" class="lab-panel"><h2>한 선택점에서 세 그래프로</h2>
-<p>⓪ 최초에서 X재 수요와 Y재 수요를 차례로 누릅니다. ① 1단계와 ② 2단계에서도 같은 순서로 새 점을 추가합니다. 가격소비곡선은 지금까지 관찰한 가격 구간만 연결합니다. 전체 보기에서는 표의 A·B·C 또는 가격 슬라이더로 자유롭게 비교합니다.</p>
+<p>⓪ 최초에서 X재 수요와 Y재 수요를 차례로 누릅니다. ① 1단계와 ② 2단계에서도 같은 순서로 새 점을 추가합니다. 각 그래프에 세 점이 모이면 곡선 버튼이 활성화됩니다. 중간 가격의 최적점도 계산해 부드럽게 잇습니다. 전체 보기에서는 표의 A·B·C 또는 가격 슬라이더로 자유롭게 비교합니다.</p>
 <p>소득 M과 Y재 가격을 고정하고 X재 가격 Pₓ만 바꿉니다. 예산선 PₓX + 2Y = M은 Y절편 M/2를 중심으로 회전합니다. 소비량 단위는 개, 소득과 가격은 각각 화폐 단위와 개당 화폐 단위입니다.</p>
 <p>①에서 예산선과 가장 높은 도달 가능한 무차별곡선의 접점을 찾습니다. 가격별 접점을 이으면 가격소비곡선이 됩니다. 같은 점의 X 소비량을 ②의 가로축에, Y 소비량을 ③의 가로축에 옮깁니다. 두 그래프의 세로축은 모두 X재 가격입니다.</p>
 <h3>최적 소비량은 어떻게 계산할까요?</h3>
@@ -127,7 +130,7 @@ window.bindLabNumber=(range,number,render)=>{const a=document.getElementById(ran
 </script><script>
 const $=id=>document.getElementById(id),fmt=v=>String(+v.toFixed(2));
 // The price stage limits the history. Each demand button reveals only the new point.
-let step=0,free=false,showX=false,showY=false,showP=false,timer;
+let step=0,free=false,showX=false,showY=false,showP=false,joinX=false,joinY=false,timer;
 function optimum(m,p,k){
   const r=(p/2)**[2,1,.5][k], x=m/(p+2*r);
   return {p,x,y:x*r};
@@ -184,7 +187,7 @@ function chart(id,m,k,current,points){
     if($('past').checked)points.filter(q=>q.p!==current.p).forEach(q=>pair(q,true));
     pair(current,false);
   }
-  if(points.length>1&&(!top||showP)){
+  if(points.length===3&&(top?showP:other?joinY:joinX)){
     const low=points[points.length-1].p;
     curve(t=>pos(optimum(m,low+t*(4-low),k)),'#08777b',3.3);
   }
@@ -227,12 +230,16 @@ function render(){
     ('ABC'[prev]+' → '+(i<0?'현재':'ABC'[i])+'　'+(change||'가격 '+a.p+' → '+fmt(p)));
   $('result').textContent=!showX?'X재 수요를 눌러 X 소비량을 아래 그래프로 옮겨 보세요.':
     !showY?'같은 가격에서 Y 소비량은 얼마일까요? Y재 수요를 눌러 보세요.':
+    !free&&step===2&&(!joinX||!joinY)?'세 점이 모였습니다. X재 곡선 연결과 Y재 곡선 연결을 눌러 모양을 비교하세요.':
     !free&&step===0?'두 그래프의 세로축은 모두 X재 가격입니다. 1단계에서 가격을 2로 낮춰 보세요.':
+    !free&&step===1?'가격이 다시 절반으로 내리면 두 소비량은 얼마나 달라질까요?':
     ['X재 가격이 내리면 Y 소비량이 줄어듭니다. 두 재화는 총대체재입니다.','X재 가격이 내려도 Y 지출은 소득의 절반입니다. ③은 수직선입니다.','X재 가격이 내리면 X와 Y 소비량이 모두 늘어납니다. 두 재화는 총보완재입니다.'][k];
   $('calc').textContent='현재 선택에서 X 지출 '+fmt(q.x*p)+' + Y 지출 '+fmt(q.y*2)+' = 소득 '+m+'입니다. 표시값은 소수 둘째 자리까지 반올림합니다.';
   [...$('steps').children].forEach((b,j)=>b.setAttribute('aria-pressed',!free&&j===step));
-  for(const [id,on] of Object.entries({showX,showY,showP,all:free}))$(id).setAttribute('aria-pressed',on);
-  $('showP').disabled=step===0;
+  for(const [id,on] of Object.entries({showX,showY,showP,joinX,joinY,all:free}))$(id).setAttribute('aria-pressed',on);
+  $('showP').disabled=step<2;
+  $('joinX').disabled=step<2||!showX;
+  $('joinY').disabled=step<2||!showY;
   for(const name of ['ic','budget'])document.querySelector('.key .'+name).hidden=!$(name).checked;
   $('pcc').hidden=!showP;
   for(const id of ['xy','xp','yp'])chart(id,m,k,q,points);
@@ -241,18 +248,20 @@ function stop(){clearInterval(timer);timer=null;$('play').textContent='▶ 처�
 function setPrice(p){$('price').value=$('number').value=p;render()}
 function stage(s){
   step=s;free=false;showX=showY=false;
-  if(s===0)showP=false;
+  showP=joinX=joinY=false;
   setPrice([4,2,1][s]);
 }
 function overview(){
-  free=true;step=2;showX=showY=showP=true;render();
+  free=true;step=2;showX=showY=showP=joinX=joinY=true;render();
 }
 $('steps').onclick=e=>{
   const b=e.target.closest('button');
   if(b){stop();stage([...$('steps').children].indexOf(b))}
 };
-$('showX').onclick=()=>{stop();showX=!showX;render()};
-$('showY').onclick=()=>{stop();showY=!showY;render()};
+$('showX').onclick=()=>{stop();showX=!showX;if(!showX)joinX=false;render()};
+$('showY').onclick=()=>{stop();showY=!showY;if(!showY)joinY=false;render()};
+$('joinX').onclick=()=>{stop();joinX=!joinX;render()};
+$('joinY').onclick=()=>{stop();joinY=!joinY;render()};
 $('showP').onclick=()=>{stop();showP=!showP;render()};
 $('all').onclick=()=>{stop();overview()};
 $('play').onclick=()=>{
@@ -262,7 +271,9 @@ $('play').onclick=()=>{
     if(!showX)showX=true;
     else if(!showY)showY=true;
     else if(step<2)return stage(step+1);
-    else{showP=true;stop()}
+    else if(!showP)showP=true;
+    else if(!joinX)joinX=true;
+    else{joinY=true;stop()}
     render();
   },2200);
 };
