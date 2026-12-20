@@ -689,45 +689,8 @@ def box_curve_case(page,production):
         obs.append({"x":x,"y":y,"common_rate":expected,"displayed":actual})
     return obs
 
-def ppf_case(page,n):
-    ranges=page.locator(".ec-body2 details input[type=range]")
-    set_range(ranges.nth(0),n)
-    set_range(ranges.nth(1),20)
-    set_range(ranges.nth(2),20)
-    text=page.locator("#root").inner_text()
-    m=re.search(r"AX\s*=\s*(\d+\.\d+)",text)
-    assert m,"missing displayed technology exponent"
-    a=float(m.group(1))
-    L,K=info_pair(page,"Lx,Kx")
-    X,Y=info_pair(page,"Qx,Qy")
-    mrt=info_pair(page,"MRT")[0]
-    close(L,10,2,"labor allocation")
-    # Recover the feasible range induced by the 3-decimal display of AX.
-    candidates=[]
-    for alpha in [a-.0005,a,a+.0005]:
-        k=box_contract(alpha,1-alpha,10)
-        qx=10**alpha*k**(1-alpha)
-        qy=10**(1-alpha)*(20-k)**alpha
-        # Marginal product ratio, not a numerical derivative of the page PPF.
-        slope=(1-alpha)/alpha*qy/qx
-        candidates.append([k,qx,qy,slope])
-    for j,(v,label) in enumerate(zip([K,X,Y,mrt],["Kx","Qx","Qy","MRT"])):
-        lo=min(z[j] for z in candidates);hi=max(z[j] for z in candidates)
-        tol=.00501 if j<3 else .002
-        assert lo-tol<=v<=hi+tol,f"{label}={v}, expected range {lo}..{hi}"
-    return {"n":n,"AX":a,"allocation":[L,K],"output":[X,Y],"MRT":mrt}
-
-def asymmetric_ppf_case(page,n,xmax,ymax):
-    ranges=page.locator(".ec-body2 details input[type=range]")
-    for j,value in enumerate([n,xmax,ymax]):
-        set_range(ranges.nth(j),value)
-    txt=page.locator("#root").inner_text()
-    a=float(re.search(r"AX\s*=\s*(\d+\.\d+)",txt).group(1))
-    L,K=info_pair(page,"Lx,Kx")
-    X,Y=info_pair(page,"Qx,Qy")
-    mrt=info_pair(page,"MRT")[0]
-    # Independent normalized production and marginal product ratio at Lx/LT=1/2.
-    # Recover AX from the target normalized half-output PPF, not the rounded UI.
+def calibration(n):
+    # Legacy n measures curvature of a reference CRS frontier only.
     def kfrac(l,a):
         return (1-a)**2*l/(a*a*(1-l)+(1-a)**2*l)
     def half(a):
@@ -745,26 +708,53 @@ def asymmetric_ppf_case(page,n,xmax,ymax):
         if half(m)<target:lo=m
         else:hi=m
     alpha=(lo+hi)/2
-    close(a,alpha,3,"AX")
-    det=2*alpha-1
-    LT=math.exp((alpha*math.log(xmax)-(1-alpha)*math.log(ymax))/det)
-    KT=math.exp((alpha*math.log(ymax)-(1-alpha)*math.log(xmax))/det)
-    k=kfrac(.5,alpha)
-    qx=xmax*.5**alpha*k**(1-alpha)
-    qy=ymax*.5**(1-alpha)*(1-k)**alpha
-    for v,e,d,label in [(L,LT/2,2,"Lx"),(K,KT*k,2,"Kx"),(X,qx,2,"Qx"),(Y,qy,2,"Qy"),(mrt,(1-alpha)/alpha*qy/qx,3,"MRT")]:
-        close(v,e,d,label)
-    # Verify the allocation and resource-box outline remain within the SVG.
+    return alpha
+
+def efficient_outputs(a,ces,xmax,ymax,t):
+    # At labor share t, solve for capital with the common contract locus.
+    k=box_contract(a,1-a,t,1,1)
+    w=a*a/(a*a+(1-a)**2)
+    def produce(l,k):
+        unit=l*k/(w*k+(1-w)*l) if ces else l**a*k**(1-a)
+        return (unit**2)**(1/3)
+    return k*20,xmax*produce(t,k),ymax*produce(1-k,1-t)
+
+def ppf_case(page,n,xmax,ymax,ces):
+    controls=page.locator(".ec-body2 details input")
+    for i,v in enumerate([n,xmax,ymax]):
+        set_range(controls.nth(i),v)
+    a=calibration(n)
+    page.get_by_role("button",name="CES (σ=½)" if ces else "콥·더글라스",exact=True).click()
+    def out(t): return efficient_outputs(a,ces,xmax,ymax,t)
+    for t in (.25,.5,.8):
+        set_range(page.locator(".ec-body2 input").first,t)
+        L,K=info_pair(page,"Lx,Kx")
+        X,Y=info_pair(page,"Qx,Qy")
+        mrt=info_pair(page,"MRT")[0]
+        k,x,y=out(t)
+        _,xl,yl=out(t-.000001)
+        _,xr,yr=out(t+.000001)
+        for v,e,d,label in [(L,t*20,2,"Lx"),(K,k,2,"Kx"),(X,x,2,"Qx"),(Y,y,2,"Qy"),(mrt,(yl-yr)/(xr-xl),3,"MRT")]:
+            close(v,e,d,label)
+    # Check feasible resource-box bounds under asymmetric productivity.
     svg=page.locator("#root svg").first
     geometry=svg.evaluate("""el=>{const r=Array.from(el.querySelectorAll('rect')).find(r=>r.getAttribute('stroke-width')==='1.6');return r?{x:+r.getAttribute('x'),y:+r.getAttribute('y'),w:+r.getAttribute('width'),h:+r.getAttribute('height')}:null}""")
     assert geometry and geometry["x"]>=0 and geometry["y"]>=0 and geometry["x"]+geometry["w"]<=480 and geometry["y"]+geometry["h"]<=460, str(geometry)
-    return {"n":n,"intercepts":[xmax,ymax],"factor_totals":[LT,KT],"output":[X,Y],"MRT":mrt}
+    return {"n":n,"intercepts":[xmax,ymax],"factor_totals":[20,20],"ces":ces,"output":[X,Y],"MRT":mrt}
 
-def economy_lesson(page):
+def economy_lesson(page,ces):
     page.get_by_role("button",name="초기화").click()
     curves=page.locator(".ec-body2 path[visibility]")
     def revealed():
         return curves.evaluate_all("els=>els.map(e=>getComputedStyle(e).visibility==='visible')")
+    assert revealed()==[True,True]
+    assert page.get_by_role("button",name="콥·더글라스",exact=True).get_attribute("aria-pressed")=="true"
+    locus=curves.first.get_attribute("d")
+    frontier=curves.last.get_attribute("d")
+    if ces:
+        page.get_by_role("button",name="CES (σ=½)",exact=True).click()
+        assert curves.first.get_attribute("d")==locus and curves.last.get_attribute("d")!=frontier
+    page.get_by_text("기록 지우기",exact=True).click()
     assert revealed()==[False,False]
     for value in [.25,.5,.8]:
         set_range(page.locator(".ec-body2 input").first,value)
@@ -811,14 +801,13 @@ def economy_lesson(page):
             totals[1]+=y
         assert abs(totals[0]-base[0]-(i-.5))<.007
         # Independently compute efficient output at the new X by solving for labor.
-        lo,hi=0.,20.
-        alpha=.70960524261
-        for _ in range(55):
+        lo,hi=0.,1.
+        for _ in range(50):
             l=(lo+hi)/2
-            k=box_contract(alpha,1-alpha,l)
-            if l**alpha*k**(1-alpha)<totals[0]:lo=l
+            _,x,y=efficient_outputs(.70960524261,ces,20,20,l)
+            if x<totals[0]:lo=l
             else:hi=l
-        assert abs((20-l)**(1-alpha)*(20-k)**alpha-totals[1])<.025
+        assert abs(y-totals[1])<.004
     return {"production":base,"allocation":initial,"trial_outputs":totals}
 
 def economy_convergence(page):
@@ -874,12 +863,12 @@ def phase4(browser):
     if wanted(file):
         page,errors=open_box(browser,file)
         page.locator(".ec-body2 summary").click()
-        for n in [1.15,2,3,5]:
-            check(file,f"symmetric PPF n={n}",lambda n=n:ppf_case(page,n))
-        for n,x,y in [(1.1,30,6),(1.1,6,30),(2,30,10),(5,10,30)]:
-            check(file,f"asymmetric PPF n={n}, intercepts={x}/{y}",lambda n=n,x=x,y=y:asymmetric_ppf_case(page,n,x,y))
-        check(file,"production to exchange and two welfare trials",lambda:economy_lesson(page))
-        check(file,"MRT-MRS convergence and independent midpoint",lambda:economy_convergence(page))
+        for ces in (False,True):
+            for n,x,y in [(n,20,20) for n in (1.15,2,3,5)]+[(1.1,30,6),(1.1,6,30),(2,30,10),(5,10,30)]:
+                check(file,f"CES={ces}, n={n}, intercepts={x}/{y}",lambda:ppf_case(page,n,x,y,ces))
+        for ces in (False,True):
+            check(file,f"CES={ces} production, exchange, welfare",lambda:economy_lesson(page,ces))
+            check(file,f"CES={ces} convergence and midpoint",lambda:economy_convergence(page))
         check(file,"browser errors",lambda:assert_no_errors(errors))
         page.close()
 

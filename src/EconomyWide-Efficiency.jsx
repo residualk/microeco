@@ -25,32 +25,13 @@ const T = {
 const EPS = 1e-4;
 const clampPos = v => Math.max(EPS, v);
 
-/* =========================================================================
-   생산 측 수학 — "단일 고정 에지워스 상자"의 진짜 계약곡선 → PPF
-   ─────────────────────────────────────────────────────────────────────────
-   설계 핵심:
-   - 노동 L·자본 K의 총량을 하나의 상자 (LT,KT)로 고정한다. 모든 생산점이 같은 상자
-     안에 있어야 굴절 없는 진짜 계약곡선이 된다. 상자 크기 자체에 본질적 의미는 없다.
-   - 곡률은 콥-더글라스 지수 AX(=사과생산 노동집약도, AY=1-AX)가 정한다.
-     AX가 0.5→1로 갈수록 PPF가 더 강하게 휜다. 사용자에겐 "곡률 n"으로 환산해 노출.
-   - PPF 절편(Qx_max,Qy_max)은 상자 모양(LT,KT)이 정한다(1차동차):
-       Qx_max = LT^AX · KT^(1-AX),  Qy_max = LT^(1-AX) · KT^AX
-     → 비대칭 절편을 원하면 LT,KT를 비대칭으로 잡으면 된다. 사용자가 절편을 직접
-       지정하면 boxForIntercepts로 LT,KT를 역산한다.
-   - 곡률(AX)은 상자 크기·모양과 무관하다(검증됨) → 곡률과 절편을 독립 조절 가능.
-   ========================================================================= */
-const DEF_LT = 24, DEF_KT = 24;   // 기본 상자(대칭). 탭에서 절편 슬라이더로 덮어씀.
-
-// 목표 절편 (qxMax,qyMax)와 AX로부터 상자 (LT,KT) 역산.
-//   ln Qxmax = AX·lnLT + (1-AX)·lnKT
-//   ln Qymax = (1-AX)·lnLT + AX·lnKT   → 선형연립 (det = AX²-(1-AX)²)
-function boxForIntercepts(qxMax, qyMax, AX) {
-  const lX = Math.log(qxMax), lY = Math.log(qyMax);
-  const det = AX * AX - (1 - AX) * (1 - AX);
-  return { LT: Math.exp((AX * lX - (1 - AX) * lY) / det), KT: Math.exp((AX * lY - (1 - AX) * lX) / det) };
+// Fixed endowments. Intercepts change productivity, never the input allocation.
+// Match the two MRTS equalities by squaring the Cobb-Douglas odds for CES.
+const cesWeight=a=>a*a/(a*a+(1-a)**2);
+function boxForIntercepts(qxMax,qyMax,AX){
+  return {LT:20,KT:20,qxMax,qyMax,w:cesWeight(AX)};
 }
-
-// 곡률 슬라이더 n(1~5) → 콥-더글라스 지수 AX. (곡률은 상자모양 무관이라 대칭상자로 측정)
+// Preserve the old slider scale as a technology index, not actual PPF curvature.
 function curvRatioForAX(AX) {
   // Match the normalized PPF at Qx/Qx_max = 1/2 without a grid approximation.
   const a = AX / (1 - AX), b = 1 / a;
@@ -78,30 +59,31 @@ function contractKx(Lx, AX, box) {
   const a = AX / (1 - AX), b = (1 - AX) / AX;
   return (b * KT * Lx) / (a * (LT - Lx) + b * Lx);
 }
-const prodQX = (Lx, Kx, AX) => Math.pow(Math.max(0, Lx), AX) * Math.pow(Math.max(0, Kx), 1 - AX);
-const prodQY = (Ly, Ky, AX) => Math.pow(Math.max(0, Ly), 1 - AX) * Math.pow(Math.max(0, Ky), AX);
-function ppfFromLx(Lx, AX, box) {
-  const { LT, KT } = box;
-  const lx = Math.max(0, Math.min(LT, Lx));
-  const Kx = contractKx(lx, AX, box);
-  return { Lx: lx, Kx, qx: prodQX(lx, Kx, AX), qy: prodQY(LT - lx, KT - Kx, AX) };
+function quantity(l,k,a,{ces,w},maximum){
+  if(l<=0||k<=0)return 0;
+  const base=ces ? 1/(w/l+(1-w)/k) : l**a*k**(1-a);
+  return maximum*base**(2/3);
+}
+function ppfFromLx(Lx,AX,box){
+  const {LT,KT,qxMax,qyMax}=box;
+  const lx=Math.max(0,Math.min(LT,Lx)), kx=contractKx(lx,AX,box);
+  return {Lx:lx,Kx:kx,
+    qx:quantity(lx/LT,kx/KT,AX,box,qxMax),
+    qy:quantity((KT-kx)/KT,(LT-lx)/LT,AX,box,qyMax)};
 }
 function lxForQx(targetQx, AX, box) {
   let lo = 0, hi = box.LT;
   for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; if (ppfFromLx(m, AX, box).qx < targetQx) lo = m; else hi = m; }
   return (lo + hi) / 2;
 }
-// PPF 절편 (닫힌형, 1차동차)
-const qxMaxOf = (AX, box) => Math.pow(box.LT, AX) * Math.pow(box.KT, 1 - AX);
-const qyMaxOf = (AX, box) => Math.pow(box.LT, 1 - AX) * Math.pow(box.KT, AX);
 function prodMRT(targetQx, AX, box) {
-  const p = ppfFromLx(lxForQx(targetQx, AX, box), AX, box);
-  // Interior efficient allocation: MRT = MP_L,Y / MP_L,X.
-  return ((1-AX)/AX) * (p.qy/p.qx) * (p.Lx/(box.LT-p.Lx));
+  const p=ppfFromLx(lxForQx(targetQx,AX,box),AX,box);
+  // MPL for the two sectors. CES labor elasticity depends on the input mix.
+  const {w,ces,LT,qxMax,qyMax}=box;
+  const ex=ces ? w*(p.qx/qxMax)**1.5/(p.Lx/LT) : AX;
+  const ey=ces ? (1-w)*(p.qy/qyMax)**1.5/(1-p.Lx/LT) : 1-AX;
+  return (p.qy*ey/(LT-p.Lx))/(p.qx*ex/p.Lx);
 }
-
-
-
 /* =========================================================================
    소비 측 수학 — 소비측면 파일과 동일한 선호, 단 박스 크기(Wc,Hc)는 가변
    (생산 결과로 나온 산출량이 곧 나눠 가질 총량이 되므로)
@@ -252,25 +234,30 @@ export default function EconomyWideEfficiency() {
   const [tab,go]=useState(0), [key,reset]=useState(0);
   const [n,setN]=useState(1.15), [qxInt,setQxInt]=useState(20), [qyInt,setQyInt]=useState(20);
   const [lxFrac,setLxFrac]=useState(.5);
-  const shared={n,setN,qxInt,setQxInt,qyInt,setQyInt,lxFrac,setLxFrac,go};
+  const [ces,change]=useState(false);
+  const [phase,setPhase]=useState(0);
+  const a=axForCurvN(n), weight=ces?cesWeight(a):a;
+  const shared={ces,n,setN,qxInt,setQxInt,qyInt,setQyInt,lxFrac,setLxFrac,go};
   const questions=[
-    "사과 부문에 노동을 더 배분하면 두 생산량은 어떻게 달라질까?",
+    "같은 접점에서 생산함수를 바꾸면 등량곡선과 생산가능곡선은 어떻게 달라질까?",
     "생산한 사과와 옷을 두 사람이 어떻게 나누면 교환의 이득이 사라질까?",
     "생산과 교환이 각각 효율적이어도 두 사람 모두 더 좋아질 수 있을까?"
   ];
   return <div className="lesson" style={S.page}>
     <style>{CSS}</style>
     <header><h1>경제 전체의 효율성</h1>
+      <button aria-pressed={!ces} onClick={()=>change(false)}>콥·더글라스</button>
+      <button aria-pressed={ces} onClick={()=>change(true)}>CES (σ=½)</button>
       {["① 생산계약곡선 → PPF","② 생산량 → 소비 상자","③ MRT와 MRS 비교"].map((s,i)=>
         <button key={s} aria-pressed={i===tab} onClick={()=>go(i)}>{s}</button>)}
-      <button onClick={()=>{go(0);setN(1.15);setQxInt(20);setQyInt(20);setLxFrac(.5);reset(key+1)}}>초기화</button>
+      <button onClick={()=>{go(0);setPhase(0);change(false);setN(1.15);setQxInt(20);setQyInt(20);setLxFrac(.5);reset(key+1)}}>초기화</button>
     </header>
     <h2>{questions[tab]}</h2>
     <main key={key}>
       <div hidden={tab!==0}><PPFTab {...shared}/></div>
-      {tab!==0 && <MRTTab {...shared} stage={tab}/>}
+      {tab!==0 && <MRTTab phase={phase} setPhase={setPhase} key={String(ces)} {...shared} stage={tab}/>}
     </main>
-    <p className="detail">사과 생산함수는 Lₓ<sup>A</sup> Kₓ<sup>1−A</sup>, 옷 생산함수는 Lᵧ<sup>1−A</sup> Kᵧ<sup>A</sup>입니다. 곡률 n은 사과를 최대 생산량의 절반만큼 생산할 때의 옷 생산량을 기준으로 지수 A를 정합니다. 절편을 바꾸면 총노동과 총자본도 다시 계산합니다. 철수와 영희의 효용함수는 각각 x<sup>0.65</sup> y<sup>0.35</sup>, x<sup>0.35</sup> y<sup>0.65</sup>입니다.</p>
+    <p className="detail">총노동과 총자본은 각각 20입니다. 각 부문의 노동·자본 투입 비율을 l, k로 쓰면 생산량은 최대 생산량에 {ces?<span>[a/l + (1−a)/k]<sup>−2/3</sup></span>:<span>(l<sup>a</sup> k<sup>1−a</sup>)<sup>2/3</sup></span>}을 곱한 값입니다. 사과의 가중치 a는 {weight.toFixed(5)}, 옷은 {(1-weight).toFixed(5)}입니다. 두 모형 모두 규모수익이 체감합니다. 동일한 계약곡선이 나오도록 각 모형의 가중치를 맞췄습니다. 모형 전환 시 요소배분을 유지하고 산출량과 소비 상자를 다시 계산합니다. 철수와 영희의 효용함수는 각각 x<sup>0.65</sup> y<sup>0.35</sup>, x<sup>0.35</sup> y<sup>0.65</sup>입니다.</p>
   </div>;
 }
 
@@ -303,17 +290,34 @@ function Trial({x,y,c,ax,box,max}) {
   </section>;
 }
 
-function PPFTab({n,setN,qxInt,setQxInt,qyInt,setQyInt,lxFrac,setLxFrac,go}) {
-  const [curve,showCurve]=useState(false);
-  const [marks,setMarks]=useState([]),[shown,reveal]=useState(false);
-  useEffect(()=>{setMarks([]);showCurve(false);reveal(false)},[n,qxInt,qyInt]);
+function Settings({n,setN,qxInt,setQxInt,qyInt,setQyInt,stop}){
+  const inputs=[["요소집약도 지수 n",n,setN,1.1,5,.05],["사과 최대 생산량",qxInt,setQxInt,6,30,1],["옷 최대 생산량",qyInt,setQyInt,6,30,1]];
+  return <details><summary>생산 조건 변경 · 규모수익 체감 (⅔)</summary>
+    {inputs.map(([name,v,set,min,max,step])=><label key={name} style={{display:"block"}}>{name}　{v}
+      <input aria-label={name} type="range" min={min} max={max} step={step} value={v} style={{width:"100%"}} onChange={e=>{stop?.();set(+e.target.value)}}/>
+    </label>)}
+    <p>n을 높이면 두 부문의 요소집약도 차이가 커집니다. 최대 생산량은 총노동과 총자본을 각각 20으로 고정하고 생산성을 바꿔 조정합니다.</p>
+  </details>;
+}
+function PPFTab({ces,n,setN,qxInt,setQxInt,qyInt,setQyInt,lxFrac,setLxFrac,go}) {
+  const [curve,showCurve]=useState(true);
+  const [marks,setMarks]=useState([.25,.5,.8]),[shown,reveal]=useState(true);
+
+  const lastTechnology=useRef([n,qxInt,qyInt]);
+  useEffect(()=>{
+    const current=[n,qxInt,qyInt];
+    if(current.some((v,i)=>v!==lastTechnology.current[i])){
+      setMarks([]);showCurve(false);reveal(false);
+    }
+    lastTechnology.current=current;
+  },[n,qxInt,qyInt]);
   const [dragging, setDragging] = useState(false);
   const panelRef = useRef(null);
 
   // 곡률 n → 콥-더글라스 지수 AX
   const AX = useMemo(() => axForCurvN(n), [n]);
-  // 절편 (qxInt,qyInt) → 상자 (LT,KT) 역산
-  const box = useMemo(() => boxForIntercepts(qxInt, qyInt, AX), [qxInt, qyInt, AX]);
+  // 생산성은 생산가능곡선의 두 절편으로 조절한다.
+  const box = useMemo(() => ({...boxForIntercepts(qxInt, qyInt, AX),ces}), [qxInt, qyInt, AX,ces]);
   const LT = box.LT, KT = box.KT;
   const Lx = lxFrac * LT;
 
@@ -339,15 +343,16 @@ function PPFTab({n,setN,qxInt,setQxInt,qyInt,setQyInt,lxFrac,setLxFrac,go}) {
     return pts.join(" ");
   }, [projPPF, AX, box, LT]);
 
-  const xIsoKx = useCallback(lx => Math.pow(cur.qx / Math.pow(Math.max(0, lx), AX), 1 / (1 - AX)), [cur.qx, AX]);
-  const yIsoKx = useCallback(lx => {
-    const Ly = LT - lx; if (Ly <= 0) return NaN;
-    const Ky = Math.pow(cur.qy / Math.pow(Ly, 1 - AX), 1 / AX);
-    return KT - Ky;
-  }, [cur.qy, AX, LT, KT]);
-
-  const rts = useMemo(() => (AX / (1 - AX)) * (cur.Kx / cur.Lx), [AX, cur.Kx, cur.Lx]);
-
+  const w=box.w;
+  const invert=(l,q,a,u)=>{
+    const f=20*(q/20)**1.5;
+    if(l<=0)return NaN;
+    if(!ces)return 20*((f/20)/(l/20)**a)**(1/(1-a));
+    return 1/f>u/l?(1-u)/(1/f-u/l):NaN;
+  };
+  const xIsoKx=l=>invert(l,20*cur.qx/qxInt,AX,w);
+  const yIsoKx=l=>KT-invert(LT-l,20*cur.qy/qyInt,1-AX,1-w);
+  const rts=ces?w/(1-w)*(cur.Kx/cur.Lx)**2:AX/(1-AX)*cur.Kx/cur.Lx;
   // Sample both sides of the exact tangency and clip to feasible inputs.
   const isoPath = fn => {
     const pts=[];
@@ -491,31 +496,16 @@ function PPFTab({n,setN,qxInt,setQxInt,qyInt,setQyInt,lxFrac,setLxFrac,go}) {
         </div>
 
         <button className="next" onClick={()=>go(1)}>선택한 생산량으로 소비 상자 만들기 →</button>
-        <details><summary>생산 조건 변경 · AX = {AX.toFixed(3)}</summary>
-        <input aria-label="곡률" type="range" min={1.1} max={5} step={0.05} value={n} onChange={e => setN(parseFloat(e.target.value))} style={{ width: "100%" }} />
-        <div style={S.sliderVal}>PPF 곡률 n = {n.toFixed(2)} (콥-더글라스 지수 AX = {AX.toFixed(3)})</div>
-        <div style={{ display: "flex", gap: 12 }}>
-          <div style={{ flex: 1 }}>
-            <input aria-label="사과 최대 생산량" type="range" min={6} max={30} step={1} value={qxInt} onChange={e => setQxInt(parseFloat(e.target.value))} style={{ width: "100%" }} />
-            <div style={S.sliderVal}>가로절편 Qx<sub>max</sub> = {qxInt}</div>
-          </div>
-          <div style={{ flex: 1 }}>
-            <input aria-label="옷 최대 생산량" type="range" min={6} max={30} step={1} value={qyInt} onChange={e => setQyInt(parseFloat(e.target.value))} style={{ width: "100%" }} />
-            <div style={S.sliderVal}>세로절편 Qy<sub>max</sub> = {qyInt}</div>
-          </div>
-        </div>
-
-        </details>
+        <Settings {...{n,setN,qxInt,setQxInt,qyInt,setQyInt}}/>
       </div>
     </div>
   );
 }
 
-function MRTTab({n,setN,qxInt,setQxInt,qyInt,setQyInt,lxFrac,setLxFrac,go,stage}) {
+function MRTTab({phase,setPhase,ces,n,setN,qxInt,setQxInt,qyInt,setQyInt,lxFrac,setLxFrac,go,stage}) {
   const [compare,setCompare]=useState(false);
-  const [phase,setPhase]=useState(0);
   const [prodXFrac,setProdXFrac]=useState(()=>{
-    const ax=axForCurvN(n), b=boxForIntercepts(qxInt,qyInt,ax);
+    const ax=axForCurvN(n), b={...boxForIntercepts(qxInt,qyInt,ax),ces};
     return ppfFromLx(lxFrac*b.LT,ax,b).qx/qxInt;
   });
   const [endowFrac] = useState({ fx: 0.30, fy: 0.66 });    // 초기배분 g의 (상자 대비) 비율
@@ -526,7 +516,7 @@ function MRTTab({n,setN,qxInt,setQxInt,qyInt,setQyInt,lxFrac,setLxFrac,go,stage}
   const autoRef = useRef(null);
 
   const AX = useMemo(() => axForCurvN(n), [n]);
-  const box = useMemo(() => boxForIntercepts(qxInt, qyInt, AX), [qxInt, qyInt, AX]);
+  const box = useMemo(() => ({...boxForIntercepts(qxInt, qyInt, AX),ces}), [qxInt, qyInt, AX,ces]);
   const qxMax = qxInt;
 
   const prodX = prodXFrac * qxMax;
@@ -766,20 +756,7 @@ function MRTTab({n,setN,qxInt,setQxInt,qyInt,setQyInt,lxFrac,setLxFrac,go,stage}
         </div>
 
         <label><input type="checkbox" checked={compare} onChange={e=>setCompare(e.target.checked)}/> C의 접선을 P로 평행이동해 비교</label>
-        <details><summary>생산 조건 변경</summary>
-        <input aria-label="곡률" type="range" min={1.1} max={5} step={0.05} value={n} onChange={e => { setAuto(false); setN(parseFloat(e.target.value)); setGapHist([]); }} style={{ width: "100%" }} />
-        <div style={S.sliderVal}>PPF 곡률 n = {n.toFixed(2)}</div>
-        <div style={{ display: "flex", gap: 12 }}>
-          <div style={{ flex: 1 }}>
-            <input aria-label="사과 최대 생산량" type="range" min={6} max={30} step={1} value={qxInt} onChange={e => { setAuto(false); setQxInt(parseFloat(e.target.value)); setGapHist([]); }} style={{ width: "100%" }} />
-            <div style={S.sliderVal}>가로절편 Qx<sub>max</sub> = {qxInt}</div>
-          </div>
-          <div style={{ flex: 1 }}>
-            <input aria-label="옷 최대 생산량" type="range" min={6} max={30} step={1} value={qyInt} onChange={e => { setAuto(false); setQyInt(parseFloat(e.target.value)); setGapHist([]); }} style={{ width: "100%" }} />
-            <div style={S.sliderVal}>세로절편 Qy<sub>max</sub> = {qyInt}</div>
-          </div>
-        </div>
-</details>
+        <Settings {...{n,setN,qxInt,setQxInt,qyInt,setQyInt}} stop={()=>{setAuto(false);setGapHist([])}}/>
         </>}
         <p className="detail">g에서 철수는 사과의 30%, 옷의 66%를 받습니다. 생산점 이동 시 같은 비율로 g와 계약곡선 위 C를 다시 정합니다. C는 교환을 설명하기 위한 예시이며 경쟁균형을 구한 결과는 아닙니다.</p>
       </div>
