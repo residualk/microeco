@@ -1,3 +1,13 @@
+# 경제 전체의 효율성 강의 개편 · 2026-12-20 KST
+
+- 기준 main b835cc14, feature/economy-efficiency-lesson. 사용자는 생산계약곡선에서 PPF 도출, 효율적 교환 이후에도 가능한 파레토 개선, MRT와 MRS 비교를 모두 강조했다. 해당 강의 PPT는 찾지 못해 기존 사과·옷 모형과 위 요구를 기준으로 구성했다.
+- src/EconomyWide-Efficiency.jsx, economy-wide-efficiency.html, templates/tistory-posts.html, qa/verify_models.py, HANDOFF.md 변경. 첫 화면의 n=2, 절편 20, 노동 비중 50%에서 시작해 생산 조건을 다음 단계로 전달한다. 예전 둘째 탭의 독립 초기값 n=2.5, 사과 10은 자동 적용하지 않는다. ① 점 기록·예시 및 PPF 연결, ② g와 교환 가능 영역에서 C까지, ③ 접선 평행이동 및 두 방향 실험 후 자동 탐색. 생산조건 변경은 접힌 메뉴에 있다.
+- C는 개인합리적 계약곡선 구간의 가로좌표 중간점이다. 시장균형을 뜻하지 않는다. 비교 실험은 사과 배분 비율을 유지하고 원래 효용에 필요한 옷의 비율대로 옷을 배분한다. ±0.5에 경계 근처에서는 양방향으로 가능한 작은 폭을 적용한다. 자동 탐색은 별도로 C를 다시 선택한다. 초기 상태에서 +0.5 실험 시 옷 약 1.036벌이 남으며, 자동 탐색은 Qx 약 14.33, Qy 약 14.51에 도달한다.
+- 재빌드 방법은 React 및 react-dom 18.3.1, esbuild 0.28.2 사용. 저장소 루트에서 아래 진입 코드를 esbuild --bundle --loader=jsx --minify --define:process.env.NODE_ENV='"production"' 표준입력으로 전달한 뒤 HTML의 React 번들 script 내부만 교체한다. 별도 툴바와 iframe 스크립트는 보존한다.
+  `import React from "react";import {createRoot} from "react-dom/client";import App from "./src/EconomyWide-Efficiency.jsx";createRoot(document.getElementById("root")).render(<App/>);`
+- 로컬 Playwright Chromium 131에서 해당 주제 verify_models 10건, verify_ui 4건, 전체 verify_tistory 20건 통과. 대칭·비대칭 수치, 두 방향 효용 및 생산가능성, 자동 탐색, 드래그, 일시정지, 초기화, 큰 글자, 상세 전환, 전체 화면 및 iframe 메시지를 확인했다. 1366×768, 1440×900, 390px 및 760px 화면 검토. 모바일은 세로 스크롤. 극단적 생산 조합에서 소비 상자가 작아질 수 있다.
+- 최신 CI는 PR에서 확인한다. main 병합 및 Pages 공개는 사용자 승인 대기. 실제 티스토리 게시, 강의실 투영 검수는 미실시.
+
 # 세 점 이후 곡선 연결 — 2026-12-20 KST
 
 - PR #12 병합 0c42c61f, Pages 50561083912 성공. 공개 페이지에서 단계별 수요와 초기화 확인.

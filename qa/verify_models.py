@@ -690,7 +690,7 @@ def box_curve_case(page,production):
     return obs
 
 def ppf_case(page,n):
-    ranges=page.locator("#root input[type=range]")
+    ranges=page.locator(".ec-body2 details input[type=range]")
     set_range(ranges.nth(0),n)
     set_range(ranges.nth(1),20)
     set_range(ranges.nth(2),20)
@@ -718,7 +718,7 @@ def ppf_case(page,n):
     return {"n":n,"AX":a,"allocation":[L,K],"output":[X,Y],"MRT":mrt}
 
 def asymmetric_ppf_case(page,n,xmax,ymax):
-    ranges=page.locator("#root input[type=range]")
+    ranges=page.locator(".ec-body2 details input[type=range]")
     for j,value in enumerate([n,xmax,ymax]):
         set_range(ranges.nth(j),value)
     txt=page.locator("#root").inner_text()
@@ -760,18 +760,61 @@ def asymmetric_ppf_case(page,n,xmax,ymax):
     assert geometry and geometry["x"]>=0 and geometry["y"]>=0 and geometry["x"]+geometry["w"]<=480 and geometry["y"]+geometry["h"]<=460, str(geometry)
     return {"n":n,"intercepts":[xmax,ymax],"factor_totals":[LT,KT],"output":[X,Y],"MRT":mrt}
 
+def economy_lesson(page):
+    page.get_by_role("button",name="초기화").click()
+    page.get_by_text("세 점 예시",exact=True).click()
+    assert page.locator(".ec-body2 svg g circle").count()==6
+    page.get_by_text("PPF 연결",exact=True).click()
+    page.get_by_role("button",name=re.compile(r"^B ")).click()
+    base=info_pair(page.locator(".panel:visible"),"Qx,Qy")
+    page.get_by_role("button",name=re.compile("^② 생산량")).click()
+    assert info_pair(page.locator(".panel:visible"),"Qx,Qy")==base
+    page.get_by_text("교환 가능 영역",exact=True).click()
+    assert page.locator("polygon").is_visible()
+    page.get_by_text("계약곡선 위 C",exact=True).click()
+    def values(row):
+        return [float(x) for x in row.locator("td").all_text_contents()]
+    initial=[values(row) for row in page.locator("tbody tr").all()]
+    assert len(initial)==2 and initial[0][2]==initial[1][2]
+    page.get_by_role("button",name=re.compile("^③ MRT")).click()
+    assert info_pair(page.locator(".panel:visible"),"Qx,Qy")==base
+    for i in (0,1):
+        page.locator(".trial button").nth(i).click()
+        rows=page.locator(".trial tbody tr").all()
+        assert len(rows)==2
+        totals=[0.,0.]
+        for j,row in enumerate(rows):
+            x,y,u,v=map(float,re.findall(r"\d+\.\d+",row.inner_text()))
+            w=[.65,.35][j]
+            assert abs(x**w*y**(1-w)-v)<.002
+            assert abs(initial[j][0]**w*initial[j][1]**(1-w)-u)<.01
+            assert (v>u)==bool(i)
+            totals[0]+=x
+            totals[1]+=y
+        assert abs(totals[0]-base[0]-(i-.5))<.007
+        # Independently compute efficient output at the new X by solving for labor.
+        lo,hi=0.,20.
+        alpha=.899
+        for _ in range(55):
+            l=(lo+hi)/2
+            k=box_contract(alpha,1-alpha,l)
+            if l**alpha*k**(1-alpha)<totals[0]:lo=l
+            else:hi=l
+        assert abs((20-l)**(1-alpha)*(20-k)**alpha-totals[1])<.025
+    return {"production":base,"allocation":initial,"trial_outputs":totals}
+
 def economy_convergence(page):
-    page.get_by_role("button",name=re.compile("^② MRT")).click()
-    initial=info_pair(page,"차이 |MRT−MRS|")[0]
-    button=page.get_by_role("button",name=re.compile("자동으로 균형 찾기"))
+    page.get_by_role("button",name=re.compile("^③ MRT")).click()
+    initial=info_pair(page.locator(".panel:visible"),"차이 |MRT−MRS|")[0]
+    button=page.get_by_role("button",name=re.compile("자동으로 효율점 찾기"))
     if button.is_enabled():
         button.click()
         page.get_by_text("MRT ≈ MRS — 효율조건에 근접",exact=False).wait_for(timeout=35000)
         page.wait_for_timeout(500)
-    X,Y=info_pair(page,"Qx,Qy")
-    mrt=info_pair(page,"MRT")[0]
-    mrs=info_pair(page,"MRS(중간점)")[0]
-    gap=info_pair(page,"차이 |MRT−MRS|")[0]
+    X,Y=info_pair(page.locator(".panel:visible"),"Qx,Qy")
+    mrt=info_pair(page.locator(".panel:visible"),"MRT")[0]
+    mrs=info_pair(page.locator(".panel:visible"),"MRS(중간점)")[0]
+    gap=info_pair(page.locator(".panel:visible"),"차이 |MRT−MRS|")[0]
     assert X>0 and Y>0
     assert gap<=.005*max(mrt,mrs,.1)+.001
     assert gap<=initial+.001
@@ -812,10 +855,12 @@ def phase4(browser):
     file="economy-wide-efficiency.html"
     if wanted(file):
         page,errors=open_box(browser,file)
+        page.locator(".ec-body2 summary").click()
         for n in [2,3,5]:
             check(file,f"symmetric PPF n={n}",lambda n=n:ppf_case(page,n))
         for n,x,y in [(1.1,30,6),(1.1,6,30),(2,30,10),(5,10,30)]:
             check(file,f"asymmetric PPF n={n}, intercepts={x}/{y}",lambda n=n,x=x,y=y:asymmetric_ppf_case(page,n,x,y))
+        check(file,"production to exchange and two welfare trials",lambda:economy_lesson(page))
         check(file,"MRT-MRS convergence and independent midpoint",lambda:economy_convergence(page))
         check(file,"browser errors",lambda:assert_no_errors(errors))
         page.close()
