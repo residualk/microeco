@@ -1,0 +1,187 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>보상변화와 등가변화</title><style>/* Interactive Lab UI v1.0 — standalone responsive starter */
+:root{color-scheme:light;--bg:#f2f5f5;--card:#fff;--ink:#153b45;--muted:#52666d;--line:#d2dcdc;--accent:#087d80;--secondary:#b76849;font:13px/1.45 system-ui,"Malgun Gothic",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink)}button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.lab-header{background:#153b45;color:white;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;flex-wrap:wrap}.lab-header h1{font-size:19px;margin:0}.lab-actions{display:flex;gap:6px;flex-wrap:wrap}.lab-actions button{background:#28515a;color:#fff;border:1px solid #78969d;border-radius:4px;padding:5px 9px}
+.lab{max-width:1600px;margin:auto;padding:8px 12px}.lab-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:8px}.lab-kpis>div,.lab-panel{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px;min-width:0}.lab-kpis output{display:block;font-size:21px;font-weight:700;color:var(--accent)}.lab-grid{display:grid;grid-template-columns:240px minmax(0,1fr) 280px;gap:8px;align-items:start}.lab-panel h2{font-size:15px;margin:0 0 8px}.lab-panel p{margin:5px 0}.lab-input{display:grid;grid-template-columns:minmax(0,1fr) 72px;gap:5px;align-items:center;margin-bottom:9px}.lab-input label{grid-column:1/-1}.lab-input input{width:100%;min-width:0;accent-color:var(--accent)}.lab-panel svg,.lab-panel canvas{display:block;max-width:100%;height:auto;margin:auto}.lab-chart svg{width:100%;max-height:calc(100vh - 195px);min-height:150px}.lab-chart-pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}.lab-panel table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}.lab-panel td,.lab-panel th{padding:4px;border-bottom:1px solid var(--line);text-align:right}.lab-panel td:first-child,.lab-panel th:first-child{text-align:left}.lab-note{color:var(--muted);font-size:12px}.lab-details{margin-top:8px}.lab-large{font-size:15px}.lab-large .lab-panel h2{font-size:17px}
+@media(min-width:1000px){html:not(.embed):not(.detail) .lab-panel{max-height:calc(100dvh - 145px);overflow:auto}html:not(.detail) .lab-details:not([open]){display:block}}
+html.detail .lab-grid{grid-template-columns:240px minmax(0,1fr)}html.detail .lab-results{grid-column:2}html.detail .lab-chart svg{max-height:none}
+@media(max-width:999px){.lab-grid,html.detail .lab-grid{grid-template-columns:minmax(0,1fr)}html.detail .lab-results{grid-column:auto}.lab-chart svg{max-height:420px}.lab-panel{max-height:none;overflow:visible}}
+@media(max-width:599px){.lab-chart-pair{grid-template-columns:1fr}.lab-header h1{font-size:16px}.lab{padding:6px}.lab-input{grid-template-columns:minmax(0,1fr) 80px}}
+html.embed .lab-panel{max-height:none;overflow:visible}html.embed .lab-chart svg{max-height:440px}
+@media print{.lab-actions,.lab-controls{display:none}.lab-grid,html.detail .lab-grid{display:block}.lab-panel{break-inside:avoid;max-height:none!important;overflow:visible!important}}
+
+/* Embedded tablet: preserve readable charts and controls without stacking all panels. */
+@media screen and (min-width:680px) and (max-width:999px){
+  html.embed .lab-header{padding:6px 10px}
+  html.embed .lab-header h1{font-size:17px}
+  html.embed .lab{padding:8px 10px}
+  html.embed:not(.detail) .lab-grid{grid-template-columns:220px minmax(0,1fr)}
+  html.embed:not(.detail) .lab-results{grid-column:1/-1}
+  html.embed:not(.detail) .lab-chart svg{max-height:385px}
+  html.embed.detail .lab-grid{grid-template-columns:minmax(0,1fr)}
+  html.embed.detail .lab-chart svg{max-height:none}
+}
+</style>
+<style>
+body{font-family:"Noto Sans CJK KR","Malgun Gothic",sans-serif;word-break:keep-all}
+nav,.pair{display:flex;gap:5px}
+nav{margin-bottom:8px}
+.lab button{flex:1;padding:7px 3px;color:var(--ink);background:white;border:1px solid #b5cacc;border-radius:5px;font-weight:600}
+.lab button:hover{background:#e9f6f4}
+.lab button[aria-pressed=true],.lab button.primary{background:#076e71;color:white;border-color:#076e71}
+.lab-panel{padding:12px}
+.lab-controls label{display:flex;align-items:center;justify-content:space-between;margin-top:12px}
+input[type=number]{width:68px;border:1px solid #91abad;border-radius:4px;padding:4px}
+input[type=range]{width:100%;accent-color:#087d80}
+hr{border:0;border-top:1px solid var(--line);margin:13px 0}
+.hint,.focus{background:#e9f6f4;padding:10px;border-radius:5px;margin:10px 0}
+.focus{border-left:4px solid #087d80}
+.focus strong{display:block;font-size:1.5rem}
+.lab-chart svg{display:block;max-height:calc(100dvh - 246px)}
+.legend{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;font-weight:600}
+.lab-chart h2{display:flex;justify-content:space-between;flex-wrap:wrap}
+small{color:var(--muted);font-weight:400}
+#next{width:100%;margin-top:12px}
+summary{cursor:pointer;color:#076e71;font-weight:700}
+.lab-details{padding:9px;background:white;border:1px solid var(--line);border-radius:6px}
+.lab-details p{margin:6px}
+#out{line-height:1.65}
+@media(max-width:679px){nav{display:grid;grid-template-columns:1fr 1fr}.lab-panel{padding:9px}.lab-header{justify-content:center}.lab-actions button{padding:5px 6px}.legend{gap:6px;font-size:12px}.lab-controls hr{margin:6px}.lab-controls label{margin-top:4px}}
+@media(min-width:680px) and (max-width:999px){html:not(.detail) .lab-grid{grid-template-columns:205px minmax(0,1fr)}.lab-results{grid-column:1/-1}#out{display:grid;grid-template-columns:1fr 1fr;gap:12px}}
+</style></head><body>
+<header class="lab-header"><h1>미시경제학 · 보상변화와 등가변화</h1><div class="lab-actions"><button data-ui="detail" aria-pressed="false">상세 보기</button><button data-ui="large" aria-pressed="false">큰 글자</button><button data-ui="reset">초기화</button><button data-ui="full">전체 화면</button></div></header>
+<main class="lab">
+<nav aria-label="실험 단계"><button>1. 가격 변화</button><button>2. 보상변화 CV</button><button>3. 등가변화 EV</button><button>4. 금액 비교</button></nav>
+<div class="lab-grid">
+<section class="lab-panel lab-controls"><h2>실험 조건</h2>
+<div class="pair"><button id="fall">하락 4 → 2</button><button id="rise">상승 2 → 4</button></div>
+<div id="inputs"></div>
+<div class="pair"><button id="reverse">두 가격 맞바꾸기</button></div>
+<hr><b>U = √(XY)　·　Pᵧ = 2</b>
+<p class="lab-note">X와 Y는 개, 소득은 화폐 단위, 가격은 개당 화폐 단위입니다.</p>
+</section>
+<section class="lab-panel lab-chart"><h2 id="title"></h2>
+<svg id="graph" role="img"></svg><div class="legend" id="legend"></div>
+</section>
+<section class="lab-panel lab-results"><h2>관찰과 해석</h2><div id="out" aria-live="polite"></div><button id="next" class="primary"></button></section>
+</div>
+<details class="lab-details"><summary>계산 근거와 힉스 보상수요의 관계</summary>
+<p>두 가격과 소득이 모두 양수이므로 두 재화를 모두 소비합니다. 접점 조건 Y/X = Pₓ/2와 예산식 PₓX + 2Y = M을 풀면 X = M/(2Pₓ), Y = M/4입니다. 각 재화에 소득의 절반을 씁니다.</p>
+<p>효용 U를 달성하는 최소지출은 e(p,U) = 2U√(2p)입니다. p는 X재 가격입니다. U₀와 U₁은 각각 가격 변화 전후의 효용입니다. 새 가격 p₁에서 U₀를 유지하는 C점의 X좌표가 최초 효용 기준 힉스 보상수요량입니다. D점은 옛 가격 p₀에서 U₁을 달성합니다.</p>
+<p id="math"></p><p>금액은 절댓값으로 표시합니다. 지급은 소비자 소득을 늘리고 회수는 줄입니다. 중간 계산에는 반올림 전 값을 씁니다.</p></details>
+</main>
+<script>/* UI only; model is supplied by the individual page. */
+(()=>{const root=document.documentElement,bar=document.querySelector('.lab-actions');let last=0;
+if(parent!==window)root.classList.add('embed');
+function report(force=false){if(parent===window)return;const h=Math.ceil(document.body.getBoundingClientRect().height);if(force||Math.abs(h-last)>2){last=h;parent.postMessage({type:'econviz-height',h},'*');}}
+bar?.addEventListener('click',e=>{const b=e.target.closest('button[data-ui]');if(!b)return;switch(b.dataset.ui){case 'detail':{const on=root.classList.toggle('detail');b.textContent=on?'한 화면 보기':'상세 보기';b.setAttribute('aria-pressed',String(on));document.querySelectorAll('.lab-details').forEach(d=>{if(on){d.dataset.wasOpen=String(d.open);d.open=true;}else{d.open=d.dataset.wasOpen==='true';delete d.dataset.wasOpen;}});break;}case 'large':{const on=root.classList.toggle('lab-large');b.setAttribute('aria-pressed',String(on));break;}case 'reset':document.dispatchEvent(new Event('lab-reset'));break;case 'full':if(document.fullscreenElement)document.exitFullscreen?.();else root.requestFullscreen?.().catch(()=>{});break;}requestAnimationFrame(()=>report());});
+if(window.ResizeObserver)new ResizeObserver(()=>report()).observe(document.body);
+window.addEventListener('resize',()=>report());window.addEventListener('message',e=>{if(e.source===parent&&e.data?.type==='econviz-ping')report(true);});document.fonts?.ready.then(()=>report());report(true);
+window.bindLabNumber=(range,number,render)=>{const a=document.getElementById(range),b=document.getElementById(number);function sync(source){let v=Number(source.value);if(!Number.isFinite(v)||source.value===''){b.value=a.value;return;}v=Math.max(+a.min,Math.min(+a.max,v));a.value=String(v);b.value=a.value;render();}a.addEventListener('input',()=>sync(a));b.addEventListener('change',()=>sync(b));return ()=>sync(a);};
+})();</script>
+<script>
+const $=id=>document.getElementById(id), fmt=v=>String(+v.toFixed(2))
+const tabs=[...document.querySelectorAll('nav button')]
+let stage=0, reveal=false
+const specs=[['p','최초 가격',1,4,4],['q','변경 가격',1,4,2],['m','소득 M',60,180,120]]
+for(const [id,name,min,max,val] of specs){
+ const opts=' min="'+min+'" max="'+max+'" step="'+(id==='m'?10:0.5)+'" value="'+val+'"'
+ $('inputs').insertAdjacentHTML('beforeend','<label for="'+id+'N">'+name+' ('+min+'~'+max+')<input type="number" id="'+id+'N"'+opts+'></label><input type="range" aria-label="'+name+'" id="'+id+'"'+opts+'>')
+ bindLabNumber(id,id+'N',render)
+}
+function model(p,q,m){
+ const choice=(r,w)=>({r,w,x:w/(2*r),y:w/4,u:w/Math.sqrt(8*r)})
+ const A=choice(p,m),B=choice(q,m),C=choice(q,m*Math.sqrt(q/p)),D=choice(p,m*Math.sqrt(p/q))
+ return {A,B,C,D,cv:Math.abs(m-C.w),ev:Math.abs(D.w-m)}
+}
+const teal='#067677',orange='#b34c1b',purple='#6443a4',ink='#193b46'
+function draw({A,B,C,D,cv,ev}){
+ const svg=$('graph'),W=Math.max(320,Math.min(850,Math.round(svg.clientWidth))),H=W<500?335:445
+ svg.setAttribute('viewBox','0 0 '+W+' '+H)
+ let s='',f=document.documentElement.classList.contains('lab-large')?16:14
+ const line=(x,y,a,b,c=ink,d='',w=1.5)=>s+='<path d="M'+x+' '+y+'L'+a+' '+b+'" stroke="'+c+'" stroke-width="'+w+'" stroke-dasharray="'+d+'"/>'
+ const txt=(x,y,t,c=ink,a='middle',size=f)=>s+='<text x="'+x+'" y="'+y+'" fill="'+c+'" text-anchor="'+a+'" font-size="'+size+'" font-weight="600" stroke="white" stroke-width="3" paint-order="stroke">'+t+'</text>'
+ const same=A.r===B.r, target=stage===1?C:D, base=stage===1?B:A
+ if(stage===3){
+ const span=Math.max(cv,ev,1),width=W-50
+ txt(20,32,'소득 조정액  ·  화폐 단위',ink,'start')
+ ;[[cv,'CV · 새 가격에서 최초 효용 회복',teal,C],[ev,'EV · 옛 가격에서 변경 후 효용 달성',orange,D]].forEach(([v,name,c,o],i)=>{
+ const y=H*(.27+.39*i)
+ txt(20,y-10,name,c,'start')
+ s+='<rect x="20" y="'+y+'" width="'+(width*v/span)+'" height="30" rx="4" fill="'+c+'"/>'
+ txt(20,y+54,fmt(A.w)+' → '+fmt(o.w)+'  ('+action(o,A)+' '+fmt(v)+')',ink,'start')
+ })
+ txt(20,H-18,'0',ink,'start');line(20,H-43,W-30,H-43);txt(W-30,H-18,fmt(Math.max(cv,ev)),ink,'end')
+ $('legend').textContent='두 막대는 같은 화폐 단위를 사용합니다.'
+ }else{
+ const left=55,bot=H-36,right=W-22,top=30
+ const xmax=Math.max(A.w/A.r,B.w/B.r), ymax=Math.max(A.w,D.w,C.w)/2
+ const X=x=>left+x/xmax*(right-left),Y=y=>bot-y/ymax*(bot-top)
+ for(let i=1;i<=4;i++){
+ let x=xmax*i/4,y=ymax*i/4
+ line(X(x),bot,X(x),top,'#dce6e7','3 4',1);line(left,Y(y),right,Y(y),'#dce6e7','3 4',1)
+ txt(X(x),bot+19,fmt(x),ink,i===4?'end':'middle',12)
+ if(Math.abs(Y(y)-Y(A.w/2))>20&&(!reveal||Math.abs(Y(y)-Y(target.w/2))>15))txt(left-6,Y(y)+4,fmt(y),ink,'end',12)
+ }
+ line(left,top-8,left,bot);line(left,bot,right+6,bot)
+ txt(left-6,bot+5,0,ink,'end');txt(left,15,'Y (개)');txt(W-4,H-2,'X (개)',ink,'end',13)
+ function curve(o,c,d){
+ let path=''
+ for(let i=0;i<=360;i++){let start=o.u**2/ymax,x=start+(xmax-start)*i/360;path+=(i?'L':'M')+X(x)+' '+Y(o.u**2/x)}
+ s+='<path d="'+path+'" stroke="'+c+'" stroke-dasharray="'+d+'" fill="none" stroke-width="2.8"/>'
+ }
+ const budget=(o,c,d,w)=>line(left,Y(o.w/2),X(o.w/o.r),bot,c,d,w)
+ const dot=(o,t,c,off)=>{let x=X(o.x),y=Y(o.y);s+='<circle cx="'+x+'" cy="'+y+'" r="5.5" fill="'+c+'" stroke="white" stroke-width="1.5"/>';txt(x+((t==="C"||t==="D")&&Math.abs(y-Y(A.y))<22?(A.r>B.r?1:-1)*(t==="C"?18:-18):0),y+off,t,c)}
+ if(!stage){budget(A,teal,'',1.6);curve(A,teal,'');if(!same){budget(B,orange,'7 4',1.8);curve(B,orange,'8 4')}}
+ else{budget(base,ink,'',1.8);curve(stage===1?A:B,stage===1?teal:orange,stage===1?'':'8 4')}
+ const y0=Y(A.w/2),y1=Y(target.w/2)
+ txt(left-6,y0+4,fmt(A.w/2),ink,'end',13)
+ if(stage&&reveal&&!same){
+ budget(target,purple,'4 3',2.4)
+ line(left+4,y0,left+4,y1,purple,'',3)
+ txt(left-6,y1+4+(Math.abs(y0-y1)<18?Math.sign(y1-y0)*14:0),fmt(target.w/2),purple,'end',13)
+ dot(target,stage===1?'C':'D',purple,y1<y0?-12:21)
+ }
+ dot(A,same?'A = B':'A',teal,-12)
+ if(!same)dot(B,'B',orange,21)
+ $('legend').innerHTML=stage?'<span>━ 기준 예산선 ('+base.r+')</span><span style="color:'+(stage===1?teal:orange)+'">'+(stage===1?'━ U₀':'┅ U₁')+'</span>'+(reveal?'<span style="color:'+purple+'">┄ 조정 예산선</span>':''):'<span style="color:'+teal+'">━ A · 최초 예산선과 U₀</span><span style="color:'+orange+'">┅ B · 변경 예산선과 U₁</span>'
+ }
+ svg.innerHTML=s;svg.setAttribute('aria-label',$('title').textContent+' '+$('out').textContent)
+}
+function action(o,A){return o.w>A.w?'지급':o.w<A.w?'회수':'조정 없음'}
+function render(){
+ const [p,q,m]=specs.map(([id])=>+$(id).value)
+ const data=model(p,q,m),{A,B,C,D,cv,ev}=data
+ const down=p>q,same=p===q,isCV=stage===1,t=isCV?C:D
+ const point=(name,o)=>name+' ('+fmt(o.x)+', '+fmt(o.y)+')'
+ tabs.forEach((b,i)=>b.setAttribute('aria-pressed',stage===i))
+ $('title').innerHTML=['가격 변화와 최적 소비점','새 가격에서 U₀로 돌아가기','옛 가격에서 U₁에 도달하기','같은 후생 변화의 두 평가액'][stage]+'<small>Pₓ '+p+' → '+q+'</small>'
+ const ask=same?'두 가격이 같으면 소득을 조정할 필요가 있을까요?':isCV?'새 가격에서 처음과 똑같이 만족하려면 얼마를 '+(down?'회수':'지급')+'해야 할까요?':'가격을 바꾸지 않고 같은 후생 '+(down?'개선':'손실')+'을 만들려면 얼마를 '+(down?'지급':'회수')+'해야 할까요?'
+ let left='',right=''
+ if(stage===0){
+ left='<b style="color:'+teal+'">'+point('A',A)+'</b><p>최초 효용 U₀ = '+fmt(A.u)+'</p><hr><b style="color:'+orange+'">'+point('B',B)+'</b><p>변경 후 효용 U₁ = '+fmt(B.u)+'</p>'
+ right='<div class="hint">'+(same?'가격이 같아 두 점이 일치합니다.':down?'X재가 저렴해져 같은 소득으로 더 높은 효용을 누립니다.':'X재가 비싸져 같은 소득으로 도달하는 효용이 낮아집니다.')+'</div>이 후생 변화를 돈으로 평가할 때, 어느 가격을 기준으로 삼을까요?'
+ }else if(stage<3){
+ left='<b>기준 가격 '+t.r+' · 목표 효용 '+(isCV?'U₀ = '+fmt(A.u):'U₁ = '+fmt(B.u))+'</b><p>'+ask+'</p>'
+ right=reveal?'<div class="focus">'+(isCV?'보상변화':'등가변화')+'<strong>'+(isCV?'CV':'EV')+' '+fmt(isCV?cv:ev)+' · '+action(t,A)+'</strong>소득 '+m+' → '+fmt(t.w)+'</div><b>'+point(isCV?'C':'D',t)+'</b><p>'+(same?'네 점이 모두 일치합니다.':isCV?'C와 A는 효용이 같고, C와 B는 상대가격이 같습니다.':'D와 B는 효용이 같고, D와 A는 상대가격이 같습니다.')+'</p><hr>Y절편 차이 × Y재 가격<br>'+fmt(Math.abs(t.w-m)/2)+'개 × 2 ≈ '+fmt(isCV?cv:ev):'<div class="hint">'+(isCV?'B를 지나는 새 예산선을 A가 놓인 무차별곡선에':'A를 지나는 옛 예산선을 B가 놓인 무차별곡선에')+' 접하도록 평행 이동해 보세요.</div>소득을 늘리면 예산선이 바깥쪽으로, 줄이면 안쪽으로 이동합니다.'
+ }else{
+ left='<b>CV · 새 가격 '+q+'</b><div class="focus"><strong id="cv">'+fmt(cv)+'</strong>'+action(C,A)+' → 최초 효용</div><b>EV · 옛 가격 '+p+'</b><div class="focus"><strong id="ev">'+fmt(ev)+'</strong>'+action(D,A)+' → 변경 후 효용</div>'
+ right=same?'효용이 변하지 않아 두 금액이 모두 0입니다.':'<b>금액 차이 '+fmt(Math.abs(cv-ev))+'</b><p>이 모형에서 같은 효용 차이를 돈으로 환산하면 X재 가격이 높을수록 더 큰 금액이 필요합니다. '+(down?'옛 가격이 더 높아 EV가 큽니다.':'새 가격이 더 높아 CV가 큽니다.')+'</p>두 가격을 맞바꾸어 확인하세요.'
+ }
+ $('out').innerHTML='<div>'+left+'</div><div>'+right+'</div>'
+ $('math').textContent='CV = |M − e(p₁,U₀)| = |'+m+' − '+fmt(C.w)+'| ≈ '+fmt(cv)+'　 EV = |e(p₀,U₁) − M| = |'+fmt(D.w)+' − '+m+'| ≈ '+fmt(ev)
+ $('next').textContent=stage&&stage<3&&!reveal?'조정 예산선 보기':['보상변화 살펴보기 →','등가변화 살펴보기 →','두 금액 비교하기 →','처음 단계로'][stage]
+ draw(data)
+}
+function go(i){stage=i;reveal=false;render()}
+function set(p,q,m=+$('m').value){specs.forEach(([id],i)=>$(id).value=$(id+'N').value=[p,q,m][i]);render()}
+tabs.forEach((b,i)=>b.onclick=()=>go(i))
+$('fall').onclick=()=>set(4,2)
+$('rise').onclick=()=>set(2,4)
+$('reverse').onclick=()=>set(+$('q').value,+$('p').value)
+$('next').onclick=()=>{if(stage&&stage<3&&!reveal){reveal=true;render()}else go((stage+1)%4)}
+document.addEventListener('lab-reset',()=>{stage=0;reveal=false;set(4,2,120)})
+new ResizeObserver(()=>requestAnimationFrame(render)).observe($('graph'))
+document.querySelector('[data-ui=large]').addEventListener('click',()=>requestAnimationFrame(render))
+render()
+</script></body></html>

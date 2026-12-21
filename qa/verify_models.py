@@ -1112,6 +1112,36 @@ def price_consumption(page):
     assert page.locator("#bundle").inner_text()=="C (80, 20)"
     return "45 optima, toggles, stages, autoplay, reset and table"
 
+def welfare_case(page):
+    # Minimize spending along XY = U² independently by ternary search.
+    def spend(price,u2):
+        lo,hi=0,500
+        def cost(x): return price*x+2*u2/x
+        for _ in range(100):
+            a,b=(2*lo+hi)/3,(lo+2*hi)/3
+            if cost(a)<cost(b): hi=b
+            else: lo=a
+        return cost((lo+hi)/2)
+    tabs=page.locator("nav button")
+    for i,label in [(1,"C ("),(2,"D (")]:
+        tabs.nth(i).click()
+        page.click("#next")
+        assert label in page.inner_text("#out")
+    tabs.nth(3).click()
+    for p,q,m in [(4,2,120),(2,4,120),(1,4,60),(4,1,180),(2.5,2.5,100),(3.5,4,170)]:
+        for k,val in zip("pqm",(p,q,m)):
+            page.fill("#"+k+"N",str(val))
+            page.press("#"+k+"N","Tab")
+            assert float(page.input_value("#"+k))==val
+        for key,r,old in [("cv",q,p),("ev",p,q)]:
+            expected=abs(m-spend(r,m*m/(8*old)))
+            close(float(page.inner_text("#"+key)),expected,2,key)
+    page.click("#reverse")
+    assert page.input_value("#p")=="4" and page.input_value("#q")=="3.5"
+    page.click("[data-ui=reset]")
+    assert page.input_value("#m")=="120" and tabs.first.get_attribute("aria-pressed")=="true"
+    return "6 price pairs, expenditure minima, tangencies displayed, reversal and reset"
+
 try:
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True,args=["--no-sandbox"])
@@ -1135,6 +1165,15 @@ try:
                 for level in [4,8,12]:
                     check(file,f"h={h}, level={level}",lambda mode=mode,h=h,A=A,level=level:surface_case(page,file,mode,h,A,level))
             check(file,"browser errors",lambda: assert_no_errors(errors))
+            page.close()
+        file="cv-ev.html"
+        if wanted(file):
+            page=browser.new_page()
+            errors=[]
+            page.on("pageerror",lambda e:errors.append(str(e)))
+            page.goto(URL+"/"+file)
+            check(file,"welfare measures",lambda:welfare_case(page))
+            check(file,"browser errors",lambda:assert_no_errors(errors))
             page.close()
         file="price-consumption.html"
         if wanted(file):
