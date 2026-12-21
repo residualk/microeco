@@ -101,7 +101,7 @@ function draw({A,B,C,D,cv,ev}){
  let s='',f=document.documentElement.classList.contains('lab-large')?16:14
  const line=(x,y,a,b,c=ink,d='',w=1.5)=>s+='<path d="M'+x+' '+y+'L'+a+' '+b+'" stroke="'+c+'" stroke-width="'+w+'" stroke-dasharray="'+d+'"/>'
  const txt=(x,y,t,c=ink,a='middle',size=f)=>s+='<text x="'+x+'" y="'+y+'" fill="'+c+'" text-anchor="'+a+'" font-size="'+size+'" font-weight="600" stroke="white" stroke-width="3" paint-order="stroke">'+t+'</text>'
- const same=A.r===B.r, target=stage===1?C:D, base=stage===1?B:A
+ const same=A.r===B.r, target=stage===1?C:D
  if(stage===3){
  const span=Math.max(cv,ev,1),width=W-50
  txt(20,32,'소득 조정액  ·  화폐 단위',ink,'start')
@@ -125,15 +125,32 @@ function draw({A,B,C,D,cv,ev}){
  }
  line(left,top-8,left,bot);line(left,bot,right+6,bot)
  txt(left-6,bot+5,0,ink,'end');txt(left,15,'Y (개)');txt(W-4,H-2,'X (개)',ink,'end',13)
- function curve(o,c,d){
+ function curve(o,c,d,w){
  let path=''
  for(let i=0;i<=360;i++){let start=o.u**2/ymax,x=start+(xmax-start)*i/360;path+=(i?'L':'M')+X(x)+' '+Y(o.u**2/x)}
- s+='<path d="'+path+'" stroke="'+c+'" stroke-dasharray="'+d+'" fill="none" stroke-width="2.8"/>'
+ s+='<path d="'+path+'" stroke="'+c+'" stroke-dasharray="'+d+'" fill="none" stroke-width="'+w+'"/>'
  }
  const budget=(o,c,d,w)=>line(left,Y(o.w/2),X(o.w/o.r),bot,c,d,w)
  const dot=(o,t,c,off)=>{let x=X(o.x),y=Y(o.y);s+='<circle cx="'+x+'" cy="'+y+'" r="5.5" fill="'+c+'" stroke="white" stroke-width="1.5"/>';txt(x+((t==="C"||t==="D")&&Math.abs(y-Y(A.y))<22?(A.r>B.r?1:-1)*(t==="C"?18:-18):0),y+off,t,c)}
- if(!stage){budget(A,teal,'',1.6);curve(A,teal,'');if(!same){budget(B,orange,'7 4',1.8);curve(B,orange,'8 4')}}
- else{budget(base,ink,'',1.8);curve(stage===1?A:B,stage===1?teal:orange,stage===1?'':'8 4')}
+ // Keep the original geometry and dash patterns across all three diagrams.
+ const cvStep=stage===1, gray='#a5afb5'
+ const budget0=(muted=false)=>budget(A,muted?gray:teal,'',muted?1.5:stage?2.2:1.6)
+ const budget1=(muted=false)=>budget(B,muted?gray:orange,'7 4',muted?1.5:stage?2.2:1.8)
+ const utility0=(muted=false)=>curve(A,muted?gray:teal,'',muted?1.8:2.8)
+ const utility1=(muted=false)=>curve(B,muted?gray:orange,'8 4',muted?1.8:2.8)
+ if(!stage){
+   budget0();utility0()
+   if(!same){budget1();utility1()}
+ }else{
+   if(!same){
+     s+='<g data-reference="true">'
+     if(cvStep){budget0(true);utility1(true)}
+     else{budget1(true);utility0(true)}
+     s+='</g>'
+   }
+   if(cvStep){budget1();utility0()}
+   else{budget0();utility1()}
+ }
  const y0=Y(A.w/2),y1=Y(target.w/2)
  txt(left-6,y0+4,fmt(A.w/2),ink,'end',13)
  if(stage&&reveal&&!same){
@@ -144,7 +161,12 @@ function draw({A,B,C,D,cv,ev}){
  }
  dot(A,same?'A = B':'A',teal,-12)
  if(!same)dot(B,'B',orange,21)
- $('legend').innerHTML=stage?'<span>━ 기준 예산선 ('+base.r+')</span><span style="color:'+(stage===1?teal:orange)+'">'+(stage===1?'━ U₀':'┅ U₁')+'</span>'+(reveal?'<span style="color:'+purple+'">┄ 조정 예산선</span>':''):'<span style="color:'+teal+'">━ A · 최초 예산선과 U₀</span><span style="color:'+orange+'">┅ B · 변경 예산선과 U₁</span>'
+ const key=(c,t)=>'<span style="color:'+c+'">'+t+'</span>'
+ $('legend').innerHTML=!stage
+   ?key(teal,'━ A · 최초 예산선과 U₀')+key(orange,'┅ B · 변경 예산선과 U₁')
+   :key(teal,cvStep?'━ U₀':'━ 최초 예산선')+key(orange,cvStep?'┅ 변경 예산선':'┅ U₁')
+     +(same?key(ink,'두 가격이 같아 선이 겹칩니다'):key('#586972',cvStep?'회색 · 최초 예산선과 U₁':'회색 · 변경 예산선과 U₀'))
+     +(reveal&&!same?key(purple,'┄ 조정 예산선'):'')
  }
  svg.innerHTML=s;svg.setAttribute('aria-label',$('title').textContent+' '+$('out').textContent)
 }
