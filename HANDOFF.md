@@ -1,3 +1,9 @@
+# 경제 전체의 효율성 · 일반화된 재화 표기 · 2026-12-21 KST
+
+- 기준 main 3248ee1d, feature/economy-general-goods. 사용자의 요청에 따라 이 시뮬레이터의 사과·옷을 X재·Y재로 일반화했다. 세 단계의 축, 원점, 조작판, 실험 및 결과 해설에서 동일한 기호를 사용하며 생산량 단위는 개·벌 대신 단위로 표시한다. Qx·Qy, Lx·Kx 및 기존 경제학적 의미와 수리함수는 유지했다. 다른 시뮬레이터의 사례는 변경하지 않았다.
+- src/EconomyWide-Efficiency.jsx 및 economy-wide-efficiency.html 재빌드, templates/tistory-posts.html의 해당 항목, qa/verify_models.py의 기존 수치 검수 및 세 단계 표기 회귀 검사 갱신.
+- 로컬 Chromium: 모형·기능 21건, 화면·iframe 4건, 게시물 21건 통과. 세 단계에서 1366×768, 1440×900, 390×844, 760×850 화면 및 CES 양방향 실험 관련 표기 확인. 760px 세 번째 단계는 세로 약 4px 추가 스크롤, 가로 넘침 없음. 최신 CI 및 병합 가능 여부는 PR 참조. main 병합 및 공개 배포는 사용자 별도 승인 후 실시한다.
+
 # 완전경쟁기업과 단기공급 · PR #15 · 2026-12-20 KST
 
 - 1차 de65f1c6, GitHub Actions 50605138303 성공. 같은 작업 브랜치에서 2차 진행. 4개 탭, 가격 10 → 40/3 → 20 → 손익분기가격 → 35 → 50 승인. competitive-firm.html은 독립 원본과 배포본을 겸한다. 공통 lab-ui.css, lab-ui.js 및 src/short-run-production.inc의 Q, L, 도함수, point, inverse, extrema를 내장한다. 향후 기술 변경 시 양쪽의 동일성을 확인한다.

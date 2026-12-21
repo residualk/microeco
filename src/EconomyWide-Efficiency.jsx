@@ -88,7 +88,7 @@ function prodMRT(targetQx, AX, box) {
    소비 측 수학 — 소비측면 파일과 동일한 선호, 단 박스 크기(Wc,Hc)는 가변
    (생산 결과로 나온 산출량이 곧 나눠 가질 총량이 되므로)
    ========================================================================= */
-const CA = 0.65, CE = 0.35;    // 철수·영희의 사과 선호비중 (소비측면 파일과 동일 파라미터)
+const CA = 0.65, CE = 0.35;    // 철수·영희의 X재 선호비중 (소비측면 파일과 동일 파라미터)
 const cp_ = CA / (1 - CA), cq_ = CE / (1 - CE);
 
 function consContractY(cx, Wc, Hc) {
@@ -240,7 +240,7 @@ export default function EconomyWideEfficiency() {
   const shared={ces,n,setN,qxInt,setQxInt,qyInt,setQyInt,lxFrac,setLxFrac,go};
   const questions=[
     "같은 접점에서 생산함수를 바꾸면 등량곡선과 생산가능곡선은 어떻게 달라질까?",
-    "생산한 사과와 옷을 두 사람이 어떻게 나누면 교환의 이득이 사라질까?",
+    "생산한 X재와 Y재를 두 사람이 어떻게 나누면 교환의 이득이 사라질까?",
     "생산과 교환이 각각 효율적이어도 두 사람 모두 더 좋아질 수 있을까?"
   ];
   return <div className="lesson" style={S.page}>
@@ -257,13 +257,13 @@ export default function EconomyWideEfficiency() {
       <div hidden={tab!==0}><PPFTab {...shared}/></div>
       {tab!==0 && <MRTTab phase={phase} setPhase={setPhase} key={String(ces)} {...shared} stage={tab}/>}
     </main>
-    <p className="detail">총노동과 총자본은 각각 20입니다. 각 부문의 노동·자본 투입 비율을 l, k로 쓰면 생산량은 최대 생산량에 {ces?<span>[a/l + (1−a)/k]<sup>−2/3</sup></span>:<span>(l<sup>a</sup> k<sup>1−a</sup>)<sup>2/3</sup></span>}을 곱한 값입니다. 사과의 가중치 a는 {weight.toFixed(5)}, 옷은 {(1-weight).toFixed(5)}입니다. 두 모형 모두 규모수익이 체감합니다. 동일한 계약곡선이 나오도록 각 모형의 가중치를 맞췄습니다. 모형 전환 시 요소배분을 유지하고 산출량과 소비 상자를 다시 계산합니다. 철수와 영희의 효용함수는 각각 x<sup>0.65</sup> y<sup>0.35</sup>, x<sup>0.35</sup> y<sup>0.65</sup>입니다.</p>
+    <p className="detail">총노동과 총자본은 각각 20입니다. 각 부문의 노동·자본 투입 비율을 l, k로 쓰면 생산량은 최대 생산량에 {ces?<span>[a/l + (1−a)/k]<sup>−2/3</sup></span>:<span>(l<sup>a</sup> k<sup>1−a</sup>)<sup>2/3</sup></span>}을 곱한 값입니다. X재의 가중치 a는 {weight.toFixed(5)}, Y재는 {(1-weight).toFixed(5)}입니다. 두 모형 모두 규모수익이 체감합니다. 동일한 계약곡선이 나오도록 각 모형의 가중치를 맞췄습니다. 모형 전환 시 요소배분을 유지하고 산출량과 소비 상자를 다시 계산합니다. 철수와 영희의 효용함수는 각각 x<sup>0.65</sup> y<sup>0.35</sup>, x<sup>0.35</sup> y<sup>0.65</sup>입니다.</p>
   </div>;
 }
 
 function Trial({x,y,c,ax,box,max}) {
   const [sign,choose]=useState(0);
-  // Keep apple shares, solve for the clothes that preserve each original utility.
+  // Keep X shares, solve for the amount of Y that preserve each original utility.
   const step=Math.min(.5,x/4,(max-x)/4);
   const X=x+sign*step, Y=ppfFromLx(lxForQx(X,ax,box),ax,box).qy;
   const a=c.y*(x/X)**(CA/(1-CA)), b=(y-c.y)*(x/X)**(CE/(1-CE));
@@ -273,25 +273,25 @@ function Trial({x,y,c,ax,box,max}) {
   const f=v=>v.toFixed(3);
   return <section className="trial">
     <strong>생산을 바꿔 두 사람의 효용 비교하기</strong>
-    <div className="actions">{[-1,1].map(d=><button key={d} aria-pressed={sign===d} onClick={()=>choose(sign===d?0:d)}>사과 {d<0?"−":"+"}{+step.toFixed(4)} 실험</button>)}</div>
-    {!sign ? <p>먼저 방향을 예측하세요. 두 실험 모두 현재 생산점 P에서 출발합니다. 각자 사과를 받는 비율은 그대로 둡니다.</p> :
+    <div className="actions">{[-1,1].map(d=><button key={d} aria-pressed={sign===d} onClick={()=>choose(sign===d?0:d)}>X재 {d<0?"−":"+"}{+step.toFixed(4)} 실험</button>)}</div>
+    {!sign ? <p>먼저 방향을 예측하세요. 두 실험 모두 현재 생산점 P에서 출발합니다. 각자 X재를 받는 비율은 그대로 둡니다.</p> :
     <div aria-live="polite">
-      사과 {f(x)} → {f(X)} · 옷 {f(y)} → {f(Y)}
-      <p>원래 효용에 필요한 옷은 철수 {f(a)}벌, 영희 {f(b)}벌입니다. 생산량과 비교하면 <b>{f(Math.abs(extra))}벌 {extra>0?"남음":"부족"}</b></p>
-      <div style={{background:"#0c1820",display:"flex",height:12,margin:"6px 0"}} aria-label="원래 효용에 필요한 옷과 생산량의 차이">
+      X재 {f(x)} → {f(X)} · Y재 {f(y)} → {f(Y)}
+      <p>기존 효용 유지에 필요한 Y재는 철수 {f(a)}단위, 영희 {f(b)}단위입니다. 실제 생산량과 비교하면 Y재가 <b>{f(Math.abs(extra))}단위 {extra>0?"남음":"부족"}</b></p>
+      <div style={{background:"#0c1820",display:"flex",height:12,margin:"6px 0"}} aria-label="원래 효용에 필요한 Y재와 생산량의 차이">
         <div style={{width:100*Math.min(Y,a+b)/Math.max(Y,a+b)+"%",background:"#7297b4"}}/>
         <div style={{flex:1,background:extra>0?T.green:T.orange}}/>
       </div>
-      <table><thead><tr><th>배분</th><th>사과</th><th>옷</th><th>효용 변화</th></tr></thead>
+      <table><thead><tr><th>배분</th><th>X재</th><th>Y재</th><th>효용 변화</th></tr></thead>
       <tbody>{rows.map(([name,u,v,U,V,w])=><tr key={name}><th>{name}</th><td>{f(U)}</td><td>{f(V)}</td><td>{f(u**w*v**(1-w))} → {f(U**w*V**(1-w))}</td></tr>)}</tbody></table>
       <b style={{color:extra>0?T.green:T.orange}}>{extra>0?"두 사람 모두 효용 증가 · 파레토 개선":"이 변화로는 두 사람의 기존 효용을 함께 유지할 수 없습니다."}</b>
-      <p>필요한 옷의 비율대로 생산한 옷을 나눴습니다. 결과는 이 배분 방식과 변화 폭에 한정됩니다.</p>
+      <p>필요한 Y재의 비율대로 생산한 Y재를 나눴습니다. 결과는 이 배분 방식과 변화 폭에 한정됩니다.</p>
     </div>}
   </section>;
 }
 
 function Settings({n,setN,qxInt,setQxInt,qyInt,setQyInt,stop}){
-  const inputs=[["요소집약도 지수 n",n,setN,1.1,5,.05],["사과 최대 생산량",qxInt,setQxInt,6,30,1],["옷 최대 생산량",qyInt,setQyInt,6,30,1]];
+  const inputs=[["요소집약도 지수 n",n,setN,1.1,5,.05],["X재 최대 생산량",qxInt,setQxInt,6,30,1],["Y재 최대 생산량",qyInt,setQyInt,6,30,1]];
   return <details><summary>생산 조건 변경 · 규모수익 체감 (⅔)</summary>
     {inputs.map(([name,v,set,min,max,step])=><label key={name} style={{display:"block"}}>{name}　{v}
       <input aria-label={name} type="range" min={min} max={max} step={step} value={v} style={{width:"100%"}} onChange={e=>{stop?.();set(+e.target.value)}}/>
@@ -415,7 +415,7 @@ function PPFTab({ces,n,setN,qxInt,setQxInt,qyInt,setQyInt,lxFrac,setLxFrac,go}) 
   return (
     <div className="ec-body2" style={S.body2}>
       <div className="panel" style={S.gbox}>
-        <div style={S.panelTitle}>요소 배분 · {curve?"생산계약곡선":"두 등량곡선의 접점"}　<span style={{color:T.blue}}>사과</span> · <span style={{color:T.pink}}>옷</span> 등량곡선</div>
+        <div style={S.panelTitle}>요소 배분 · {curve?"생산계약곡선":"두 등량곡선의 접점"}　<span style={{color:T.blue}}>X재</span> · <span style={{color:T.pink}}>Y재</span> 등량곡선</div>
         <svg className="plot" ref={panelRef} viewBox={`0 0 ${SW} ${SH}`} style={{ display: "block", width: "100%", height: "auto", touchAction: "none" }}>
           {ticksL.map(v => (<line key={"gx" + v} x1={projLK.toPx(v)} y1={projLK.toPy(0)} x2={projLK.toPx(v)} y2={projLK.toPy(K_AXIS)} stroke={T.grid} strokeWidth="1" />))}
           {ticksK.map(v => (<line key={"gy" + v} x1={projLK.toPx(0)} y1={projLK.toPy(v)} x2={projLK.toPx(L_AXIS)} y2={projLK.toPy(v)} stroke={T.grid} strokeWidth="1" />))}
@@ -436,16 +436,16 @@ function PPFTab({ces,n,setN,qxInt,setQxInt,qyInt,setQyInt,lxFrac,setLxFrac,go}) 
           <rect x={projLK.toPx(0)} y={projLK.toPy(K_AXIS)} width={GW} height={GH} fill="none" stroke={T.axis} strokeWidth="1.6" />
           {ticksL.map(v => (<text key={"tx" + v} x={projLK.toPx(v)} y={projLK.toPy(0) + 18} textAnchor="middle" fontSize="15" fill={T.muted}>{v}</text>))}
           {ticksK.map(v => (<text key={"ty" + v} x={projLK.toPx(0) - 10} y={projLK.toPy(v) + 4} textAnchor="end" fontSize="15" fill={T.muted}>{v}</text>))}
-          <text x={projLK.toPx(L_AXIS / 2)} y={projLK.toPy(0) + 36} textAnchor="middle" fontSize="15" fill={T.text}>Lx (사과생산 노동)</text>
+          <text x={projLK.toPx(L_AXIS / 2)} y={projLK.toPy(0) + 36} textAnchor="middle" fontSize="15" fill={T.text}>Lx (X재 생산 노동)</text>
           <text x={projLK.toPx(0) - 36} y={projLK.toPy(K_AXIS / 2)} textAnchor="middle" fontSize="15" fill={T.text}
-            transform={`rotate(-90 ${projLK.toPx(0) - 36} ${projLK.toPy(K_AXIS / 2)})`}>Kx (사과생산 자본)</text>
-          <text x={projLK.toPx(0) + 3} y={projLK.toPy(0) - 5} fontSize="15" fill={T.faint}>사과</text>
-          <text x={projLK.toPx(LT) - 3} y={projLK.toPy(KT) + 13} textAnchor="end" fontSize="15" fill={T.faint}>옷</text>
+            transform={`rotate(-90 ${projLK.toPx(0) - 36} ${projLK.toPy(K_AXIS / 2)})`}>Kx (X재 생산 자본)</text>
+          <text x={projLK.toPx(0) + 3} y={projLK.toPy(0) - 5} fontSize="15" fill={T.faint}>X재</text>
+          <text x={projLK.toPx(LT) - 3} y={projLK.toPy(KT) + 13} textAnchor="end" fontSize="15" fill={T.faint}>Y재</text>
           <rect x={MG.left} y={MG.top} width={GW} height={GH} fill="transparent" onMouseDown={startDrag} onTouchStart={startDrag} style={{ cursor: "crosshair" }} />
           <circle cx={projLK.toPx(cur.Lx)} cy={projLK.toPy(cur.Kx)} r="7" fill={T.orange} stroke={T.bg} strokeWidth="1.6" style={{ pointerEvents: "none" }} />
         </svg>
 
-        <label>사과 부문 노동 비중 {+(100*lxFrac).toFixed(1)}%
+        <label>X재 부문 노동 비중 {+(100*lxFrac).toFixed(1)}%
         <input style={{width:"100%"}} type="range" min=".001" max=".999" step=".001" value={lxFrac} onChange={e=>setLxFrac(+e.target.value)}/></label>
         <div className="actions">
           <button disabled={marks.length>=3||marks.some(v=>Math.abs(v-lxFrac)<.001)} onClick={()=>setMarks([...marks,lxFrac])}>현재 점 기록 ({marks.length}/3)</button>
@@ -458,11 +458,11 @@ function PPFTab({ces,n,setN,qxInt,setQxInt,qyInt,setQyInt,lxFrac,setLxFrac,go}) 
           const p=ppfFromLx(v*LT,AX,box);
           return <button key={i} onClick={()=>setLxFrac(v)}>{'ABC'[i]} ({p.qx.toFixed(2)}, {p.qy.toFixed(2)})</button>
         })}</div>
-        <p className="detail">보라색 생산계약곡선 위에서 두 부문의 등량곡선이 접합니다. 각 배분에서 얻은 사과와 옷의 생산량이 오른쪽 점의 좌표입니다. PPF는 모든 효율적 배분을 계산해 그립니다.</p>
+        <p className="detail">보라색 생산계약곡선 위에서 두 부문의 등량곡선이 접합니다. 각 배분에서 얻은 X재와 Y재의 생산량이 오른쪽 점의 좌표입니다. PPF는 모든 효율적 배분을 계산해 그립니다.</p>
       </div>
 
       <div className="panel" style={S.gbox}>
-        <div style={S.panelTitle}>산출량 · 사과와 옷의 생산 조합</div>
+        <div style={S.panelTitle}>산출량 · X재와 Y재의 생산 조합</div>
         <svg className="plot" viewBox={`0 0 ${SW} ${SH}`} style={{ display: "block", width: "100%", height: "auto" }}>
           {ticksPPFx.map(v => (<line key={"gx" + v} x1={projPPF.toPx(v)} y1={projPPF.toPy(0)} x2={projPPF.toPx(v)} y2={projPPF.toPy(AXIS_MAX)} stroke={T.grid} strokeWidth="1" />))}
           {ticksPPFy.map(v => (<line key={"gy" + v} x1={projPPF.toPx(0)} y1={projPPF.toPy(v)} x2={projPPF.toPx(AXIS_MAX)} y2={projPPF.toPy(v)} stroke={T.grid} strokeWidth="1" />))}
@@ -481,9 +481,9 @@ function PPFTab({ces,n,setN,qxInt,setQxInt,qyInt,setQyInt,lxFrac,setLxFrac,go}) 
           <rect x={projPPF.toPx(0)} y={projPPF.toPy(AXIS_MAX)} width={GW} height={GH} fill="none" stroke={T.axis} strokeWidth="1.6" />
           {ticksPPFx.map(v => (<text key={"tx" + v} x={projPPF.toPx(v)} y={projPPF.toPy(0) + 18} textAnchor="middle" fontSize="15" fill={T.muted}>{v}</text>))}
           {ticksPPFy.map(v => (<text key={"ty" + v} x={projPPF.toPx(0) - 10} y={projPPF.toPy(v) + 4} textAnchor="end" fontSize="15" fill={T.muted}>{v}</text>))}
-          <text x={projPPF.toPx(AXIS_MAX / 2)} y={projPPF.toPy(0) + 36} textAnchor="middle" fontSize="15" fill={T.text}>Qx (사과)</text>
+          <text x={projPPF.toPx(AXIS_MAX / 2)} y={projPPF.toPy(0) + 36} textAnchor="middle" fontSize="15" fill={T.text}>Qx (X재 생산량)</text>
           <text x={projPPF.toPx(0) - 36} y={projPPF.toPy(AXIS_MAX / 2)} textAnchor="middle" fontSize="15" fill={T.text}
-            transform={`rotate(-90 ${projPPF.toPx(0) - 36} ${projPPF.toPy(AXIS_MAX / 2)})`}>Qy (옷)</text>
+            transform={`rotate(-90 ${projPPF.toPx(0) - 36} ${projPPF.toPy(AXIS_MAX / 2)})`}>Qy (Y재 생산량)</text>
           <path d={`M${projPPF.toPx(0)} ${projPPF.toPy(cur.qy)} H${projPPF.toPx(cur.qx)} V${projPPF.toPy(0)}`} stroke={T.orange} strokeDasharray="5 5" fill="none"/>
           <circle cx={projPPF.toPx(cur.qx)} cy={projPPF.toPy(cur.qy)} r="7" fill={T.orange} stroke={T.bg} strokeWidth="1.6" />
         </svg>
@@ -543,7 +543,7 @@ function MRTTab({phase,setPhase,ces,n,setN,qxInt,setQxInt,qyInt,setQyInt,lxFrac,
 
   // 경제 전체 효율성 판정: 소비균형점의 MRS 와 생산점의 MRT 비교
   const mrsNow = consEq.found ? consEq.mrs : null;
-  const gap = mrsNow !== null ? mrt - mrsNow : null;        // gap<0 ⇒ MRT<MRS ⇒ 사과 더 생산
+  const gap = mrsNow !== null ? mrt - mrsNow : null;        // gap<0 ⇒ MRT<MRS ⇒ X재 더 생산
   const fullyEfficient = gap !== null && Math.abs(gap) < 0.005 * Math.max(mrt, mrsNow, 0.1);
   const prodDirection = gap !== null && !fullyEfficient ? (gap > 0 ? "down" : "up") : null;
 
@@ -648,7 +648,7 @@ function MRTTab({phase,setPhase,ces,n,setN,qxInt,setQxInt,qyInt,setQyInt,lxFrac,
         const here = gapAt(px);
         if (!here) { setAuto(false); return frac; }
         if (Math.abs(here.gap) < 1e-4) { setAuto(false); return frac; }
-        const dir = here.gap < 0 ? +1 : -1; // gap<0 ⇒ 사과 더 생산(오른쪽)
+        const dir = here.gap < 0 ? +1 : -1; // gap<0 ⇒ X재 더 생산(오른쪽)
         const stepSize = Math.min(0.6, Math.max(0.12, Math.abs(here.gap) * 0.35));
         let next = Math.max(0.6, Math.min(qxMax - 0.6, px + dir * stepSize));
         if (Math.abs(next-px)<1e-10) { setAuto(false); return frac; }
@@ -726,9 +726,9 @@ function MRTTab({phase,setPhase,ces,n,setN,qxInt,setQxInt,qyInt,setQyInt,lxFrac,
           <rect x={proj.toPx(0)} y={proj.toPy(VH)} width={GW} height={GH} fill="none" stroke={T.axis} strokeWidth="1.6" />
           {niceTicks(0, VW, 6).map(v => (<text key={"tx" + v} x={proj.toPx(v)} y={proj.toPy(0) + 18} textAnchor="middle" fontSize="15" fill={T.muted}>{v}</text>))}
           {niceTicks(0, VH, 6).map(v => (<text key={"ty" + v} x={proj.toPx(0) - 10} y={proj.toPy(v) + 4} textAnchor="end" fontSize="15" fill={T.muted}>{v}</text>))}
-          <text x={proj.toPx(VW / 2)} y={proj.toPy(0) + 36} textAnchor="middle" fontSize="15" fill={T.text}>사과 생산량 Qx</text>
+          <text x={proj.toPx(VW / 2)} y={proj.toPy(0) + 36} textAnchor="middle" fontSize="15" fill={T.text}>Qx (X재 생산량)</text>
           <text x={proj.toPx(0) - 36} y={proj.toPy(VH / 2)} textAnchor="middle" fontSize="15" fill={T.text}
-            transform={`rotate(-90 ${proj.toPx(0) - 36} ${proj.toPy(VH / 2)})`}>옷 생산량 Qy</text>
+            transform={`rotate(-90 ${proj.toPx(0) - 36} ${proj.toPy(VH / 2)})`}>Qy (Y재 생산량)</text>
 
           {/* 생산점 드래그 영역 (PPF 곡선 부근) */}
           <rect x={MG.left} y={MG.top} width={GW} height={GH} fill="transparent" onMouseDown={startDragProd} onTouchStart={startDragProd} style={{ cursor: "crosshair" }} />
@@ -748,8 +748,8 @@ function MRTTab({phase,setPhase,ces,n,setN,qxInt,setQxInt,qyInt,setQyInt,lxFrac,
         <div style={S.infoBar}><div style={S.infoItem}><span style={S.infoKey}>Qx,Qy</span><span style={S.infoVal}>{Wc.toFixed(2)} / {Hc.toFixed(2)}</span></div></div>
         {stage===2&&<>
         <div style={S.btnRow}>
-          <button disabled={Wc<=.6} style={S.btn} onClick={() => { setAuto(false); stepProd(-0.5); }}>◀ 사과 생산 줄이기</button>
-          <button disabled={Wc>=qxMax-.6} style={S.btn} onClick={() => { setAuto(false); stepProd(0.5); }}>사과 생산 늘리기 ▶</button>
+          <button disabled={Wc<=.6} style={S.btn} onClick={() => { setAuto(false); stepProd(-0.5); }}>◀ X재 생산 줄이기</button>
+          <button disabled={Wc>=qxMax-.6} style={S.btn} onClick={() => { setAuto(false); stepProd(0.5); }}>X재 생산 늘리기 ▶</button>
           <button style={fullyEfficient ? S.btn : S.btnPrimary} onClick={() => setAuto(a => !a)} disabled={fullyEfficient}>
             {auto ? "⏸ 멈추기" : "▶ 자동으로 효율점 찾기"}
           </button>
@@ -758,25 +758,25 @@ function MRTTab({phase,setPhase,ces,n,setN,qxInt,setQxInt,qyInt,setQyInt,lxFrac,
         <label><input type="checkbox" checked={compare} onChange={e=>setCompare(e.target.checked)}/> C의 접선을 P로 평행이동해 비교</label>
         <Settings {...{n,setN,qxInt,setQxInt,qyInt,setQyInt}} stop={()=>{setAuto(false);setGapHist([])}}/>
         </>}
-        <p className="detail">g에서 철수는 사과의 30%, 옷의 66%를 받습니다. 생산점 이동 시 같은 비율로 g와 계약곡선 위 C를 다시 정합니다. C는 교환을 설명하기 위한 예시이며 경쟁균형을 구한 결과는 아닙니다.</p>
+        <p className="detail">g에서 철수는 X재의 30%, Y재의 66%를 받습니다. 생산점 이동 시 같은 비율로 g와 계약곡선 위 C를 다시 정합니다. C는 교환을 설명하기 위한 예시이며 경쟁균형을 구한 결과는 아닙니다.</p>
       </div>
       <div className="panel" style={S.gbox}>
         {stage===1 ? <>
           <strong>생산점 P가 영희의 원점이 됩니다</strong>
-          <p>상자의 가로는 사과 {Wc.toFixed(2)}개, 세로는 옷 {Hc.toFixed(2)}벌입니다. 철수는 왼쪽 아래에서, 영희는 오른쪽 위에서 읽습니다.</p>
+          <p>상자의 가로는 X재 {Wc.toFixed(2)}단위, 세로는 Y재 {Hc.toFixed(2)}단위입니다. 철수는 왼쪽 아래에서, 영희는 오른쪽 위에서 읽습니다.</p>
           <div className="actions">{["상자와 초기배분 g","교환 가능 영역","계약곡선 위 C"].map((s,i)=><button key={i} aria-pressed={phase===i} onClick={()=>setPhase(i)}>{s}</button>)}</div>
-          <table><thead><tr><th>{phase===2?"교환 후 C":"초기배분 g"}</th><th>사과</th><th>옷</th><th>MRS</th></tr></thead>
+          <table><thead><tr><th>{phase===2?"교환 후 C":"초기배분 g"}</th><th>X재</th><th>Y재</th><th>MRS</th></tr></thead>
             <tbody>{[["철수",z.x,z.y,CA],["영희",Wc-z.x,Hc-z.y,CE]].map(([s,x,y,w])=><tr key={s}><th>{s}</th><td>{x.toFixed(2)}</td><td>{y.toFixed(2)}</td><td>{(w*y/((1-w)*x)).toFixed(3)}</td></tr>)}</tbody>
           </table>
           <div className="explain">{[
-            "철수와 영희가 사과 한 개를 옷으로 평가하는 비율이 다릅니다. 누가 사과를 더 받고 싶을까요?",
+            "철수와 영희가 X재 1단위를 Y재로 평가하는 비율이 다릅니다. 누가 X재를 더 받고 싶을까요?",
             "파란 점선은 철수, 분홍 점선은 영희의 초기 무차별곡선입니다. 두 곡선 사이의 색칠한 영역 안쪽에서는 두 사람 모두 더 높은 효용을 얻습니다.",
             "노란 구간은 두 사람 모두 처음보다 나빠지지 않는 계약곡선 부분입니다. 가로좌표의 중간에 있는 C를 예로 택했습니다. 두 무차별곡선은 C에서 접합니다."
           ][phase]}</div>
-          {phase===2 && <p>두 사람의 MRS가 같습니다. 그렇다면 생산할 사과와 옷의 비율도 적절할까요?</p>}
+          {phase===2 && <p>두 사람의 MRS가 같습니다. 그렇다면 생산할 X재와 Y재의 비율도 적절할까요?</p>}
           <button className="next" onClick={()=>go(2)}>③ 생산비용과 소비자 평가 비교 →</button>
         </> : <>
-          <strong>사과 한 개의 한계가치와 기회비용 · 옷 단위</strong>
+          <strong>X재 1단위의 한계가치와 기회비용 · Y재 단위</strong>
           <div className="numbers">
             <div><span>MRT</span><b style={{color:T.orange}}>{mrt.toFixed(3)}</b></div>
             <div><span>MRS(중간점)</span><b style={{color:T.green}}>{mrsNow.toFixed(3)}</b></div>
@@ -786,7 +786,7 @@ function MRTTab({phase,setPhase,ces,n,setN,qxInt,setQxInt,qyInt,setQyInt,lxFrac,
           {fullyEfficient && <b style={{color:T.yellow}}>MRT ≈ MRS — 효율조건에 근접 (허용오차 0.5%)</b>}
           <Trial key={[n,Wc,Hc].join("/")} x={Wc} y={Hc} c={consEq} ax={AX} box={box} max={qxMax}/>
           <details><summary>조정 방향 해설</summary>
-            {fullyEfficient?"두 접선이 거의 평행합니다.":prodDirection==="up"?"MRS > MRT입니다. 사과 생산을 조금 늘리면 소비자가 내놓을 의향이 있는 옷이 생산에 필요한 옷보다 많습니다.":"MRT > MRS입니다. 사과 생산을 조금 줄이면 소비자에게 보상하고도 옷이 남을 수 있습니다."}
+            {fullyEfficient?"두 접선이 거의 평행합니다.":prodDirection==="up"?"MRS > MRT입니다. X재 생산을 조금 늘리면 소비자가 내놓을 의향이 있는 Y재가 생산에 필요한 Y재보다 많습니다.":"MRT > MRS입니다. X재 생산을 조금 줄이면 소비자에게 보상하고도 Y재가 남을 수 있습니다."}
           </details>
         <details open={auto||gapHist.length>1}><summary>생산점 이동에 따른 |MRT − MRS| 변화</summary>
         <svg viewBox={`0 0 ${GGW} ${GGH}`} style={{ display: "block", width: "100%", maxWidth: 400, margin: "0 auto", height: "auto", background: "#0d1520", borderRadius: 8, border: `1px solid ${T.border}` }}>

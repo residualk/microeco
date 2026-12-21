@@ -868,6 +868,13 @@ def ppf_case(page,n,xmax,ymax,ces):
 
 def economy_lesson(page,ces):
     page.get_by_role("button",name="초기화").click()
+    def generic_goods():
+        body=page.locator("#root").inner_text()
+        assert "X재" in body and "Y재" in body
+        assert not any(word in body for word in ("사과","옷","벌")),body
+    generic_goods()
+    assert page.get_by_text("Qx (X재 생산량)",exact=True).is_visible()
+    assert page.get_by_text("Qy (Y재 생산량)",exact=True).is_visible()
     curves=page.locator(".ec-body2 path[visibility]")
     def revealed():
         return curves.evaluate_all("els=>els.map(e=>getComputedStyle(e).visibility==='visible')")
@@ -901,6 +908,7 @@ def economy_lesson(page,ces):
     base=info_pair(page.locator(".panel:visible"),"Qx,Qy")
     page.get_by_role("button",name=re.compile("^② 생산량")).click()
     assert info_pair(page.locator(".panel:visible"),"Qx,Qy")==base
+    generic_goods()
     page.get_by_text("교환 가능 영역",exact=True).click()
     assert page.locator("polygon").is_visible()
     page.get_by_text("계약곡선 위 C",exact=True).click()
@@ -912,6 +920,8 @@ def economy_lesson(page,ces):
     assert info_pair(page.locator(".panel:visible"),"Qx,Qy")==base
     for i in (0,1):
         page.locator(".trial button").nth(i).click()
+        generic_goods()
+        assert page.locator(".trial th").all_inner_texts()[1:3]==["X재","Y재"]
         rows=page.locator(".trial tbody tr").all()
         assert len(rows)==2
         totals=[0.,0.]
