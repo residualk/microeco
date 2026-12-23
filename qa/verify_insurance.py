@@ -291,8 +291,15 @@ with sync_playwright() as p:
         page.set_viewport_size(dict(width=width,height=height))
         for n in range(9):
             unit(n)
-            for step in page.locator('[data-step]').all():
+            guide=page.locator('header a[href*="insurance-market-guide.pdf"]')
+            assert guide.is_visible() and guide.get_attribute("target")=="_blank"
+            base=[2,3,5,6,7,8,9,11,12][n]
+            if n in (3,8): assert guide.get_attribute("href").endswith(f"#page={base}")
+            for j,step in enumerate(page.locator('[data-step]').all()):
                 step.click()
+                pg=base+int((n==1 and j>=3) or (n==6 and j>=2))
+                assert guide.get_attribute("href")==f"guides/insurance-market-guide.pdf#page={pg}"
+                assert (ROOT/guide.get_attribute("href").split("#")[0]).is_file()
                 assert page.locator('.graph svg').count()==1
                 assert not page.locator('.graph').evaluate("e=>/NaN|Infinity/.test(e.innerHTML)")
                 assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+2")

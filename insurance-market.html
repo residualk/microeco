@@ -279,6 +279,16 @@ const oldNav=document.querySelector('nav'),nav=document.createElement('nav'),tag
 oldNav.id='classic';nav.id='lessons';nav.setAttribute('aria-label','A-3 강의 순서')
 oldNav.before(nav);nav.innerHTML=names.map((v,j)=>'<button data-unit="'+j+'">'+('0'+(j+1))+' '+v+'</button>').join('')
 let toggle=document.createElement('button');document.querySelector('header .buttons').prepend(toggle)
+const guide=document.createElement('a')
+guide.target='_blank';guide.rel='noopener'
+guide.style.cssText='align-self:center;color:#00675f;background:white;border-radius:6px;padding:5px 8px;font-size:13px;font-weight:bold'
+toggle.after(guide)
+function guidePage(){
+ const page=[2,3,5,6,7,8,9,11,12][t]+Number(t===1&&states[t].step>=3||t===6&&states[t].step>=2)
+ guide.hidden=classic
+ guide.href='guides/insurance-market-guide.pdf#page='+page
+ guide.textContent='실습 설명서 PDF · '+page+'쪽'
+}
 const saved=Object.fromEntries(['compactToggle','student','csv','print'].map(k=>[k,$(k).onclick]))
 function oldHeading(){
  const h=$('module').querySelector('h2')
@@ -293,7 +303,7 @@ function oldHeading(){
 const isNew=()=>!classic&&t!==3&&t!==8
 function choose(j){
  if(j!==t){s.zoom=false;s.tan=j===1&&states[1].step>=3||j===4&&states[4].step===3}
- t=j;revealed=!student
+ t=j;revealed=!student;guidePage()
  oldNav.hidden=!classic;nav.hidden=classic
  document.body.classList.toggle('lesson',isNew())
  toggle.textContent=classic?'A-3 강의':'기존 강의 49사례'
@@ -455,6 +465,7 @@ function advance(n){
 }
 function drawDetached(){return render(true)}
 function render(detached=false){
+ if(!detached)guidePage()
  const d=compute(),{a,p,l,h,w,k,K,L,H,B,P,r,best,avg,m,i,N,base,nl,nh,profit,rp}=d,j=a.step
  let inputs='',rows='',note='',formula='',graph='',legend='',more='',out={},title='실험 결과'
  function value(n,v,c=ink,idx=-1){
