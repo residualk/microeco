@@ -43,8 +43,8 @@ try:
                 if slug=="insurance-market" and page.evaluate("typeof INSURANCE_V12!=='undefined'"):
                     assert parsed["headings"]==["핵심 질문","모듈별 강의 실험","다음 질문"]
                     mods=page.locator("#preview details.insurance-module")
-                    assert mods.count()==8 and parsed["answers"]==16
-                    for j in range(8):
+                    assert mods.count()==9 and parsed["answers"]==18
+                    for j in range(9):
                         m=mods.nth(j)
                         assert m.get_attribute("open") is None and m.locator("article").count()==2
                         m.locator("summary").first.click()
