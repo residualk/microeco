@@ -19,7 +19,70 @@ body.compact .graph-slot svg:not(.state-chart){max-height: min(36vh, 340px)}body
 @media(max-width:999px){body.compact .layout,body.compact.lecture .layout,body.embedded.compact .layout{grid-template-columns:minmax(0,1fr)}body.compact .controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}body.compact .controls>h3,body.compact .controls>.note,body.compact .preset-picker{grid-column:1/-1}body.compact .work-grid{grid-template-columns:minmax(0,1fr)}body.compact .graph-slot .state-chart,body.compact.lecture .graph-slot .state-chart{max-height:420px}body.compact .graph-slot svg:not(.state-chart){max-height:340px}body.compact .detail-slot svg{max-height:120px}}
 @media(max-width:440px){body.compact .controls{grid-template-columns:1fr}body.compact .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media print{body.compact{height:auto!important;overflow:visible!important;display:block!important}body.compact .layout{display:block!important}body.compact .graph-switch,.preset-picker,#compactToggle{display:none!important}body.compact .work-grid{display:block!important}body.compact .work-hidden{display:block!important}}
-</style></head><body><header><div><small>미시경제학 · 실험과 비교정태 분석</small><h1>보험시장의 경제학 <span class="tag">Interactive Lab · v1.1 · 8개 분석 모듈</span></h1></div><div class="buttons"><button id="compactToggle" aria-pressed="true">상세 보기</button><button id="lecture">강의 모드</button><button id="student">학생 탐구 모드</button><button id="fullscreen">전체 화면</button><button id="print">인쇄 / PDF</button><button id="csv">결과 CSV</button></div></header><nav role="tablist" aria-label="분석 모듈"><button role="tab" data-tab="utility" aria-selected="true">01 기대효용</button><button role="tab" data-tab="optimal" aria-selected="false">02 최적 보험계약</button><button role="tab" data-tab="risk" aria-selected="false">03 위험분산</button><button role="tab" data-tab="market" aria-selected="false">04 통합·분리계약</button><button role="tab" data-tab="exit" aria-selected="false">05 역선택·의무가입</button><button role="tab" data-tab="welfare" aria-selected="false">06 사회보험 후생</button><button role="tab" data-tab="product" aria-selected="false">07 상품개발</button><button role="tab" data-tab="moral" aria-selected="false">08 도덕적 해이</button></nav><main><section id="module"></section></main><footer>웹·오프라인 독립 실행형 · 공통 수리모형 기준서 v1.2 / 정규 강의 v5.0 / 중급 강의노트 v1.1 · 8개 분석 모듈 완성</footer>
+</style><style>
+#lessons[hidden],#classic[hidden],body.lesson footer,.a3 [hidden]{display:none!important}
+body.lesson #module{overflow:auto}
+.a3{font-size:15px;line-height:1.5;min-width:0}
+.compact .a3{font-size:14px}
+.lecture .a3{font-size:18px}
+.a3 .strip,.a3 .tools,.a3 .step,.a3 .numbers{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.a3 .strip{justify-content:space-between;margin-bottom:8px}
+.a3 .grid{display:grid;grid-template-columns:minmax(215px,1fr) minmax(0,2.25fr) minmax(248px,1.22fr);align-items:start;gap:10px}
+.a3 .box{background:#fff;border:1px solid #d4e1e0;border-radius:12px;padding:12px;min-width:0}
+.a3 .step{margin:0 0 9px}
+.a3 button[aria-pressed=true]{background:#155563;border-color:#155563;color:white}
+.a3 .field{margin:0 0 10px}
+.a3 label{display:flex;gap:5px;align-items:center;justify-content:space-between;font-size:.94em;font-weight:600;margin:0}
+.a3 input[type=number]{width:85px;padding:3px;border:1px solid #b7c9cc;border-radius:5px;text-align:right}
+.a3 input[type=range]{width:100%;margin:3px 0 0;accent-color:#007d73}
+.a3 input[type=checkbox]{width:auto;margin:0;accent-color:#007d73}
+.a3 .hint,.a3 .bounds{font-size:.86em;color:#526672}
+.a3 .bounds{display:flex;justify-content:space-between}
+.a3 svg{width:100%;max-height:565px;height:auto}
+.compact .a3 svg{max-height:425px}
+@media(min-width:1000px){body.compact:not(.embedded) .a3 svg{max-height:clamp(280px,calc(100dvh - 341px),560px)}body.compact:not(.embedded) .a3 .box{max-height:calc(100dvh - 205px);overflow:auto}}
+.a3 .stat{display:flex;justify-content:space-between;align-items:center;width:100%;gap:6px;flex-wrap:wrap;border:none;border-bottom:1px solid #e4ecec;border-radius:0;padding:7px 2px;font-weight:500;font-variant-numeric:tabular-nums}
+.a3 .stat strong{margin-left:auto}
+.a3 .read{margin-top:10px;border-left:3px solid #057c74;background:#edf7f5;padding:9px;word-break:keep-all}
+.a3 .tools{justify-content:center;font-size:.91em}
+.a3 .info{background:#e8f2f2;padding:8px;margin:8px 0;border-radius:7px}
+.a3 h3{color:#12565b}
+.a3 details{margin-top:10px}
+.a3 summary{cursor:pointer;font-weight:700}
+.a3 textarea{width:100%;font:inherit}
+.a3 .graph{text-align:center}
+.a3 .choices{display:flex;gap:5px;flex-wrap:wrap;margin:6px 0}
+@media(max-width:999px){.a3 .grid{grid-template-columns:215px minmax(0,1fr)}.a3 .results{grid-column:1/-1}.a3 .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}}
+@media(max-width:650px){.a3 .grid,.a3 .stats{display:block}.a3 .box{margin-bottom:7px;padding:9px}.a3 .field{margin-bottom:6px}.a3 .strip h2{font-size:1.15em}}
+@media print{#lessons,.a3 .tools,.a3 .step{display:none}.a3 .grid{display:block}.a3 .box{break-inside:avoid}}
+</style>
+<style>
+.compact .a3 .field{margin-bottom:5px}
+.compact .a3 .field input[type=range]{display:block}
+.compact .a3 .bounds{font-size:.77em}
+.compact .a3 .stat{padding:6px 3px}
+.a3 .box{scrollbar-width:thin}
+.a3 .box .tools{margin-bottom:4px}
+.a3 .grid>.box:first-child{display:flex;flex-direction:column}
+.a3 .grid>.box:first-child>label{justify-content:flex-start}
+</style>
+<style>
+@media(min-width:680px) and (max-width:999px){
+ body.lesson.compact .a3{font-size:13px}
+ body.lesson.compact #lessons{gap:3px;padding:4px}
+ body.lesson.compact #lessons button{font-size:12px;padding:5px}
+ .compact .a3 .grid{grid-template-columns:222px minmax(0,1fr);grid-template-rows:auto 1fr;gap:7px}
+ .compact .a3 .grid>.box:first-child{grid-row:1/3;max-height:593px;overflow:auto}
+ .compact .a3 .box{padding:8px}
+ .compact .a3 .results{grid-column:2;max-height:199px;overflow:auto}
+ .compact .a3 .stat{padding:3px 1px}
+ .compact .a3 .read{margin-top:4px;padding:5px}
+ .compact .a3 svg{max-height:328px}
+ .compact .a3 .field input[type=number]{width:72px}
+ .compact .a3 .choices button{padding:3px 5px}
+}
+</style>
+</head><body><header><div><small>미시경제학 · 실험과 비교정태 분석</small><h1>보험시장의 경제학 <span class="tag">Interactive Lab · v1.1 · 8개 분석 모듈</span></h1></div><div class="buttons"><button id="compactToggle" aria-pressed="true">상세 보기</button><button id="lecture">강의 모드</button><button id="student">학생 탐구 모드</button><button id="fullscreen">전체 화면</button><button id="print">인쇄 / PDF</button><button id="csv">결과 CSV</button></div></header><nav role="tablist" aria-label="분석 모듈"><button role="tab" data-tab="utility" aria-selected="true">01 기대효용</button><button role="tab" data-tab="optimal" aria-selected="false">02 최적 보험계약</button><button role="tab" data-tab="risk" aria-selected="false">03 위험분산</button><button role="tab" data-tab="market" aria-selected="false">04 통합·분리계약</button><button role="tab" data-tab="exit" aria-selected="false">05 역선택·의무가입</button><button role="tab" data-tab="welfare" aria-selected="false">06 사회보험 후생</button><button role="tab" data-tab="product" aria-selected="false">07 상품개발</button><button role="tab" data-tab="moral" aria-selected="false">08 도덕적 해이</button></nav><main><section id="module"></section></main><footer>웹·오프라인 독립 실행형 · 공통 수리모형 기준서 v1.2 / 정규 강의 v5.0 / 중급 강의노트 v1.1 · 8개 분석 모듈 완성</footer>
 <script>document.body.classList.add('compact');if(window.parent!==window)document.body.classList.add("embedded");</script><script>
 'use strict';
 const $=id=>document.getElementById(id), fmt=(x,d=2)=>Number.isFinite(x)?x.toLocaleString('ko-KR',{minimumFractionDigits:d,maximumFractionDigits:d}):'—', signed=(x,d=2)=>Number.isFinite(x)?(x>1e-8?'+':'')+fmt(Math.abs(x)<1e-8?0:x,d):'—', clamp=(v,a,b)=>Math.min(b,Math.max(a,v)), eps=1e-8, W=4000,D=3000,pL=.01,pH=.05,rho=.002;
@@ -180,7 +243,7 @@ function arrangeCompact(){
  grid.append(graph,details);result.append(grid);
 }
 let beforePrintCompact=false;
-function setCompact(on){document.body.classList.toggle('compact',on);$('compactToggle').setAttribute('aria-pressed',String(on));$('compactToggle').textContent=on?'상세 보기':'한 화면 보기';update()}
+function setCompact(on){if(document.body.classList.contains('lesson')){if(on!==document.body.classList.contains('compact'))$('compactToggle').click();return}document.body.classList.toggle('compact',on);$('compactToggle').setAttribute('aria-pressed',String(on));$('compactToggle').textContent=on?'상세 보기':'한 화면 보기';update()}
 $('compactToggle').onclick=()=>setCompact(!document.body.classList.contains('compact'));
 window.addEventListener('beforeprint',()=>{beforePrintCompact=document.body.classList.contains('compact');if(beforePrintCompact)setCompact(false)});
 window.addEventListener('afterprint',()=>{if(beforePrintCompact){beforePrintCompact=false;setCompact(true)}});
@@ -188,6 +251,341 @@ window.addEventListener('afterprint',()=>{if(beforePrintCompact){beforePrintComp
 function update(){const scrolls=[$('result').querySelector('.graph-slot'),$('result').querySelector('.detail-slot')].map(x=>x?x.scrollTop:0);if(active==='exit'){let max=state.exit.nl;state.exit.n=clamp(state.exit.n,0,max);$('n').max=$('nRange').max=max;$('n').value=$('nRange').value=state.exit.n;let limits=$('nRange').closest('.control').querySelector('.limits');if(limits)limits.lastElementChild.textContent=max;}if(active==='utility'||active==='optimal'){$('a').disabled=$('aRange').disabled=state[active].model!=='exp';}if(active==='welfare'){$('rp').disabled=$('rpRange').disabled=state.welfare.base==='full';}let locked=student&&!revealed;$('locked').classList.toggle('hidden',!locked);$('result').classList.toggle('hidden',locked);$('result').innerHTML=({product:prod,risk,welfare,utility,optimal,market,exit:exitMod,moral}[active])(state[active]);arrangeCompact();[$('result').querySelector('.graph-slot'),$('result').querySelector('.detail-slot')].forEach((x,i)=>{if(x)x.scrollTop=scrolls[i]});if(views[active]){for(const [id,key] of [['newMode','mode'],['newFocus','focus'],['newSpan','span'],['newStretch','stretch']])$(id).onchange=e=>{views[active][key]=e.target.value;update();$(id).focus({preventScroll:true});};$('newReset').onclick=()=>{Object.assign(views[active],{mode:'full',span:'auto',focus:'신규',stretch:'equal'});update();};}if(active==='product'){for(const [id,key] of [['stateViewMode','mode'],['stateFocus','focus'],['stateSpan','span'],['stateStretch','stretch']]){$(id).onchange=e=>{graphView[key]=e.target.value;update();$(id).focus({preventScroll:true});};}$('stateReset').onclick=()=>{Object.assign(graphView,{mode:'full',span:'auto',focus:'new',stretch:'equal'});update();$('stateReset').focus({preventScroll:true});};}}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{active=b.dataset.tab;revealed=!student;document.querySelectorAll('nav button').forEach(a=>a.setAttribute('aria-selected',String(a===b)));build()});$('lecture').onclick=()=>{document.body.classList.toggle('lecture');$('lecture').textContent=document.body.classList.contains('lecture')?'일반 글자 크기':'강의 모드'};$('student').onclick=()=>{student=!student;revealed=!student;$('student').textContent=student?'시연 모드로 복귀':'학생 탐구 모드';build()};$('fullscreen').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch(e){alert('브라우저 전체 화면은 F11 키로 실행할 수 있습니다.')}};$('print').onclick=()=>{if(student&&!revealed){alert('먼저 결과를 확인하세요.');return}window.print()};$('csv').onclick=()=>{if(student&&!revealed){alert('먼저 결과를 확인하세요.');return}let rows=exportRows.concat([['예측 및 해석',/^[=+@\-]/.test(prediction[active])?"'"+prediction[active]:prediction[active]]]);let csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(typeof v==='number'&&!Number.isFinite(v)?'':v).replace(/"/g,'""')+'"').join(',')).join('\r\n');let url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));let a=document.createElement('a');a.href=url;a.download='보험시장_'+active+'_실험결과.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};const initial=location.hash.slice(1);if(Object.hasOwn(meta,initial)){active=initial;document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===active)));}build();
 </script><script>
+/* A-3: the original eight modules remain available, including their CSV and presets. */
+(()=>{
+const names=['기대효용','상태별 소득','최적 보험계약','위험분산','통합계약','분리계약','사회보험','상품개발','도덕적 해이']
+const goals=['위험을 없애기 위해 얼마까지 지불할까?','같은 소득 조합에서도 사고확률에 따라 교환 의사가 달라질까?','공정가격보다 비싸면 보장을 얼마나 줄일까?','','평균 보험료로 손익을 맞춘 P는 경쟁에서 살아남을까?','두 유형이 스스로 다른 계약을 고르면 균형일까?','공동부담은 저위험자에게도 이익일까?','고객이 이동하면 보험회사의 이윤은 어떻게 달라질까?','']
+const steps=[['전체','손실 구간','CE 확대'],['무보험점','등기대소득선','부분보험','한 곡선 위 이동','두 유형 비교'],['보험예산선','최적점','보장별 CE'],[],['무보험','완전정보','통합 P','두 무차별곡선','경쟁 Q','이탈 후'],['완전정보','모방 유인','H의 무차별곡선','K 찾기','자기선택','경쟁 T'],['자발적 가입','의무가입','유형별 후생'],['통합 P 기준','분리 K·H 기준']]
+const green='#00786f',orange='#c45120',ink='#17384b',purple='#7246b6',grey='#82969d',blue='#2765a1'
+const W=6400,D=6000,sq=Math.sqrt,F=(v,d=1)=>Number.isFinite(v)?v.toLocaleString('ko-KR',{maximumFractionDigits:d}):'—',S=v=>(v>1e-7?'+':'')+F(Math.abs(v)<1e-7?0:v,2)
+const defaults=()=>({p:50,d:D,w:80,l:30,h:70,scale:125,ic:true,tan:false,zoom:false})
+const setup=[{step:1,focus:3},{step:0,i:3000,level:0,dx:0},{step:1,i:3000,r:200/3},{},{step:0,m:1800,i:4800},{step:0,i:1800,m:2200},{step:0,exit:40,c:0,full:false},{step:1,m:2200,i:6000,c:0},{}]
+let s=defaults(),states=structuredClone(setup),t=0,classic=false
+const oldNav=document.querySelector('nav'),nav=document.createElement('nav'),tag=document.querySelector('header .tag'),oldTag=tag.textContent
+oldNav.id='classic';nav.id='lessons';nav.setAttribute('aria-label','A-3 강의 순서')
+oldNav.before(nav);nav.innerHTML=names.map((v,j)=>'<button data-unit="'+j+'">'+('0'+(j+1))+' '+v+'</button>').join('')
+let toggle=document.createElement('button');document.querySelector('header .buttons').prepend(toggle)
+const saved=Object.fromEntries(['compactToggle','student','csv','print'].map(k=>[k,$(k).onclick]))
+const isNew=()=>!classic&&t!==3&&t!==8
+function choose(j){
+ if(j!==t){s.zoom=false;s.tan=j===1&&states[1].step>=3}
+ t=j;revealed=!student
+ oldNav.hidden=!classic;nav.hidden=classic
+ document.body.classList.toggle('lesson',isNew())
+ toggle.textContent=classic?'A-3 강의':'기존 강의 49사례'
+ tag.textContent=classic?oldTag:'A-3 · 9개 모듈'
+ nav.querySelectorAll('button').forEach((b,k)=>b.setAttribute('aria-selected',k===j))
+ if(!isNew()){
+  oldNav.querySelector('[data-tab="'+(classic?(Object.hasOwn(meta,initial)?initial:'utility'):t===3?'risk':'moral')+'"]').click()
+  if(!classic){$('module').querySelector('h2').textContent=(t===3?'04 ':'09 ')+names[t];nav.children[t].setAttribute('aria-selected','true')}
+  return
+ }
+ active='a3-'+j;prediction[active]??='';render()
+}
+toggle.onclick=()=>{classic=!classic;choose(t)}
+nav.onclick=e=>{if(e.target.dataset.unit!=null)choose(+e.target.dataset.unit)}
+$('student').onclick=()=>{if(!isNew()){saved.student();if(!classic)$('module').querySelector('h2').textContent=(t===3?'04 ':'09 ')+names[t];return}student=!student;revealed=!student;$('student').textContent=student?'시연 모드로 복귀':'학생 탐구 모드';render()}
+$('compactToggle').onclick=()=>{if(!isNew())return saved.compactToggle();let on=document.body.classList.toggle('compact');$('compactToggle').setAttribute('aria-pressed',on);$('compactToggle').textContent=on?'상세 보기':'한 화면 보기';render()}
+function contract(p,m,i,d=D){
+ const x=W-m,y=W-d+i-m
+ if(y<0||x<0)return {x,y,ce:NaN}
+ const eu=(1-p)*sq(x)+p*sq(y),ce=eu*eu,E=x+p*(y-x)
+ return {x,y,eu,ce,E,rp:E-ce}
+}
+function compute(){
+ const a=states[t],l=s.l/100,h=s.h/100,w=s.w/100,p=s.p/100,avg=D*(l*w+h*(1-w)),P=W-avg,H=W-D*h,L=W-D*l
+ const B=[l,h].map(q=>contract(q,0,0).ce)
+ let lo=0,hi=D
+ for(let j=0;j<60;j++){let n=(lo+hi)/2;if(contract(h,l*n,n).ce<H)lo=n;else hi=n}
+ const k=(lo+hi)/2,K=contract(l,l*k,k),rp=L-K.ce
+ const r=states[2].r/100,num=(p*(1-r))**2,den=((1-p)*r)**2
+ const best=clamp((W*num-(W-D)*den)/(r*num+(1-r)*den),0,D)
+ const base=t===4||t===7&&!a.step?[Math.max(B[0],P),Math.max(B[1],P)]:[K.ce,H]
+ const m=a.m??0,i=t===5?D:a.i??D
+ const N=[l,h].map(q=>contract(q,m,i)),nl=N[0].ce>base[0]+eps?s.w:0,nh=N[1].ce>base[1]+eps?100-s.w:0
+ const profit=nl+nh?m-i*(nl*l+nh*h)/(nl+nh)-(a.c||0):NaN
+ return {a,l,h,w,p,avg,P,H,L,B,k,K,rp,r,best,base,m,i,N,nl,nh,profit}
+}
+// Equal units in state space. Extend indifference curves only on their real domain.
+function chart(x0,x1,y0,y1,xname,yname,wide=false){
+ const width=wide?570:430,X=v=>70+width*(v-x0)/(x1-x0),Y=v=>464-430*(v-y0)/(y1-y0)
+ let body='',top='',marks=[]
+ const text=(x,y,v,c=ink,align='middle',size=15)=>'<text x="'+x+'" y="'+y+'" fill="'+c+'" font-size="'+size+'" text-anchor="'+align+'" stroke="white" stroke-width="3" paint-order="stroke">'+v+'</text>'
+ const path=(pts,c,weight=2,dash='',op=1)=>{let d='',pen=false;for(let [x,y] of pts){if(!Number.isFinite(x+y)){pen=false;continue}d+=(pen?'L':'M')+X(x).toFixed(2)+' '+Y(y).toFixed(2);pen=true}
+ body+='<path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="'+weight+'" stroke-dasharray="'+dash+'" opacity="'+op+'" stroke-linecap="round"/>'}
+ const line=(x,y,u,v,...args)=>path([[x,y],[u,v]],...args)
+ const curve=(fn,c,w,d)=>path(Array.from({length:601},(_,j)=>{let x=x0+(x1-x0)*j/600;return [x,fn(x)]}),c,w,d)
+ const dot=(x,y,n,c=ink)=>{
+  if(!(x>=x0-1e-6&&x<=x1+1e-6&&y>=y0-1e-6&&y<=y1+1e-6))return
+  let z=marks.find(q=>Math.hypot(q.x-X(x),q.y-Y(y))<3)
+  if(z){if(n&&!z.n.split('/').includes(n))z.n=[z.n,n].filter(Boolean).join('/');return}
+  marks.push({x:X(x),y:Y(y),n,c})
+ }
+ for(let j=0;j<=4;j++){
+  let x=x0+(x1-x0)*j/4,y=y0+(y1-y0)*j/4
+  line(x,y0,x,y1,'#dce6e8',1);line(x0,y,x1,y,'#dce6e8',1)
+  top+=text(X(x),485,F(x,x1-x0<10?3:1),ink,'middle',14)+text(63,Y(y)+4,F(y,y1-y0<10?3:1),ink,'end',14)
+ }
+ top+=text(6,18,yname,ink,'start')+text(width+79,512,xname,ink,'end')
+ function out(){
+  let used=marks.map(m=>[m.x,m.y,7])
+  for(let {x,y,n,c} of marks){
+   top+='<circle cx="'+x+'" cy="'+y+'" r="5.7" fill="'+c+'" stroke="white" stroke-width="1.7"/>'
+   if(!n)continue
+   let w=n.length*5+3
+   for(let [dx,dy] of [[1,-1],[-1,-1],[1,1],[-1,1],[0,-2],[0,2],[-2,0],[2,0],[-2,-2],[2,-2],[0,-3],[0,3]]){
+    let a=x+dx*(w+7),b=y+dy*15
+    if(a-w<55||a+w>width+99||b<29||b>461||used.some(([u,v,k])=>Math.abs(u-a)<k+w&&Math.abs(v-b)<16))continue
+    used.push([a,b,w]);top+=text(a,b+5,n,c,'middle',16);break
+   }
+  }
+  return '<svg role="img" aria-label="'+xname+' · '+yname+'" viewBox="0 0 '+(width+105)+' 520"><defs><clipPath id="frame"><rect x="70" y="34" width="'+width+'" height="430"/></clipPath></defs><g clip-path="url(#frame)">'+body+'</g>'+top+'</svg>'
+ }
+ return {line,curve,path,dot,out,text,X,Y,annotate:html=>top+=html}
+}
+function space(d){
+ const {a,l,h,p,P,H,L,k,K,N,base,r,best}=d,j=a.step
+ const max=W*s.scale/100,span=s.zoom?2200:max
+ let cx=W,cy=400
+ if(t===1){cx=d.point.x;cy=d.point.y}
+ if(t===2){let z=contract(p,r*a.i,a.i);cx=z.x;cy=z.y}
+ if(t===4&&j>=4||t===7||t===5&&j===5){cx=N[0].x;cy=N[0].y}
+ if(t===4&&j>=2&&j<4){cx=P;cy=P}
+ const x0=clamp(cx-span/2,0,max-span),y0=clamp(cy-span/2,0,max-span)
+ const g=chart(x0,x0+span,y0,y0+span,'건강 시 소득 y₂','질병 시 소득 y₁')
+ const {line,dot}=g, fair=(q,c)=>line(W,400,W-q*D,W-q*D,c,3.6)
+ function ic(q,ce,col,x,y){
+  if(!Number.isFinite(ce))return
+  if(s.tan&&x>0){let m=(1-q)/q*sq(y/x),z=span*.26/Math.hypot(1,m)
+   line(x-z,y+m*z,x+z,y-m*z,col===green?'#89bbb7':'#e2a685',1.9)}
+  if(!s.ic)return
+  let pts=[],ex
+  for(let m=0;m<=900;m++){
+   let u=sq(max)*m/900,v=(sq(ce)-(1-q)*u)/q;if(v<0)break
+   let X=u*u,Y=v*v,f=X>W||Y>X||X-Y>D
+   if(f!==ex&&pts.length){g.path(pts,col===green?'#469a91':'#d67a50',2.4,'5 5',ex ? .4 : 1);pts=pts.slice(-1)}
+   ex=f;pts.push([X,Y])
+  }
+  g.path(pts,col===green?'#469a91':'#d67a50',2.4,'5 5',ex ? .4 : 1)
+ }
+ line(0,0,max,max,grey,1.7,'7 6');dot(W,400,'B')
+ if(t===1){
+  let {x,y,ce}=d.point
+  if(j===1)line(0,d.level/p,d.level/(1-p),0,green,3.5)
+  if(j===2||j===3)ic(p,ce,green,x,y)
+  if(j===2||j===3)fair(p,green)
+  if(j===4){for(let [q,c] of [[l,green],[h,orange]]){ic(q,((1-q)*sq(x)+q*sq(y))**2,c,x,y);let E=(1-q)*x+q*y;line(0,E/q,E/(1-q),0,c,3.2)}}
+  if(j>=2&&(x!==W||y!==400))dot(x,y,j===3?'J':'A',purple)
+  if(j===1||j===2)dot(d.level,d.level,'F',green)
+ }else if(t===2){
+  let cur=contract(p,r*a.i,a.i),opt=contract(p,r*best,best)
+  if(j)ic(p,opt.ce,green,opt.x,opt.y)
+  fair(p,green);line(W,400,W-r*D,W-r*D,blue,2.7,r===p?'8 5':'')
+  dot(cur.x,cur.y,'A',purple);dot(W-r*D,W-r*D,'F',blue);if(j)dot(opt.x,opt.y,'★',green)
+ }else{
+  let pool=t===4||t===7&&!j
+  if(pool&&(j>=3||t===7)){ic(l,P,green,P,P);ic(h,P,orange,P,P)}
+  if(!pool&&(j>=2||t===7)){ic(h,H,orange,K.x,K.y);if(j>=4||t===7)ic(l,K.ce,green,K.x,K.y)}
+  if(t!==4||j){fair(l,green);fair(h,orange);dot(L,L,'L',green);dot(H,H,'H',orange)}
+  if(pool&&(j>=2||t===7)){fair(d.avg/D,purple);dot(P,P,'P',purple)}
+  if(!pool&&(j>=4||t===7))dot(K.x,K.y,'K',green)
+  if(t===5&&j===3)dot(W-l*a.i,400+(1-l)*a.i,'J',purple)
+  if(t===7||t===4&&j>=4||t===5&&j===5)dot(N[0].x,N[0].y,t===4?'Q':t===5?'T':'신규',ink)
+ }
+ return g.out()
+}
+function utility(a,p,b){
+ let {E,ce,eu}=b,v=W-s.d,margin=Math.max(1,E-ce)*.45
+ let left=a.step===0?0:a.step===1?Math.max(0,v-Math.max(10,s.d*.06)):Math.max(0,ce-margin)
+ let right=a.step===2?Math.min(W+margin,E+margin):W+(W-left)*.03
+ if(right-left<1){left=W-10;right=W+2}
+ let bottom=Math.min(sq(left),eu),top=sq(right),height=Math.max(.001,top-bottom)
+ let g=chart(left,right,Math.max(0,bottom-.08*height),top+.05*height,'소득 (만 원)','효용 U(y)',true)
+ const hot=i=>a.focus===i?4.5:1.7
+ g.curve(sq,green,3);g.line(v,sq(v),W,80,orange,2.6)
+ g.line(E,0,E,sq(E),blue,hot(0),'6 5');g.line(0,eu,E,eu,orange,hot(1),'6 5')
+ g.line(ce,0,ce,eu,green,hot(2),'5 5')
+ g.dot(E,eu,'EU',orange);g.dot(ce,eu,'CE',green);g.dot(E,sq(E),'U(E)',blue)
+ if(a.focus===1)g.line(left,eu,E,eu,orange,4,'6 5');if(a.step!==2){g.dot(W,80,'정상');g.dot(v,sq(v),'사고')}
+ let start=[E,E,ce,ce,E,ce][a.focus],end=a.focus>=4?W:E
+ if(a.focus>=3&&(a.step!==2||a.focus===3)){let y=bottom+.13*height;g.line(start,y,end,y,purple,4);for(let x of [start,end])g.line(x,y-height*.022,x,y+height*.022,purple,3)
+ g.annotate(g.text((g.X(start)+g.X(end))/2,g.Y(y)-12,F(end-start,3)+'만 원',purple))}
+ return g.out()
+}
+function drawDetached(){return render(true)}
+function render(detached=false){
+ const d=compute(),{a,p,l,h,w,k,K,L,H,B,P,r,best,avg,m,i,N,base,nl,nh,profit,rp}=d,j=a.step
+ let inputs='',rows='',note='',formula='',graph='',legend='',more='',out={},title='실험 결과'
+ function value(n,v,c=ink,idx=-1){
+  out[n]=v
+  let tag=idx<0?'div':'button'
+  rows+='<'+tag+' class="stat" '+(idx<0?'':'data-focus="'+idx+'" aria-pressed="'+(idx===a.focus)+'"')+'>'+n+'<strong style="color:'+(idx===a.focus?'white':c)+'">'+(typeof v==='number'?F(v,3):v)+'</strong></'+tag+'>'
+ }
+ function field(key,name,min,max,step=1){
+  let val=(key in s?s:a)[key],field=' data-key="'+key+'" aria-label="'+name+'" min="'+min+'" max="'+max+'" step="'+step+'"'
+  inputs+='<div class="field"><label>'+name+'<input type="number" '+field+' value="'+Number(val.toFixed(6))+'"></label><input type="range" '+field+' value="'+val+'"><div class="bounds"><span>'+F(min)+'</span><span>'+F(max)+'</span></div></div>'
+ }
+ function presets(key,items){inputs+='<div class="choices">'+items.map(([n,v])=>'<button data-key="'+key+'" data-val="'+v+'">'+n+'</button>').join('')+'</div>'}
+ function check(key,n,v){return '<label><input type="checkbox" data-key="'+key+'" '+(v?'checked':'')+'>'+n+'</label>'}
+ let plane=t===1||t===2&&j<2||[4,5,7].includes(t)
+ if(t<3&&!(t===1&&j===4))field('p','사고확률 (%)',t===1||t===2?1:0,t===1||t===2?99:100)
+ if(t>=4||t===1&&j===4){
+  if(t>=4){field('w','저위험자 비중 (%)',1,99)
+  presets('w',[50,80,85,90,99].map(n=>[n+'%',n]))}
+  field('l','저위험 확률 (%)',5,49);field('h','고위험 확률 (%)',50,95)
+ }
+ if(t===0){
+  field('d','사고손실액',0,6300,50);presets('d',[['작은 손실',500],['기본 손실',6000]])
+  let b=contract(p,0,0,s.d)
+  title='값을 선택해 그래프에서 확인'
+  ;[b.E,b.eu,b.ce,b.rp,p*s.d,W-b.ce].forEach((v,i)=>value(['기대소득 E','기대효용 EU','확실성등가 CE','위험프리미엄 RP','공정 완전보험료','최대지불보험료'][i],v,[blue,orange,green,purple,purple,purple][i],i))
+  graph=utility(a,p,b)
+  legend='청록 곡선은 효용함수 · 주황 선분은 두 상태를 잇는 선'
+  note=['EU 점의 가로 좌표가 기대소득입니다.','두 상태를 잇는 선 위에서 기대소득에 대응하는 높이입니다.','EU와 같은 효용을 주는 확실한 소득입니다.','CE에서 E까지의 거리가 위험을 없애기 위해 더 낼 금액입니다.','E에서 초기소득까지의 거리는 기대손실입니다.','CE에서 초기소득까지의 거리는 공정보험료와 위험프리미엄의 합입니다.'][a.focus]
+  formula='E = 6,400 − pD　·　EU = (1−p)80 + p√(6,400−D)　·　CE = EU²　·　RP = E−CE. 손실이 작으면 실제 격차도 작아집니다. CE 확대에서는 축 범위가 달라집니다.'
+ }else if(t===1){
+  let e=W-p*D,pt=contract(p,0,0)
+  if(j===1){field('level','기대소득 변화',-300,300,10);presets('level',[['B를 통과',0]])}
+  d.level=e+(j===1?a.level:0)
+  if(j===2||j===4){field('i','보험금 I',0,D,50);presets('i',[['무보험',0],['부분',3000],['완전',6000]])
+   let q=j===4 ? .5 : p;pt=contract(q,q*a.i,a.i)
+   value('보험료 M',q*a.i)
+  }
+  if(j===3){
+   field('dx','B → 확실성등가 (%)',0,100)
+   let x=W+(pt.ce-W)*a.dx/100,y=((pt.eu-(1-p)*sq(x))/p)**2
+   pt={x,y,ce:pt.ce,E:(1-p)*x+p*y}
+  }
+  d.point=pt
+  const slope=q=>-(1-q)/q*sq(pt.y/pt.x)
+  if(j!==1){value('건강 시 소득',pt.x);value('질병 시 소득',pt.y)}
+  if(j===4){value('저위험 IC 기울기',slope(l),green);value('고위험 IC 기울기',slope(h),orange);value('저위험 CE',contract(l,.5*a.i,a.i).ce);value('고위험 CE',contract(h,.5*a.i,a.i).ce)}
+  else{value('기대소득',j===1?d.level:pt.E);if(j!==1)value('확실성등가',pt.ce);if(j)value('등기대소득선 기울기',-(1-p)/p);if(j>=2)value('무차별곡선 기울기',slope(p),green)}
+  note=['B에서는 건강할 때 6,400, 질병 시 400입니다. 대각선 위에서는 두 상태의 소득이 같습니다.','기대소득을 바꾸면 평행이동합니다. 변화량을 0에 두고 p를 바꾸면 B를 중심으로 회전합니다. F는 같은 기대소득의 확실한 점입니다.','M=pI이면 기대소득이 일정하고 보장을 늘릴수록 CE가 커집니다. F에서는 두 기울기가 같습니다.','J는 B와 같은 효용을 유지합니다. 건강 시 소득을 줄일수록 접선이 가팔라집니다. J는 가상 소득 조합입니다.','보험료율을 50%로 고정했습니다. 같은 점에서 고위험자는 질병 시 소득을 더 중시하므로 접선이 완만합니다.'][j]
+  formula='x = W−M, y = W−D−M+I. 등기대소득선 y = [E−(1−p)x]/p. MRS = (1−p)√(y/x)/p이며 접선 기울기는 −MRS입니다.'
+ }else if(t===2){
+  field('r','보험료율 (%)',1,99,.01);presets('r',[['공정가격',s.p],['2/3',200/3],['90%',90]])
+  field('i','보험금 I',0,D,1);presets('i',[['최적점으로',best]])
+  let cur=contract(p,r*a.i,a.i),opt=contract(p,r*best,best)
+  value('현재 보험료',r*a.i);value('현재 기대소득',cur.E);value('현재 CE',cur.ce);value('무보험 CE',contract(p,0,0).ce);value('완전보험 CE',W-r*D)
+  if(j){value('최적 보험금',best,green);value('최적 CE',opt.ce,green)}
+  if(j===2){let g=chart(0,D,Math.max(0,Math.min(contract(p,0,0).ce,W-r*D)-100),opt.ce+100,'보험금 I','확실성등가',true);g.curve(v=>contract(p,r*v,v).ce,green,3);g.dot(best,opt.ce,'★',green);g.dot(a.i,cur.ce,'A',purple);graph=g.out()}
+  note='A는 현재 선택, F는 완전보험입니다. '+(j?(best<.001?'보험료율이 높아 미가입이 최적입니다.':best>D-.001?'완전보험이 최적입니다.':'보장 확대의 편익과 비용이 일치하는 부분보험이 최적입니다.'):'파란 보험예산선과 청록 등기대소득선을 비교하세요.')
+  formula='보험료율 r에서 M=rI, E=W−pD+(p−r)I. 내부해는 y/x=[p(1−r)/((1−p)r)]²을 만족합니다. 보험금 범위는 0~6,000입니다.'
+ }
+ else if(t===6){
+  if(j===0){field('exit','이탈 요청 인원',0,s.w);presets('exit',[['이탈 없음',0],['전원 이탈',s.w]])}
+  if(j===2){field('c','추가 운영비용',0,600);inputs+=check('full','완전정보 L·H와 비교',a.full)}
+  let R=a.full?0:rp,delta=(h-l)*D,dl=R-(1-w)*delta-a.c,dh=w*delta-a.c
+  if(j<2){
+   let n=j?0:a.exit,price=v=>D*((s.w-v)*l+(100-s.w)*h)/(100-v)
+   let g=chart(0,s.w,0,D,'저위험 이탈 요청 인원','잔류자 평균 기대보험금',true)
+   g.curve(price,orange,3);g.line(0,avg,s.w,avg,green,3);g.dot(a.exit,price(n),j?'의무':'자발',purple);graph=g.out()
+   value('이탈 요청',a.exit);value('실제 이탈',n);value('잔류 인원',100-n);value('기존 공동보험료',avg);value('잔류자 평균 기대보험금',price(n));value('가입자당 기대이윤',avg-price(n))
+   note='주황은 자발적 이탈, 청록은 의무가입입니다. '+(j?'의무가입은 위험집단 구성을 유지합니다.':'이탈 요청은 주어진 시나리오입니다. 이탈 속도를 예측하지 않습니다.')
+  }else{
+   let g=chart(0,100,-delta-a.c,delta,'저위험자 비중 (%)','확실성등가 변화',true)
+   g.line(0,0,100,0,grey);g.line(0,R-delta-a.c,100,R-a.c,green,3);g.line(0,-a.c,100,delta-a.c,orange,3);g.line(s.w,-delta-a.c,s.w,delta,purple,2,'5 4');g.dot(s.w,dl,'저',green);g.dot(s.w,dh,'고',orange);graph=g.out()
+   value('공동보험료',avg+a.c);value('잔존 위험 제거 편익',R);value('공동부담 증가',avg-l*D);value('추가 비용',a.c);value('저위험 ΔCE',dl,green);value('고위험 ΔCE',dh,orange)
+   const threshold=100*(1+(a.c-R)/delta)
+   value('저위험 개선 조건',threshold>=100?'개선 불가':F(threshold,2)+'% 초과')
+   note=(a.full?'완전정보 L·H':'분리계약 후보 K·H')+' 대비 '+(dl>eps&&dh>eps?'두 유형 모두 개선됩니다. 이때 K·H를 경쟁균형으로 해석할 수 없습니다.':'두 유형 모두의 엄격한 개선은 성립하지 않습니다.')
+  }
+  formula='표준급여는 완전보장, 보험료는 평균 기대보험금에 추가 비용을 더합니다. 저위험 ΔCE = 잔존 RP − (평균확률−저위험 확률)D − 비용. 고위험 ΔCE = (고위험 확률−평균확률)D − 비용.'
+ }else{
+  let pool=t===4||t===7&&!j,enter=t===7||t===4&&j>=4||t===5&&j===5
+  if(enter){
+   if(t!==5)field('i','경쟁 보험금 I',0,D,10)
+   field('m','경쟁 보험료 M',0,Math.min(W,400+i),1)
+   if(t===7){field('c','가입자당 비용',0,600);presets('case',[['Q 예시',0],['T 예시',1]])}
+   if(t===5)presets('m',[['T 기본값',2200]])
+  }
+  if(t===5&&j===3){
+   field('i','저위험 계약 보험금',0,D,1);presets('i',[['K 경계 찾기',k]])
+   let low=contract(l,l*a.i,a.i),high=contract(h,l*a.i,a.i)
+   value('J 보험료',l*a.i);value('저위험 J − H',low.ce-H,green);value('고위험 J − H',high.ce-H,orange)
+   note=high.ce>H+eps?'고위험자가 J로 이동합니다. 보험금을 줄여 보세요.':high.ce<H-eps?'고위험자는 H를 선택합니다. 보장을 더 늘릴 여지가 있습니다.':'고위험자가 J와 H에 무차별합니다. 이 경계가 K입니다.'
+  }else if(enter){
+   value('기존 저위험 CE',base[0]);value('신규 저위험 CE',N[0].ce,green);value('기존 고위험 CE',base[1]);value('신규 고위험 CE',N[1].ce,orange)
+   value('신규 가입 저 / 고',nl+'명 / '+nh+'명');value('가입자당 이윤',profit);value('총 기대이윤',nl+nh?(nl+nh)*profit:0)
+   if(t===4&&j===5){
+    let u=B[0]<=P+eps?s.w-nl:0,v=B[1]<=P+eps?100-s.w-nh:0
+    value('P 잔류 인원',u+v);value('P 잔류자당 이윤',u+v?avg-D*(u*l+v*h)/(u+v):NaN)
+   }
+   note=(pool&&B[0]>P+eps?'저위험자는 처음부터 P보다 무보험을 선호합니다. ':'')+(!(nl+nh)?'진입 상품을 엄격히 선호하는 사람이 없습니다.':profit>eps?'신규 상품이 흑자입니다. 기존 계약은 이 진입을 견디지 못합니다.':'이 상품의 흑자 진입은 실패합니다. 다른 상품의 가능성은 남습니다.')
+  }else if(pool){
+   value('무보험 저위험 CE',B[0],green);value('무보험 고위험 CE',B[1],orange)
+   if(j){value('L 완전보험 소득',L);value('H 완전보험 소득',H)}
+   if(j>=2){value('공동보험료',avg);value('P 확실성등가',P);value('저위험 P − 무보험',P-B[0])}
+   note=['같은 B에서도 위험유형별 기대효용이 다릅니다.','L과 H는 위험유형을 알 때의 공정 완전보험입니다.','공동보험료를 두 유형 모두 받아들일지 확인하세요.','P에서 고위험자의 접선이 더 완만합니다. 보장을 줄이고 보험료를 낮춘 Q를 시험하세요.'][j]
+  }else{
+   value('L 소득',L);value('H 소득',H);if(j)value('고위험 L − H',L-H)
+   if(j>=4){value('K 보험금',k);value('K 보험료',l*k);value('저위험 K − H',K.ce-H,green);value('고위험 K − H',contract(h,l*k,k).ce-H,orange)}
+   note=['완전정보에서는 각 유형에 공정한 완전보험을 제공합니다.','유형을 숨길 수 있으면 고위험자도 L을 선호합니다.','H와 같은 효용을 주는 주황 곡선이 저위험 손익분기선을 만나는 지점을 찾으세요.','','무차별인 고위험자는 H에 남습니다. 자기선택이 가능해도 경쟁상품 T의 진입을 확인해야 합니다.'][j]
+  }
+  formula='B는 무보험, L·H는 유형별 완전보험입니다. '+(pool?'P는 평균확률로 가격을 매긴 완전보험입니다.':'K는 고위험자가 H와 무차별한 저위험 손익분기 계약입니다.')+' 기존 최선에는 무보험도 포함합니다. 같은 CE면 이동하지 않습니다. 기대이윤은 실제 가입자 기준 보험료 − 평균 기대보험금 − 비용입니다.'
+ }
+ if(plane){
+  graph=space(d)
+  legend=(t===1&&j===0?'B 무보험':t===1&&j<4?'청록 · 개인':t===2?'청록 · 등기대소득선　파랑 · 보험예산선':'청록 · 저위험　주황 · 고위험')+'　회색 대각선 · 완전보장'
+  more=check('ic','무차별곡선',s.ic)+check('tan','접선',s.tan)+check('zoom','확대',s.zoom)
+  field('scale','축 상한 (% W)',100,130,5)
+ }
+ exportRows=[['항목','값'],['강의',names[t]],['단계',steps[t][j]],['초기소득',W],['손실',t===0?s.d:D],...Object.entries({...s,...a}).filter(([key])=>key!=='d'),...Object.entries(out)]
+ const locked=student&&!revealed
+ const dest=detached?document.createElement('div'):$('module')
+ dest.innerHTML='<div class="a3"><div class="strip"><h2>'+goals[t]+'</h2><button id="reset">이 탭 초기화</button></div><div class="step">'+steps[t].map((v,n)=>'<button data-step="'+n+'" aria-pressed="'+(n===j)+'">'+v+'</button>').join('')+'</div><div class="grid"><div class="box"><h3>실험 조건 · 만 원</h3><div class="hint">U(y) = √y　·　초기소득 6,400'+(t?'　·　손실 6,000':'')+'</div>'+inputs+(student?'<label for="prediction">예측 및 해석</label><textarea id="prediction" rows="3"></textarea><button id="show">'+(locked?'결과 확인':'결과 숨기기')+'</button>':'')+'</div>'+(locked?'<p>예측을 적고 결과를 확인하세요.</p>':'<div class="box graph"><div class="tools">'+more+'</div>'+graph+'<div class="hint">'+legend+'</div></div><div class="box results"><h3>'+title+'</h3><div class="stats">'+rows+'</div><div class="read">'+note+'</div></div>')+'</div>'+(!locked?'<details '+(document.body.classList.contains('compact')?'':'open')+'><summary>계산과 해석</summary><p>'+formula+'</p>'+(plane?'<p>진한 실선은 등기대소득선 또는 예산선, 짧은 파선은 무차별곡선, 연한 실선은 접선입니다. 연장 구간은 흐리게 표시합니다.</p>':'')+'</details>':'')+'</div>'
+ if(detached)return dest
+ if(student){$('prediction').value=prediction[active];$('prediction').oninput=e=>prediction[active]=e.target.value;$('show').onclick=()=>{revealed=!revealed;render()}}
+ $('reset').onclick=()=>{states[t]={...setup[t]};for(let k of ['ic','tan','zoom','scale',...(t<3?['p','d',...(t===1?['l','h']:[])]:['l','h','w'])])s[k]=defaults()[k];states[6].exit=Math.min(s.w,states[6].exit);prediction[active]='';revealed=!student;render()}
+}
+function set(key,v){
+ let a=states[t]
+ if(key==='case')Object.assign(a,v?{step:1,i:D,m:2200}:{step:0,i:4800,m:1800})
+ else (key in s?s:a)[key]=v
+ states[6].exit=Math.min(s.w,states[6].exit)
+ for(let z of [states[4],states[7]])z.m=Math.min(z.m,400+z.i)
+}
+$('module').addEventListener('click',e=>{
+ if(!isNew())return
+ const b=e.target.closest('button');if(!b)return
+ const {step,focus,key,val}=b.dataset
+ if(step!=null){states[t].step=+step;s.zoom=false;if(t===0&&+step===2&&states[t].focus>=4)states[t].focus=3;if(t===1){s.tan=+step>=3;if(+step===4)states[t].i=0}}
+ else if(focus!=null){states[t].focus=+focus;if(+focus>=4&&states[t].step===2)states[t].step=1}
+ else if(key)set(key,+val)
+ else return
+ render()
+})
+$('module').addEventListener('input',e=>{
+ const input=e.target,key=input.dataset.key
+ if(!isNew()||!key)return
+ if(input.type==='checkbox'){set(key,input.checked);render();return}
+ if(input.value===""||!input.validity.valid)return
+ set(key,+input.value)
+ // Retain the live slider / editor while drawing its dependent values.
+ let el=document.querySelector('.a3')
+ let holder=$('module')
+ const scroll=holder.scrollTop
+ const result=drawDetached()
+ for(const q of ['.graph','.results'])if(el.querySelector(q))el.querySelector(q).replaceWith(result.querySelector(q))
+ for(const node of el.querySelectorAll('input[data-key]')){
+  if(node===input||node.type==='checkbox')continue
+  let copy=result.querySelector('input[type="'+node.type+'"][data-key="'+node.dataset.key+'"]')
+  node.max=copy.max;node.value=copy.value
+ }
+ el.querySelectorAll('[data-val]').forEach((b,i)=>b.dataset.val=result.querySelectorAll('[data-val]')[i].dataset.val)
+ el.querySelectorAll('.bounds').forEach((b,i)=>b.innerHTML=result.querySelectorAll('.bounds')[i].innerHTML)
+ holder.scrollTop=scroll
+})
+$('module').addEventListener('change',e=>{
+ const z=e.target
+ if(isNew()&&z.type==='number'&&z.dataset.key&&(z.value===''||!z.validity.valid))render()
+})
+classic=Object.hasOwn(meta,initial)||location.hash==='#legacy'
+choose(0)
+})()
+</script>
+<script>
 /* GitHub Pages / 블로그 iframe 연계: 본문 높이만 전달. 입력값이나 학생 기록은 전송하지 않음. */
 (function(){
   if(window.parent===window)return;

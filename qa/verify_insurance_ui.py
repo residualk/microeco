@@ -30,20 +30,20 @@ try:
             errors=[]
             page.on("pageerror",lambda e:errors.append(str(e)))
             if embed:
-                page.goto(url+"/insurance-market.html")
+                page.goto(url+"/insurance-market.html#legacy")
                 page.set_content("""<style>body{margin:0}iframe{display:block;width:100%;border:0}</style><script>
                   window.heights=[];window.addEventListener('message',e=>{
                     const f=document.querySelector('iframe');
                     if(f&&e.source===f.contentWindow&&e.origin===location.origin&&e.data?.type==='econviz-height'&&Number.isFinite(e.data.h)&&e.data.h>0){
                       heights.push(e.data.h);f.style.height=e.data.h+'px';
                     }
-                  });</script><iframe src="/insurance-market.html" style="height:800px"></iframe>""")
+                  });</script><iframe src="/insurance-market.html#legacy" style="height:800px"></iframe>""")
                 ctx=page.frame_locator("iframe")
                 ctx.locator("#module h2").wait_for()
                 # FrameLocator exposes locators; use the actual Frame for evaluate.
                 ctx=page.frames[-1]
             else:
-                page.goto(url+"/insurance-market.html")
+                page.goto(url+"/insurance-market.html#legacy")
                 ctx=page
             for tab in tabs:
                 result={"viewport":label,"module":tab,"flags":[]}

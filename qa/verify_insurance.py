@@ -124,6 +124,7 @@ with sync_playwright() as p:
     errors=[]
     page.on("pageerror",lambda e:errors.append(str(e)))
     page.goto((ROOT/"insurance-market.html").as_uri())
+    page.get_by_role("button",name="기존 강의 49사례").click()
     tabs={"utility":5,"optimal":5,"risk":4,"market":9,"exit":6,"welfare":4,"product":12,"moral":4}
     for tab,count in tabs.items():
         page.locator(f'[data-tab="{tab}"]').click()
@@ -215,10 +216,62 @@ with sync_playwright() as p:
         except Exception as e: result.update(status="fail",error=str(e))
         finally: fresh.close()
         results.append(result)
+    # New default course: test the actual CSV, not an alternate calculation API.
+    page.goto((ROOT/"insurance-market.html").as_uri())
+    page.reload()
+    page.set_default_timeout(5000)
+    def unit(n,step=None):
+        page.locator(f'[data-unit="{n}"]').click()
+        if step is not None: page.locator(f'[data-step="{step}"]').click()
+    def setting(key,value):
+        page.locator(f'input[type=number][data-key="{key}"]').fill(str(value))
+    def eq(key,value):
+        near(exported(page)[key],value)
+    unit(0)
+    eq("기대소득 E",3400);eq("기대효용 EU",50);eq("확실성등가 CE",2500);eq("위험프리미엄 RP",900)
+    setting("d",0);eq("위험프리미엄 RP",0)
+    page.locator("#reset").click()
+    unit(1,4)
+    eq("저위험 IC 기울기",-7/12);eq("고위험 IC 기울기",-3/28)
+    setting("i",6000);eq("저위험 CE",3400);eq("고위험 CE",3400)
+    unit(2,1);eq("최적 보험금",2400)
+    setting("r",50);eq("최적 보험금",6000)
+    unit(4,5);eq("가입자당 이윤",360);eq("P 잔류자당 이윤",-1920)
+    unit(5,4)
+    k=float(exported(page)["K 보험금"])
+    near((.3*math.sqrt(6400-.3*k)+.7*math.sqrt(400+.7*k))**2,2200)
+    unit(5,5);eq("가입자당 이윤",-80)
+    setting("w",85);eq("가입자당 이윤",40)
+    unit(6,0);eq("실제 이탈",40)
+    unit(6,1);eq("실제 이탈",0)
+    unit(6,2)
+    eq("저위험 ΔCE",4240-(.7*math.sqrt(6400-.3*k)+.3*math.sqrt(400+.7*k))**2)
+    eq("고위험 ΔCE",2040)
+    unit(7);eq("가입자당 이윤",40)
+    setting("c",60);eq("가입자당 이윤",-20)
+    page.locator("#student").click()
+    assert not page.locator(".results").count()
+    page.locator("#prediction").fill("A3")
+    page.locator("#show").click()
+    assert exported(page)["예측 및 해석"]=="A3"
+    real_download(page)
+    page.locator("#student").click()
+    for width,height in [(1366,768),(1440,900),(760,850),(390,844)]:
+        page.set_viewport_size(dict(width=width,height=height))
+        for n in range(9):
+            unit(n)
+            for step in page.locator('[data-step]').all():
+                step.click()
+                assert page.locator('.graph svg').count()==1
+                assert not page.locator('.graph').evaluate("e=>/NaN|Infinity/.test(e.innerHTML)")
+                assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+2")
+            page.screenshot(path=str(OUT/f"a3-{width}-{n}.png"))
+    assert not errors,errors
+    results.append({"case":"A3 course, numeric, CSV and responsive checks","status":"pass"})
     browser.close()
 results.append({"case":"browser errors","status":"fail" if errors else "pass","errors":errors})
 (OUT/"insurance-report.json").write_text(json.dumps(results,ensure_ascii=False,indent=2),encoding="utf-8")
 print(json.dumps(results,ensure_ascii=False,indent=2))
 failed=sum(x["status"]=="fail" for x in results)
 print(f"INSURANCE QA: {len(results)} cases, {failed} failed.")
-raise SystemExit(bool(failed) or len(results)!=69)
+raise SystemExit(bool(failed) or len(results)!=70)
