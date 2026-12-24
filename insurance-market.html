@@ -272,8 +272,8 @@ const prompts=[
 const steps=[['전체','손실 구간','CE 확대'],['무보험점','등기대소득선','부분보험','한 곡선 위 이동','두 유형 비교'],['보험예산선','최적점','보장별 CE'],[],['무보험','완전정보','통합 P','두 무차별곡선','경쟁 Q','이탈 후'],['완전정보','모방 유인','H의 무차별곡선','K 찾기','자기선택','경쟁 T'],['자발적 가입','의무가입','저위험자 손익','유형별 후생'],['통합 P 기준','분리 K·H 기준']]
 const green='#00786f',orange='#c45120',ink='#17384b',purple='#7246b6',grey='#82969d',blue='#2765a1'
 const W=6400,D=6000,sq=Math.sqrt,F=(v,d=1)=>Number.isFinite(v)?v.toLocaleString('ko-KR',{maximumFractionDigits:d}):'—',S=v=>(v>1e-7?'+':'')+F(Math.abs(v)<1e-7?0:v,2)
-const defaults=()=>({p:50,d:D,w:80,l:30,h:70,scale:125,ic:true,tan:false,zoom:false})
-const setup=[{step:1,focus:3},{step:0,i:3000,level:0,dx:0,both:0},{step:0,i:3000,r:200/3},{},{step:0,m:1800,i:4800},{step:0,i:6000,m:2200},{step:0,exit:40,c:0,full:false},{step:1,m:2200,i:6000,c:0},{}]
+const defaults=()=>({p:50,d:D,w:80,l:30,h:70,scale:125,coords:true,ic:true,tan:false,zoom:false})
+const setup=[{step:1,focus:3},{step:0,i:3000,level:0,dx:0,both:0},{step:0,i:3000,r:200/3},{},{step:0,m:1800,i:4800},{step:0,i:6000,m:2200},{step:0,exit:40,c:0,full:false,incomes:false,compare:false,cm:0,ci:0},{step:1,m:2200,i:6000,c:0},{}]
 let s=defaults(),states=structuredClone(setup),t=0,classic=false
 const oldNav=document.querySelector('nav'),nav=document.createElement('nav'),tag=document.querySelector('header .tag'),oldTag=tag.textContent
 oldNav.id='classic';nav.id='lessons';nav.setAttribute('aria-label','A-3 강의 순서')
@@ -341,27 +341,72 @@ function compute(){
  return {a,l,h,w,p,avg,P,H,L,B,k,K,rp,r,best,base,m,i,N,nl,nh,profit}
 }
 // Equal units in state space. Extend indifference curves only on their real domain.
-function chart(x0,x1,y0,y1,xname,yname,wide=false,categorical=false){
+const coordinateLesson=()=>[1,2,4,5,6,7].includes(t)
+const canPick=()=>t===7||t===4&&states[4].step>=4||t===6&&states[6].step>=2&&states[6].incomes
+function chart(x0,x1,y0,y1,xname,yname,wide=false,categorical=false,stateAxes=false){
  const width=wide?570:430,X=v=>70+width*(v-x0)/(x1-x0),Y=v=>464-430*(v-y0)/(y1-y0)
  let body='',top='',marks=[]
- const text=(x,y,v,c=ink,align='middle',size=15)=>'<text x="'+x+'" y="'+y+'" fill="'+c+'" font-size="'+size+'" text-anchor="'+align+'" stroke="white" stroke-width="3" paint-order="stroke">'+v+'</text>'
+ const text=(x,y,v,c=ink,align='middle',size=15)=>'<text '+(stateAxes?'style="fill:'+c+'" ':'')+'x="'+x+'" y="'+y+'" fill="'+c+'" font-size="'+size+'" text-anchor="'+align+'" stroke="white" stroke-width="3" paint-order="stroke">'+v+'</text>'
  const path=(pts,c,weight=2,dash='',op=1)=>{let d='',pen=false;for(let [x,y] of pts){if(!Number.isFinite(x+y)){pen=false;continue}d+=(pen?'L':'M')+X(x).toFixed(2)+' '+Y(y).toFixed(2);pen=true}
  body+='<path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="'+weight+'" stroke-dasharray="'+dash+'" opacity="'+op+'" stroke-linecap="round"/>'}
  const line=(x,y,u,v,...args)=>path([[x,y],[u,v]],...args)
  const curve=(fn,c,w,d)=>path(Array.from({length:601},(_,j)=>{let x=x0+(x1-x0)*j/600;return [x,fn(x)]}),c,w,d)
  const dot=(x,y,n,c=ink)=>{
   if(!(x>=x0-1e-6&&x<=x1+1e-6&&y>=y0-1e-6&&y<=y1+1e-6))return
+  if(stateAxes&&s.coords)points.push({x,y,c})
   let z=marks.find(q=>Math.hypot(q.x-X(x),q.y-Y(y))<3)
   if(z){if(n&&!z.n.split('/').includes(n))z.n=[z.n,n].filter(Boolean).join('/');return}
   marks.push({x:X(x),y:Y(y),n,c})
  }
- for(let j=0;j<=4;j++){
+ const points=[]
+ let grid=''
+ if(stateAxes){
+  const step=wide?1500:s.zoom?500:2000, margin=!wide&&s.zoom?200:0.001
+  for(let x=(Math.floor(x0/step)+1)*step;x<x1-margin;x+=step)line(x,y0,x,y1,'#e7edef',1)
+  if(wide)for(let j=1;j<4;j++){const v=y0+(y1-y0)*j/4;line(x0,v,x1,v,'#e7edef',1)}
+  else for(let y=(Math.floor(y0/step)+1)*step;y<y1-margin;y+=step)line(x0,y,x1,y,'#e7edef',1)
+  line(x0,y0,x1,y0,'#9aaeb5',1.2);line(x0,y0,x0,y1,'#9aaeb5',1.2)
+  grid=body;body=''
+ }else for(let j=0;j<=4;j++){
   let x=x0+(x1-x0)*j/4,y=y0+(y1-y0)*j/4
   line(x,y0,x,y1,'#dce6e8',1);if(!categorical)line(x0,y,x1,y,'#dce6e8',1)
   top+=text(X(x),485,F(x,x1-x0<10?3:1),ink,'middle',14)+(categorical?'':text(63,Y(y)+4,F(y,y1-y0<10?3:1),ink,'end',14))
  }
+ function axisLabels(axis,min,max,project){
+  const horiz=axis==='x', gap=horiz?55:21
+  const labels=[]
+  for(const p of points){
+   if(horiz&&!wide&&Math.abs(p.x-p.y)<1e-6)continue
+   const pos=project(p[axis]),val=F(p[axis],0)
+   if(horiz)line(p.x,y0,p.x,p.y,'#aab5bd',1.55,'1 4')
+   else line(x0,p.y,p.x,p.y,'#aab5bd',1.55,'1 4')
+   if(!labels.some(q=>q.val===val))labels.push({pos,val,c:p.c})
+  }
+  // Preserve axis order and connect shifted labels to their exact ticks.
+  labels.sort((a,b)=>a.pos-b.pos)
+  let edge=horiz?70:35
+  for(const q of labels){q.at=Math.max(edge,q.pos);edge=q.at+gap}
+  edge=horiz?70+width:464
+  for(const q of labels.slice().reverse()){q.at=Math.min(q.at,edge);edge=q.at-gap}
+  const tick=wide&&!horiz?Math.min(1000,Math.ceil((max-min)/300)*50):1000
+  for(let v=Math.ceil(min/tick)*tick;v<=max;v+=tick){
+   const u=project(v)
+   if(labels.some(q=>Math.abs(q.at-u)<gap))continue
+   top+=horiz?text(u,489,F(v),'#8599a2','middle',13):text(56,u+4,F(v),'#8599a2','end',13)
+  }
+  for(const {pos,at,val,c} of labels){
+   const lead=horiz?'M'+pos+' 464 L'+at+' 474':'M70 '+pos+' L57 '+at
+   top+='<g class="coord-'+axis+'" font-weight="700"><path d="'+lead+'" stroke="'+c+'" stroke-width="1.3"/>'
+   top+=(horiz?text(at,489,val,c,'middle',16):text(55,at+5,val,c,'end',16))+'</g>'
+  }
+ }
  top+=text(6,18,yname,ink,'start')+text(width+79,512,xname,ink,'end')
  function out(){
+  if(stateAxes){
+   const curves=body;body=''
+   axisLabels('x',x0,x1,X);axisLabels('y',y0,y1,Y)
+   body=grid+body+curves
+  }
   let used=marks.map(m=>[m.x,m.y,7])
   for(let {x,y,n,c} of marks){
    top+='<circle cx="'+x+'" cy="'+y+'" r="5.7" fill="'+c+'" stroke="white" stroke-width="1.7"/>'
@@ -369,7 +414,7 @@ function chart(x0,x1,y0,y1,xname,yname,wide=false,categorical=false){
    let w=n.length*5+3
    for(let [dx,dy] of [[1,-1],[-1,-1],[1,1],[-1,1],[0,-2],[0,2],[-2,0],[2,0],[-2,-2],[2,-2],[0,-3],[0,3]]){
     let a=x+dx*(w+7),b=y+dy*15
-    if(a-w<55||a+w>width+99||b<29||b>461||used.some(([u,v,k])=>Math.abs(u-a)<k+w&&Math.abs(v-b)<16))continue
+    if(a-w<(stateAxes?72:55)||a+w>width+99||b<29||b>461||used.some(([u,v,k])=>Math.abs(u-a)<k+w&&Math.abs(v-b)<16))continue
     used.push([a,b,w]);top+=text(a,b+5,n,c,'middle',16);break
    }
   }
@@ -382,12 +427,13 @@ function space(d){
  const max=W*s.scale/100,span=s.zoom?2200:max
  let cx=W,cy=400
  if(t===1){cx=d.point.x;cy=d.point.y}
+ if(t===6){cx=cy=P-a.c}
  if(t===2){let z=contract(p,r*a.i,a.i);cx=z.x;cy=z.y}
  if(t===5&&j===3){cx=W-l*a.i;cy=400+(1-l)*a.i}
  if(t===4&&j>=4||t===7||t===5&&j===5){cx=N[0].x;cy=N[0].y}
  if(t===4&&j>=2&&j<4){cx=P;cy=P}
  const x0=clamp(cx-span/2,0,max-span),y0=clamp(cy-span/2,0,max-span)
- const g=chart(x0,x0+span,y0,y0+span,'건강 시 소득 y₂','질병 시 소득 y₁')
+ const g=chart(x0,x0+span,y0,y0+span,'건강 시 소득 y₂','질병 시 소득 y₁',false,false,coordinateLesson())
  const {line,dot}=g, fair=(q,c)=>line(W,400,W-q*D,W-q*D,c,3.6)
  function ic(q,ce,col,x,y){
   if(!Number.isFinite(ce))return
@@ -406,13 +452,27 @@ function space(d){
  line(0,0,max,max,grey,1.7,'7 6');dot(W,400,'B')
  if(t===1){
   let {x,y,ce}=d.point
-  if(j===1)line(0,d.level/p,d.level/(1-p),0,green,3.5)
+  if(j===1){
+   const ref=W-p*D
+   if(a.level!==0)line(0,ref/p,ref/(1-p),0,'#91a4ac',2,'9 5')
+   line(0,d.level/p,d.level/(1-p),0,green,3.5)
+  }
   if(j===2||j===3)ic(p,ce,green,x,y)
   if(j===2)fair(p,green)
   if(j===4){for(let [q,c] of [[l,green],[h,orange]])ic(q,((1-q)*sq(x)+q*sq(y))**2,c,x,y)}
-  if(j===2&&a.i>0){line(W,400,x,400,grey,1.5,'3 5');line(x,400,x,y,grey,1.5,'3 5')}
+  if(!s.coords&&j===2&&a.i>0){line(W,400,x,400,grey,1.5,'3 5');line(x,400,x,y,grey,1.5,'3 5')}
   if(j>=2&&(x!==W||y!==400))dot(x,y,j===3?'J':'A',purple)
   if(j===1||j===2)dot(d.level,d.level,j===1&&a.level!==0?'E':'F',green)
+ }else if(t===6){
+  const social=P-a.c
+  fair(h,orange);fair(l,green)
+  dot(H,H,'H',orange);dot(L,L,'L',green)
+  if(!a.full)dot(K.x,K.y,'K',green)
+  ic(l,a.full?L:K.ce,green,a.full?L:K.x,a.full?L:K.y)
+  ic(h,H,orange,H,H)
+  line(W,400,social,social,purple,2.8)
+  dot(social,social,a.c?'P′':'P',purple)
+  if(a.compare)dot(W-a.cm,W-D-a.cm+a.ci,'C',blue)
  }else if(t===2){
   let cur=contract(p,r*a.i,a.i),opt=contract(p,r*best,best)
   if(j)ic(p,opt.ce,green,opt.x,opt.y)
@@ -430,7 +490,8 @@ function space(d){
   if(t===4&&j===4)line(P,P,N[0].x,N[0].y,ink,1.7,'3 4')
   if(t===7||t===4&&j>=4||t===5&&j===5)dot(N[0].x,N[0].y,t===4?'Q':t===5?'T':'신규',ink)
  }
- return g.out()
+ const svg=g.out()
+ return canPick()?svg.replace('<svg ','<svg data-pick="'+[x0,y0,span].join(',')+'" style="cursor:crosshair" '):svg
 }
 function utility(a,p,b){
  let {E,ce,eu}=b,v=W-s.d,margin=Math.max(1,E-ce)*.45
@@ -461,6 +522,7 @@ function advance(n){
  }
  if(t===4)s.tan=n===3
  if(t===5)s.tan=false
+ if(t===6&&n<2)states[6].incomes=false
  if(n!==before){revealed=!student;active='a3-'+t+'-'+n;prediction[active]??=''}
 }
 function drawDetached(){return render(true)}
@@ -497,7 +559,7 @@ function render(detached=false){
   formula='E = 6,400 − pD　·　EU = (1−p)80 + p√(6,400−D)　·　CE = EU²　·　RP = E−CE. 손실이 작으면 실제 격차도 작아집니다. CE 확대에서는 축 범위가 달라집니다.'
  }else if(t===1){
   let e=W-p*D,pt=contract(p,0,0)
-  if(j===1){field('level','기대소득 변화',-300,300,10);presets('level',[['B를 통과',0]])}
+  if(j===1){field('level','기대소득 변화 (B 대비)',-300,300,10);presets('level',[['B를 통과',0]])}
   d.level=e+(j===1?a.level:0)
   if(j===2||j===4){field('i','보험금 I',0,D,50);presets('i',[['무보험',0],['부분',3000],['완전',6000]])
    let q=j===4 ? .5 : p;pt=contract(q,q*a.i,a.i)
@@ -512,11 +574,15 @@ function render(detached=false){
   const slope=q=>-(1-q)/q*sq(pt.y/pt.x)
   if(j!==1){value('건강 시 소득',pt.x);value('질병 시 소득',pt.y)}
   if(j===4){value('저위험 IC 기울기',slope(l),green);value('고위험 IC 기울기',slope(h),orange);value('저위험 CE',contract(l,.5*a.i,a.i).ce);value('고위험 CE',contract(h,.5*a.i,a.i).ce)}
-  else{value('기대소득',j===1?d.level:pt.E);if(j!==1)value('확실성등가',pt.ce);if(j===1||j===2)value('등기대소득선 기울기',-(1-p)/p);if(j>=2)value('무차별곡선 기울기',slope(p),green)}
+  else{if(j===1)value('B의 기대소득',e,grey);value('기대소득',j===1?d.level:pt.E);if(j!==1)value('확실성등가',pt.ce);if(j===1||j===2)value('등기대소득선 기울기',-(1-p)/p);if(j>=2)value('무차별곡선 기울기',slope(p),green)}
   note=['B에서는 건강할 때 6,400, 질병 시 400입니다. 대각선 위에서는 두 상태의 소득이 같습니다.','기대소득을 바꾸면 평행이동합니다. 변화량을 0에 두고 p를 바꾸면 B를 중심으로 회전합니다. F는 같은 기대소득의 확실한 점입니다.','M=pI이면 기대소득이 일정하고 보장을 늘릴수록 CE가 커집니다. F에서는 두 기울기가 같습니다.','J는 B와 같은 효용을 유지합니다. 건강 시 소득을 줄일수록 접선이 가팔라집니다. J는 가상 소득 조합입니다.','보험료율을 50%로 고정했습니다. 같은 점에서 고위험자는 질병 시 소득을 더 중시하므로 접선이 완만합니다.'][j]
   if(j===1&&a.level!==0)note='기대소득을 바꾸면 직선이 평행이동합니다. E는 변경한 기대소득을 두 상태에서 확실히 받는 점입니다. B를 통과하려면 변화량을 0으로 돌리세요.'
   if(j===3)note='B와 J의 CE는 '+F(pt.ce)+'로 같습니다. J에서 건강 시 소득 1만 원을 포기하면 효용을 유지하는 데 질병 시 소득 약 '+F(-slope(p),3)+'만 원이 필요합니다.'
   if(j===4)note='보험료율을 50%로 고정했습니다. 건강 시 소득 1만 원을 포기할 때 필요한 질병 시 소득 증가는 저위험 '+F(-slope(l),3)+'만 원, 고위험 '+F(-slope(h),3)+'만 원입니다. 이는 해당 점의 한계 교환비율입니다.'
+  if(j===1){
+   title='B와 선택한 선 비교'
+   note=a.level===0?'현재 선은 B를 지납니다. 사고확률을 바꾸면 B를 중심으로 회전합니다.':'B는 그대로입니다. 선택한 선의 기대소득은 B보다 '+F(Math.abs(a.level))+'만 원 '+(a.level>0?'높습니다.':'낮습니다.')+' 이 선은 보험료가 공정할 때 B에서 출발하는 보험계약 경로와 다릅니다.'
+  }
   formula='x = W−M, y = W−D−M+I. 등기대소득선 y = [E−(1−p)x]/p. MRS = (1−p)√(y/x)/p이며 접선 기울기는 −MRS입니다.'
  }else if(t===2){
   field('r','보험료율 (%)',1,99,.01);presets('r',[['공정가격',s.p],['2/3',200/3],['90%',90]])
@@ -524,19 +590,25 @@ function render(detached=false){
   let cur=contract(p,r*a.i,a.i),opt=contract(p,r*best,best)
   value('현재 보험료',r*a.i);value('현재 기대소득',cur.E);value('현재 CE',cur.ce);value('무보험 CE',contract(p,0,0).ce);value('완전보험 CE',W-r*D)
   if(j){value('최적 보험금',best,green);value('최적 CE',opt.ce,green)}
-  if(j===2){let g=chart(0,D,Math.max(0,Math.min(contract(p,0,0).ce,W-r*D)-100),opt.ce+100,'보험금 I','확실성등가',true);g.curve(v=>contract(p,r*v,v).ce,green,3);g.dot(best,opt.ce,'★',green);g.dot(a.i,cur.ce,'A',purple);graph=g.out()}
+  if(j===2){let g=chart(0,D,Math.max(0,Math.min(contract(p,0,0).ce,W-r*D)-100),opt.ce+100,'보험금 I','확실성등가',true,false,true);more=check('coords','좌표 표시',s.coords);g.curve(v=>contract(p,r*v,v).ce,green,3);g.dot(best,opt.ce,'★',green);g.dot(a.i,cur.ce,'A',purple);graph=g.out()}
   note='A는 현재 선택, F는 완전보험입니다. '+(j?(best<.001?'보험료율이 높아 미가입이 최적입니다.':best>D-.001?'완전보험이 최적입니다.':'보장 확대의 편익과 비용이 일치하는 부분보험이 최적입니다.'):'파란 보험예산선과 청록 등기대소득선을 비교하세요.')
   formula='보험료율 r에서 M=rI, E=W−pD+(p−r)I. 내부해는 y/x=[p(1−r)/((1−p)r)]²을 만족합니다. 보험금 범위는 0~6,000입니다.'
  }
  else if(t===6){
   if(j<2){field('exit','이탈 요청 인원',0,s.w);presets('exit',[['이탈 없음',0],['전원 이탈',s.w],['Q 사례로',-1]])}
   if(j>=2){field('c','추가 운영비용',0,600);inputs+=check('full','완전정보 L·H와 비교',a.full)}
+  title=j<2?'통합 P · 가입자 구성과 비용':'의무가입 P와 '+(a.full?'L·H':'K·H')+'의 후생 비교'
+  if(j>=2){
+   more=check('incomes','소득 평면에서 비교',a.incomes)
+   plane=a.incomes
+  }
   let R=a.full?0:rp,delta=(h-l)*D,dl=R-(1-w)*delta-a.c,dh=w*delta-a.c
   if(j<2){
+   legend='통합계약 P에서 출발합니다. 의무가입 후 ‘저위험자 손익’에서 분리계약과 비교하세요.'
    let n=j?0:a.exit,price=v=>D*((s.w-v)*l+(100-s.w)*h)/(100-v)
    let g=chart(0,s.w,0,D,'저위험 이탈 요청 인원','잔류자 평균 기대보험금',true)
    g.curve(price,orange,3);g.line(0,avg,s.w,avg,green,3);g.dot(a.exit,price(n),j?'의무':'자발',purple);graph=g.out()
-   value('이탈 요청',a.exit);value('실제 이탈',n);value('잔류 인원',100-n);value('기존 공동보험료',avg);value('잔류자 평균 기대보험금',price(n));value('가입자당 기대이윤',avg-price(n))
+   value('통합 P 소득',P,purple);value('이탈 요청',a.exit);value('실제 이탈',n);value('잔류 인원',100-n);value('기존 공동보험료',avg);value('잔류자 평균 기대보험금',price(n));value('가입자당 기대이윤',avg-price(n))
    note='주황은 자발적 이탈, 청록은 의무가입입니다. '+(j?'의무가입은 위험집단 구성을 유지합니다.':'이탈 요청은 주어진 시나리오입니다. 이탈 속도를 예측하지 않습니다.')
    if(a.fromQ===false)note='지금의 Q는 P에서 저위험자만 옮기는 조건을 충족하지 않습니다. 이탈 요청을 직접 조절해 보세요.'
    if(a.fromQ)note='05의 Q로 저위험자 '+s.w+'명이 이동하려는 상황입니다. '+(j?'의무가입으로 실제 이탈은 없습니다.':'고위험자만 남아 평균 비용이 '+F(h*D)+'만 원으로 상승합니다.')
@@ -558,16 +630,21 @@ function render(detached=false){
    let cut=100*(1+(a.c-R)/delta)
    if(cut>0&&cut<100){g.line(cut,-delta-a.c,cut,delta,grey,1.7,'5 4');g.dot(cut,0,'경계',grey)}
    g.line(0,0,100,0,grey);g.line(0,R-delta-a.c,100,R-a.c,green,3);g.line(0,-a.c,100,delta-a.c,orange,3);g.line(s.w,-delta-a.c,s.w,delta,purple,2,'5 4');g.dot(s.w,dl,'저',green);g.dot(s.w,dh,'고',orange);graph=g.out()
-   value('공동보험료',avg+a.c);value('잔존 위험 제거 편익',R);value('공동부담 증가',avg-l*D);value('추가 비용',a.c);value('저위험 ΔCE',dl,green);value('고위험 ΔCE',dh,orange)
+   value('사회보험 CE',P-a.c,purple);value('공동보험료',avg+a.c);value('잔존 위험 제거 편익',R);value('공동부담 증가',avg-l*D);value('추가 비용',a.c);value('저위험 ΔCE',dl,green);value('고위험 ΔCE',dh,orange)
    const threshold=100*(1+(a.c-R)/delta)
    value('저위험 개선 조건',threshold>=100?'개선 불가':F(threshold,2)+'% 초과')
    note=(a.full?'완전정보 L·H':'분리계약 후보 K·H')+' 대비 '+(dl>eps&&dh>eps?'두 유형 모두 개선됩니다. 이때 K·H를 경쟁균형으로 해석할 수 없습니다.':'두 유형 모두의 엄격한 개선은 성립하지 않습니다.')
   }
+  if(j>=2){
+   legend='의무가입 후 두 유형의 소득은 모두 '+F(P-a.c)+'만 원입니다. 비교 기준은 '+(a.full?'완전정보 L·H':'분리계약 후보 K·H')+'입니다.'
+   if(j===3)note+=' 08에서는 자발적으로 가입하는 사람만 계산합니다.'
+  }
   formula='표준급여는 완전보장, 보험료는 평균 기대보험금에 추가 비용을 더합니다. 저위험 ΔCE = 잔존 RP − (평균확률−저위험 확률)D − 비용. 고위험 ΔCE = (고위험 확률−평균확률)D − 비용.'
  }else{
   let pool=t===4||t===7&&!j,enter=t===7||t===4&&j>=4||t===5&&j===5
+  if(t===7)title='민간보험 · 자발적 가입과 이윤'
   if(enter){
-   if(t!==5)field('i','경쟁 보험금 I',0,D,10)
+   if(t!==5)field('i','경쟁 보험금 I',0,D,1)
    field('m','경쟁 보험료 M',0,Math.min(W,400+i),1)
    if(t===7){field('c','가입자당 비용',0,600);presets('case',[['Q 예시',0],['T 예시',1]])}
    if(t===5)presets('m',[['T 기본값',2200]])
@@ -606,9 +683,26 @@ function render(detached=false){
  if(plane){
   graph=space(d)
   legend=(t===1&&j===0?'B 무보험':t===1&&j<4?'청록 · 개인':t===2?'청록 · 등기대소득선　파랑 · 보험예산선':'청록 · 저위험　주황 · 고위험')+'　회색 대각선 · 완전보장'
-  let hasIC=t===1&&j>=2||t===2&&j===1||t===4&&j>=3||t===5&&j>=2||t===7
-  more=(hasIC?check('ic','무차별곡선',s.ic)+check('tan','접선',s.tan):'')+check('zoom','확대',s.zoom)
-  field('scale','축 상한 (% W)',100,130,5)
+  let hasIC=t===1&&j>=2||t===2&&j===1||t===4&&j>=3||t===5&&j>=2||t===6||t===7
+  if(t===1&&j===1&&a.level!==0)legend='회색 파선 · B의 기대소득　청록 실선 · 선택한 기대소득'
+  if(t===6)legend='의무가입 '+(a.c?'P′ (비용 포함)':'P')+'와 '+(a.full?'L·H':'K·H')+' 비교 · 보라색 점이 기존 무차별곡선보다 위이면 개선'
+  if(canPick())formula+=' 그래프의 건강 시 소득 x와 질병 시 소득 y로부터 보험료 M = 6,400 − x, 보험금 I = 6,000 + y − x를 구합니다. 클릭한 값은 만 원 단위로 반올림하며 대각선 바로 근처는 완전보장으로 맞춥니다.'
+  if(t===6){
+   const ref=a.c?'P′':'P'
+   legend='<span role="status" data-pick-hint>완전보장선 위나 아래를 클릭해 비교계약 C를 정하세요. 의무가입 '+ref+'는 유지됩니다.</span>'
+   if(a.compare){
+    field('cm','C 보험료 M',0,W-D+a.ci)
+    field('ci','C 보험금 I',0,D)
+    presets('clearC',[['비교계약 지우기',1]])
+    const dcL=contract(l,a.cm,a.ci).ce-(P-a.c),dcH=contract(h,a.cm,a.ci).ce-(P-a.c)
+    legend+='<div class="read" data-comparison>확실성등가 차이 (C − '+ref+')　저위험 '+S(dcL)+' · 고위험 '+S(dcH)+'만 원</div>'
+    out['C 보험료']=a.cm;out['C 보험금']=a.ci
+    out['저위험 C − 사회보험']=dcL;out['고위험 C − 사회보험']=dcH
+   }
+   note+=' 오른쪽 ΔCE는 의무가입과 기존 계약의 차이입니다. C는 가상의 비교용 계약입니다.'
+  }else if(canPick())legend='<span role="status" data-pick-hint>그래프를 클릭하면 '+(t===4?'Q':'신규 상품')+'의 보험료와 보험금이 바뀝니다. 완전보장선 위 또는 아래를 선택하세요.</span>'
+  more+=(coordinateLesson()?check('coords','좌표 표시',s.coords):'')+(hasIC?check('ic','무차별곡선',s.ic)+check('tan','접선',s.tan):'')+check('zoom','확대',s.zoom)
+  if(t!==6)field('scale','축 상한 (% W)',100,130,5)
  }
  exportRows=[['항목','값'],['강의',names[t]],['단계',steps[t][j]],['초기소득',W],['손실',t===0?s.d:D],...Object.entries({...s,...a}).filter(([key])=>key!=='d'),...Object.entries(out)]
  const locked=student&&!revealed
@@ -618,11 +712,12 @@ function render(detached=false){
  dest.innerHTML='<div class="a3"><div class="strip"><h2>'+prompts[t][j]+'</h2><div class="choices"><button id="reset">이 탭 초기화</button>'+buttons+'</div></div><div class="step">'+steps[t].map((v,n)=>'<button data-step="'+n+'" aria-pressed="'+(n===j)+'">'+v+'</button>').join('')+'</div><div class="grid"><div class="box"><h3>실험 조건 · 만 원</h3><div class="hint">U(y) = √y　·　초기소득 6,400'+(t?'　·　손실 6,000':'')+'</div>'+inputs+(student?'<label for="prediction">예측 및 해석</label><textarea id="prediction" rows="3"></textarea><button id="show">'+(locked?'결과 확인':'결과 숨기기')+'</button>':'')+'</div>'+(locked?'<p>예측을 적고 결과를 확인하세요.</p>':'<div class="box graph"><div class="tools">'+more+'</div>'+graph+'<div class="hint">'+legend+'</div></div><div class="box results"><h3>'+title+'</h3><div class="stats">'+rows+'</div><div class="read">'+note+'</div></div>')+'</div>'+(!locked?'<details '+(document.body.classList.contains('compact')?'':'open')+'><summary>계산과 해석</summary><p>'+formula+'</p>'+(plane?'<p>진한 실선은 등기대소득선 또는 예산선, 짧은 파선은 무차별곡선, 연한 실선은 접선입니다. 연장 구간은 흐리게 표시합니다.</p>':'')+'</details>':'')+'</div>'
  if(detached)return dest
  if(student){$('prediction').value=prediction[active];$('prediction').oninput=e=>prediction[active]=e.target.value;$('show').onclick=()=>{revealed=!revealed;render()}}
- $('reset').onclick=()=>{states[t]={...setup[t]};for(let k of ['ic','tan','zoom','scale',...(t<3?['p','d',...(t===1?['l','h']:[])]:['l','h','w'])])s[k]=defaults()[k];states[6].exit=Math.min(s.w,states[6].exit);for(const k in prediction)if(k.startsWith('a3-'+t+'-'))prediction[k]='';active='a3-'+t+'-'+states[t].step;revealed=!student;render()}
+ $('reset').onclick=()=>{states[t]={...setup[t]};for(let k of ['coords','ic','tan','zoom','scale',...(t<3?['p','d',...(t===1?['l','h']:[])]:['l','h','w'])])s[k]=defaults()[k];states[6].exit=Math.min(s.w,states[6].exit);for(const k in prediction)if(k.startsWith('a3-'+t+'-'))prediction[k]='';active='a3-'+t+'-'+states[t].step;revealed=!student;render()}
 }
 function set(key,v){
  let a=states[t]
  if(['exit','l','h','w','i','m'].includes(key))states[6].fromQ=null
+ if(key==='clearC'){a.compare=false;a.cm=0;a.ci=0;return}
  if(key==='exit'&&v===-1){
   const q=states[4],l=s.l/100,h=s.h/100,P=W-(l*s.w+h*(100-s.w))*D/100
   const moves=p=>contract(p,q.m,q.i).ce>Math.max(P,contract(p,0,0).ce)+eps
@@ -631,10 +726,33 @@ function set(key,v){
  }else if(key==='case'){advance(v);Object.assign(a,v?{i:D,m:2200}:{i:4800,m:1800})}
  else (key in s?s:a)[key]=v
  states[6].exit=Math.min(s.w,states[6].exit)
+ if(t===6)a.cm=Math.min(a.cm,W-D+a.ci)
  for(let z of [states[4],states[7]])z.m=Math.min(z.m,400+z.i)
 }
 $('module').addEventListener('click',e=>{
  if(!isNew())return
+ const svg=e.target.closest('svg[data-pick]')
+ if(svg&&canPick()){
+  const matrix=svg.getScreenCTM()
+  if(!matrix)return
+  const point=new DOMPoint(e.clientX,e.clientY).matrixTransform(matrix.inverse())
+  const [x0,y0,span]=svg.dataset.pick.split(',').map(Number)
+  const u=(point.x-70)/430,v=(464-point.y)/430
+  if(u<0||u>1||v<0||v>1)return
+  const x=x0+span*u,y=y0+span*v
+  // A narrow hit band lets a click land on a boundary at any screen scale.
+  const tol=3*span/(430*Math.hypot(matrix.a,matrix.b))
+  if(x>W+tol||y>x+tol||x-y>D+tol){
+   svg.closest('.graph').querySelector('[data-pick-hint]').textContent='계약을 유지했습니다. 건강 시 소득은 6,400 이하, 두 소득의 차이(건강 − 질병)는 0~6,000이어야 합니다.'
+   return
+  }
+  const m=clamp(Math.round(W-x),0,W)
+  const i=Math.abs(x-y)<=tol?D:clamp(Math.round(D+y-x),Math.max(0,m-(W-D)),D)
+  if(t===6)Object.assign(states[6],{compare:true,ci:i,cm:m})
+  else{set('i',i);set('m',m)}
+  render()
+  return
+ }
  const b=e.target.closest('button');if(!b)return
  const {step,focus,key,val}=b.dataset
  if(b.dataset.stepNext!=null||b.dataset.stepBack!=null){advance(+(b.dataset.stepNext??b.dataset.stepBack));render();return}

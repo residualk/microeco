@@ -287,6 +287,96 @@ with sync_playwright() as p:
     assert exported(page)["예측 및 해석"]=="A3"
     real_download(page)
     page.locator("#student").click()
+    # The comparison line differs from the no-insurance expected income.
+    unit(1,1)
+    setting('p',42);setting('level',-180)
+    eq('B의 기대소득',3880);eq('기대소득',3700)
+    page.get_by_text('B를 통과',exact=True).click()
+    eq('기대소득',3880)
+    page.locator('#reset').click()
+    unit(2,1)
+    page.locator('#reset').click()
+    unit(2,1)
+    assert '4,800' in page.locator('.coord-x text').all_text_contents()
+    assert '1,200' in page.locator('.coord-y text').all_text_contents()
+    unit(2,2)
+    assert '2,400' in page.locator('.coord-x text').all_text_contents()
+    assert '2,700' in page.locator('.coord-y text').all_text_contents()
+    unit(6)
+    page.locator('#reset').click()
+    unit(6,2)
+    page.get_by_text('소득 평면에서 비교',exact=True).click()
+    assert '4,120' in page.locator('.coord-y text').all_text_contents()
+    assert 'K' in page.locator('.graph svg text').all_text_contents()
+    eq('사회보험 CE',4120)
+    unit(6,3);setting('w',85);eq('사회보험 CE',4240)
+    assert float(exported(page)['저위험 ΔCE'])>0
+    page.locator('input[data-key=full]').check()
+    eq('저위험 ΔCE',-360)
+    page.locator('#reset').click()
+    def pick(x,y):
+        svg=page.locator('svg[data-pick]')
+        svg.scroll_into_view_if_needed()
+        px,py=svg.evaluate("""(el,xy)=>{
+            const [a,b,w]=el.dataset.pick.split(',').map(Number)
+            const z=new DOMPoint(70+430*(xy[0]-a)/w,464-430*(xy[1]-b)/w).matrixTransform(el.getScreenCTM())
+            return [z.x,z.y]
+        }""",[x,y])
+        page.mouse.click(px,py)
+    def amounts():
+        return [int(page.locator(f'input[type=number][data-key="{v}"]').input_value()) for v in ('m','i')]
+    unit(6);page.locator('#reset').click();unit(6,2)
+    page.get_by_text('소득 평면에서 비교',exact=True).click()
+    for step in (2,3):
+        unit(6,step)
+        baseline=exported(page)
+        pick(4600,3400)
+        assert abs(float(exported(page)['C 보험료'])-1800)<60
+        setting('ci',4800);setting('cm',1800)
+        eq('저위험 C − 사회보험',(.7*math.sqrt(4600)+.3*math.sqrt(3400))**2-4120)
+        eq('고위험 C − 사회보험',(.3*math.sqrt(4600)+.7*math.sqrt(3400))**2-4120)
+        page.locator('.graph').get_by_text('확대',exact=True).click()
+        pick(4200,4200);eq('C 보험금',6000)
+        for label in ('사회보험 CE','저위험 ΔCE','고위험 ΔCE'):
+            eq(label,float(baseline[label]))
+        page.get_by_text('비교계약 지우기',exact=True).click()
+        assert 'C 보험료' not in exported(page)
+    page.locator('#reset').click()
+    for n,j in [(4,4),(4,5),(7,0),(7,1)]:
+        unit(n);page.locator('#reset').click();unit(n,j)
+        pick(5000,3000)
+        m,i=amounts()
+        assert abs(m-1400)<60 and abs(i-4000)<100,(n,j,m,i)
+        eq('신규 저위험 CE',(.7*math.sqrt(6400-m)+.3*math.sqrt(400+i-m))**2)
+        pick(3000,5000)
+        assert amounts()==[m,i]
+        assert '계약을 유지' in page.locator('[data-pick-hint]').inner_text()
+        pick(4200,4200)
+        assert amounts()[1]==6000
+        page.locator('.graph').get_by_text('확대',exact=True).click()
+        pick(4500,3900)
+        m,i=amounts()
+        assert abs(m-1900)<30 and abs(i-5400)<40
+        setting('m',1750)
+        assert amounts()==[1750,i]
+        page.locator('#reset').click()
+    for n,j,xs,ys in [
+        (1,2,['4,900','6,400'],['3,400','1,900','400']),
+        (4,4,['4,600','6,400'],['4,600','4,120','3,400','2,200','400']),
+        (5,4,['6,089','6,400'],['4,600','2,200','1,127','400'])]:
+        unit(n)
+        page.locator('#reset').click()
+        unit(n,j)
+        graph=page.locator('.graph')
+        assert graph.locator('.coord-x text').all_text_contents()==xs
+        assert graph.locator('.coord-y text').all_text_contents()==ys
+        if n==4:
+            setting('w',99)
+            yy=graph.locator('.coord-y text').evaluate_all("els=>els.map(el=>+el.getAttribute('y'))")
+            assert all(v-u>=19 for u,v in zip(yy,yy[1:]))
+        graph.get_by_text('좌표 표시',exact=True).click()
+        assert not graph.locator('.coord-x,.coord-y').count()
+        page.locator('#reset').click()
     for width,height in [(1366,768),(1440,900),(760,850),(390,844)]:
         page.set_viewport_size(dict(width=width,height=height))
         for n in range(9):
