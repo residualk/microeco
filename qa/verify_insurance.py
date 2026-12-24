@@ -287,6 +287,62 @@ with sync_playwright() as p:
     assert exported(page)["예측 및 해석"]=="A3"
     real_download(page)
     page.locator("#student").click()
+    # The comparison line differs from the no-insurance expected income.
+    unit(1,1)
+    setting('p',42);setting('level',-180)
+    eq('B의 기대소득',3880);eq('기대소득',3700)
+    page.get_by_text('B를 통과',exact=True).click()
+    eq('기대소득',3880)
+    page.locator('#reset').click()
+    unit(2,1)
+    page.locator('#reset').click()
+    unit(2,1)
+    assert '4,800' in page.locator('.coord-x text').all_text_contents()
+    assert '1,200' in page.locator('.coord-y text').all_text_contents()
+    unit(2,2)
+    assert '2,400' in page.locator('.coord-x text').all_text_contents()
+    assert '2,700' in page.locator('.coord-y text').all_text_contents()
+    unit(6)
+    page.locator('#reset').click()
+    unit(6,2)
+    page.get_by_text('소득 평면에서 비교',exact=True).click()
+    assert '4,120' in page.locator('.coord-y text').all_text_contents()
+    assert 'K' in page.locator('.graph svg').inner_text()
+    eq('사회보험 CE',4120)
+    unit(6,3);setting('w',85);eq('사회보험 CE',4240)
+    assert float(exported(page)['저위험 ΔCE'])>0
+    page.locator('input[data-key=full]').check()
+    eq('저위험 ΔCE',-360)
+    page.locator('#reset').click()
+    def pick(x,y):
+        svg=page.locator('svg[data-pick]')
+        svg.scroll_into_view_if_needed()
+        px,py=svg.evaluate("""(el,xy)=>{
+            const [a,b,w]=el.dataset.pick.split(',').map(Number)
+            const z=new DOMPoint(70+430*(xy[0]-a)/w,464-430*(xy[1]-b)/w).matrixTransform(el.getScreenCTM())
+            return [z.x,z.y]
+        }""",[x,y])
+        page.mouse.click(px,py)
+    def amounts():
+        return [int(page.locator(f'input[type=number][data-key="{v}"]').input_value()) for v in ('m','i')]
+    for n,j in [(4,4),(4,5),(7,0),(7,1)]:
+        unit(n);page.locator('#reset').click();unit(n,j)
+        pick(5000,3000)
+        m,i=amounts()
+        assert abs(m-1400)<60 and abs(i-4000)<100,(n,j,m,i)
+        eq('신규 저위험 CE',(.7*math.sqrt(6400-m)+.3*math.sqrt(400+i-m))**2)
+        pick(3000,5000)
+        assert amounts()==[m,i]
+        assert '계약을 유지' in page.locator('[data-pick-hint]').inner_text()
+        pick(4200,4200)
+        assert amounts()[1]==6000
+        page.locator('.graph').get_by_text('확대',exact=True).click()
+        pick(4500,3900)
+        m,i=amounts()
+        assert abs(m-1900)<30 and abs(i-5400)<40
+        setting('m',1750)
+        assert amounts()==[1750,i]
+        page.locator('#reset').click()
     for n,j,xs,ys in [
         (1,2,['4,900','6,400'],['3,400','1,900','400']),
         (4,4,['4,600','6,400'],['4,600','4,120','3,400','2,200','400']),
