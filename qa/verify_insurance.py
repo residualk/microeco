@@ -325,6 +325,23 @@ with sync_playwright() as p:
         page.mouse.click(px,py)
     def amounts():
         return [int(page.locator(f'input[type=number][data-key="{v}"]').input_value()) for v in ('m','i')]
+    unit(6);page.locator('#reset').click();unit(6,2)
+    page.get_by_text('소득 평면에서 비교',exact=True).click()
+    for step in (2,3):
+        unit(6,step)
+        baseline=exported(page)
+        pick(4600,3400)
+        assert abs(float(exported(page)['C 보험료'])-1800)<60
+        setting('ci',4800);setting('cm',1800)
+        eq('저위험 C − 사회보험',(.7*math.sqrt(4600)+.3*math.sqrt(3400))**2-4120)
+        eq('고위험 C − 사회보험',(.3*math.sqrt(4600)+.7*math.sqrt(3400))**2-4120)
+        page.locator('.graph').get_by_text('확대',exact=True).click()
+        pick(4200,4200);eq('C 보험금',6000)
+        for label in ('사회보험 CE','저위험 ΔCE','고위험 ΔCE'):
+            eq(label,float(baseline[label]))
+        page.get_by_text('비교계약 지우기',exact=True).click()
+        assert 'C 보험료' not in exported(page)
+    page.locator('#reset').click()
     for n,j in [(4,4),(4,5),(7,0),(7,1)]:
         unit(n);page.locator('#reset').click();unit(n,j)
         pick(5000,3000)

@@ -273,7 +273,7 @@ const steps=[['전체','손실 구간','CE 확대'],['무보험점','등기대�
 const green='#00786f',orange='#c45120',ink='#17384b',purple='#7246b6',grey='#82969d',blue='#2765a1'
 const W=6400,D=6000,sq=Math.sqrt,F=(v,d=1)=>Number.isFinite(v)?v.toLocaleString('ko-KR',{maximumFractionDigits:d}):'—',S=v=>(v>1e-7?'+':'')+F(Math.abs(v)<1e-7?0:v,2)
 const defaults=()=>({p:50,d:D,w:80,l:30,h:70,scale:125,coords:true,ic:true,tan:false,zoom:false})
-const setup=[{step:1,focus:3},{step:0,i:3000,level:0,dx:0,both:0},{step:0,i:3000,r:200/3},{},{step:0,m:1800,i:4800},{step:0,i:6000,m:2200},{step:0,exit:40,c:0,full:false,incomes:false},{step:1,m:2200,i:6000,c:0},{}]
+const setup=[{step:1,focus:3},{step:0,i:3000,level:0,dx:0,both:0},{step:0,i:3000,r:200/3},{},{step:0,m:1800,i:4800},{step:0,i:6000,m:2200},{step:0,exit:40,c:0,full:false,incomes:false,compare:false,cm:0,ci:0},{step:1,m:2200,i:6000,c:0},{}]
 let s=defaults(),states=structuredClone(setup),t=0,classic=false
 const oldNav=document.querySelector('nav'),nav=document.createElement('nav'),tag=document.querySelector('header .tag'),oldTag=tag.textContent
 oldNav.id='classic';nav.id='lessons';nav.setAttribute('aria-label','A-3 강의 순서')
@@ -342,7 +342,7 @@ function compute(){
 }
 // Equal units in state space. Extend indifference curves only on their real domain.
 const coordinateLesson=()=>[1,2,4,5,6,7].includes(t)
-const canPick=()=>t===7||t===4&&states[4].step>=4
+const canPick=()=>t===7||t===4&&states[4].step>=4||t===6&&states[6].step>=2&&states[6].incomes
 function chart(x0,x1,y0,y1,xname,yname,wide=false,categorical=false,stateAxes=false){
  const width=wide?570:430,X=v=>70+width*(v-x0)/(x1-x0),Y=v=>464-430*(v-y0)/(y1-y0)
  let body='',top='',marks=[]
@@ -472,6 +472,7 @@ function space(d){
   ic(h,H,orange,H,H)
   line(W,400,social,social,purple,2.8)
   dot(social,social,a.c?'P′':'P',purple)
+  if(a.compare)dot(W-a.cm,W-D-a.cm+a.ci,'C',blue)
  }else if(t===2){
   let cur=contract(p,r*a.i,a.i),opt=contract(p,r*best,best)
   if(j)ic(p,opt.ce,green,opt.x,opt.y)
@@ -686,7 +687,20 @@ function render(detached=false){
   if(t===1&&j===1&&a.level!==0)legend='회색 파선 · B의 기대소득　청록 실선 · 선택한 기대소득'
   if(t===6)legend='의무가입 '+(a.c?'P′ (비용 포함)':'P')+'와 '+(a.full?'L·H':'K·H')+' 비교 · 보라색 점이 기존 무차별곡선보다 위이면 개선'
   if(canPick())formula+=' 그래프의 건강 시 소득 x와 질병 시 소득 y로부터 보험료 M = 6,400 − x, 보험금 I = 6,000 + y − x를 구합니다. 클릭한 값은 만 원 단위로 반올림하며 대각선 바로 근처는 완전보장으로 맞춥니다.'
-  if(canPick())legend='<span role="status" data-pick-hint>그래프를 클릭하면 '+(t===4?'Q':'신규 상품')+'의 보험료와 보험금이 바뀝니다. 완전보장선 위 또는 아래를 선택하세요.</span>'
+  if(t===6){
+   const ref=a.c?'P′':'P'
+   legend='<span role="status" data-pick-hint>완전보장선 위나 아래를 클릭해 비교계약 C를 정하세요. 의무가입 '+ref+'는 유지됩니다.</span>'
+   if(a.compare){
+    field('cm','C 보험료 M',0,W-D+a.ci)
+    field('ci','C 보험금 I',0,D)
+    presets('clearC',[['비교계약 지우기',1]])
+    const dcL=contract(l,a.cm,a.ci).ce-(P-a.c),dcH=contract(h,a.cm,a.ci).ce-(P-a.c)
+    legend+='<div class="read" data-comparison>확실성등가 차이 (C − '+ref+')　저위험 '+S(dcL)+' · 고위험 '+S(dcH)+'만 원</div>'
+    out['C 보험료']=a.cm;out['C 보험금']=a.ci
+    out['저위험 C − 사회보험']=dcL;out['고위험 C − 사회보험']=dcH
+   }
+   note+=' 오른쪽 ΔCE는 의무가입과 기존 계약의 차이입니다. C는 가상의 비교용 계약입니다.'
+  }else if(canPick())legend='<span role="status" data-pick-hint>그래프를 클릭하면 '+(t===4?'Q':'신규 상품')+'의 보험료와 보험금이 바뀝니다. 완전보장선 위 또는 아래를 선택하세요.</span>'
   more+=(coordinateLesson()?check('coords','좌표 표시',s.coords):'')+(hasIC?check('ic','무차별곡선',s.ic)+check('tan','접선',s.tan):'')+check('zoom','확대',s.zoom)
   if(t!==6)field('scale','축 상한 (% W)',100,130,5)
  }
@@ -703,6 +717,7 @@ function render(detached=false){
 function set(key,v){
  let a=states[t]
  if(['exit','l','h','w','i','m'].includes(key))states[6].fromQ=null
+ if(key==='clearC'){a.compare=false;a.cm=0;a.ci=0;return}
  if(key==='exit'&&v===-1){
   const q=states[4],l=s.l/100,h=s.h/100,P=W-(l*s.w+h*(100-s.w))*D/100
   const moves=p=>contract(p,q.m,q.i).ce>Math.max(P,contract(p,0,0).ce)+eps
@@ -711,6 +726,7 @@ function set(key,v){
  }else if(key==='case'){advance(v);Object.assign(a,v?{i:D,m:2200}:{i:4800,m:1800})}
  else (key in s?s:a)[key]=v
  states[6].exit=Math.min(s.w,states[6].exit)
+ if(t===6)a.cm=Math.min(a.cm,W-D+a.ci)
  for(let z of [states[4],states[7]])z.m=Math.min(z.m,400+z.i)
 }
 $('module').addEventListener('click',e=>{
@@ -732,7 +748,9 @@ $('module').addEventListener('click',e=>{
   }
   const m=clamp(Math.round(W-x),0,W)
   const i=Math.abs(x-y)<=tol?D:clamp(Math.round(D+y-x),Math.max(0,m-(W-D)),D)
-  set('i',i);set('m',m);render()
+  if(t===6)Object.assign(states[6],{compare:true,ci:i,cm:m})
+  else{set('i',i);set('m',m)}
+  render()
   return
  }
  const b=e.target.closest('button');if(!b)return
