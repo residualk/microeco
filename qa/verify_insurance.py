@@ -307,7 +307,7 @@ with sync_playwright() as p:
     unit(6,2)
     page.get_by_text('소득 평면에서 비교',exact=True).click()
     assert '4,120' in page.locator('.coord-y text').all_text_contents()
-    assert 'K' in page.locator('.graph svg').inner_text()
+    assert 'K' in page.locator('.graph svg text').all_text_contents()
     eq('사회보험 CE',4120)
     unit(6,3);setting('w',85);eq('사회보험 CE',4240)
     assert float(exported(page)['저위험 ΔCE'])>0
