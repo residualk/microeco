@@ -287,6 +287,23 @@ with sync_playwright() as p:
     assert exported(page)["예측 및 해석"]=="A3"
     real_download(page)
     page.locator("#student").click()
+    for n,j,xs,ys in [
+        (1,2,['4,900','6,400'],['3,400','1,900','400']),
+        (4,4,['4,600','6,400'],['4,600','4,120','3,400','2,200','400']),
+        (5,4,['6,089','6,400'],['4,600','2,200','1,127','400'])]:
+        unit(n)
+        page.locator('#reset').click()
+        unit(n,j)
+        graph=page.locator('.graph')
+        assert graph.locator('.coord-x text').all_text_contents()==xs
+        assert graph.locator('.coord-y text').all_text_contents()==ys
+        if n==4:
+            setting('w',99)
+            yy=graph.locator('.coord-y text').evaluate_all("els=>els.map(el=>+el.getAttribute('y'))")
+            assert all(v-u>=19 for u,v in zip(yy,yy[1:]))
+        graph.get_by_text('좌표 표시',exact=True).click()
+        assert not graph.locator('.coord-x,.coord-y').count()
+        page.locator('#reset').click()
     for width,height in [(1366,768),(1440,900),(760,850),(390,844)]:
         page.set_viewport_size(dict(width=width,height=height))
         for n in range(9):

@@ -272,7 +272,7 @@ const prompts=[
 const steps=[['전체','손실 구간','CE 확대'],['무보험점','등기대소득선','부분보험','한 곡선 위 이동','두 유형 비교'],['보험예산선','최적점','보장별 CE'],[],['무보험','완전정보','통합 P','두 무차별곡선','경쟁 Q','이탈 후'],['완전정보','모방 유인','H의 무차별곡선','K 찾기','자기선택','경쟁 T'],['자발적 가입','의무가입','저위험자 손익','유형별 후생'],['통합 P 기준','분리 K·H 기준']]
 const green='#00786f',orange='#c45120',ink='#17384b',purple='#7246b6',grey='#82969d',blue='#2765a1'
 const W=6400,D=6000,sq=Math.sqrt,F=(v,d=1)=>Number.isFinite(v)?v.toLocaleString('ko-KR',{maximumFractionDigits:d}):'—',S=v=>(v>1e-7?'+':'')+F(Math.abs(v)<1e-7?0:v,2)
-const defaults=()=>({p:50,d:D,w:80,l:30,h:70,scale:125,ic:true,tan:false,zoom:false})
+const defaults=()=>({p:50,d:D,w:80,l:30,h:70,scale:125,coords:true,ic:true,tan:false,zoom:false})
 const setup=[{step:1,focus:3},{step:0,i:3000,level:0,dx:0,both:0},{step:0,i:3000,r:200/3},{},{step:0,m:1800,i:4800},{step:0,i:6000,m:2200},{step:0,exit:40,c:0,full:false},{step:1,m:2200,i:6000,c:0},{}]
 let s=defaults(),states=structuredClone(setup),t=0,classic=false
 const oldNav=document.querySelector('nav'),nav=document.createElement('nav'),tag=document.querySelector('header .tag'),oldTag=tag.textContent
@@ -341,27 +341,69 @@ function compute(){
  return {a,l,h,w,p,avg,P,H,L,B,k,K,rp,r,best,base,m,i,N,nl,nh,profit}
 }
 // Equal units in state space. Extend indifference curves only on their real domain.
-function chart(x0,x1,y0,y1,xname,yname,wide=false,categorical=false){
+const coordinateLesson=()=>[1,4,5].includes(t)
+function chart(x0,x1,y0,y1,xname,yname,wide=false,categorical=false,stateAxes=false){
  const width=wide?570:430,X=v=>70+width*(v-x0)/(x1-x0),Y=v=>464-430*(v-y0)/(y1-y0)
  let body='',top='',marks=[]
- const text=(x,y,v,c=ink,align='middle',size=15)=>'<text x="'+x+'" y="'+y+'" fill="'+c+'" font-size="'+size+'" text-anchor="'+align+'" stroke="white" stroke-width="3" paint-order="stroke">'+v+'</text>'
+ const text=(x,y,v,c=ink,align='middle',size=15)=>'<text '+(stateAxes?'style="fill:'+c+'" ':'')+'x="'+x+'" y="'+y+'" fill="'+c+'" font-size="'+size+'" text-anchor="'+align+'" stroke="white" stroke-width="3" paint-order="stroke">'+v+'</text>'
  const path=(pts,c,weight=2,dash='',op=1)=>{let d='',pen=false;for(let [x,y] of pts){if(!Number.isFinite(x+y)){pen=false;continue}d+=(pen?'L':'M')+X(x).toFixed(2)+' '+Y(y).toFixed(2);pen=true}
  body+='<path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="'+weight+'" stroke-dasharray="'+dash+'" opacity="'+op+'" stroke-linecap="round"/>'}
  const line=(x,y,u,v,...args)=>path([[x,y],[u,v]],...args)
  const curve=(fn,c,w,d)=>path(Array.from({length:601},(_,j)=>{let x=x0+(x1-x0)*j/600;return [x,fn(x)]}),c,w,d)
  const dot=(x,y,n,c=ink)=>{
   if(!(x>=x0-1e-6&&x<=x1+1e-6&&y>=y0-1e-6&&y<=y1+1e-6))return
+  if(stateAxes&&s.coords)points.push({x,y,c})
   let z=marks.find(q=>Math.hypot(q.x-X(x),q.y-Y(y))<3)
   if(z){if(n&&!z.n.split('/').includes(n))z.n=[z.n,n].filter(Boolean).join('/');return}
   marks.push({x:X(x),y:Y(y),n,c})
  }
- for(let j=0;j<=4;j++){
+ const points=[]
+ let grid=''
+ if(stateAxes){
+  const step=s.zoom?500:2000, margin=s.zoom?200:0.001
+  for(let x=(Math.floor(x0/step)+1)*step;x<x1-margin;x+=step)line(x,y0,x,y1,'#e7edef',1)
+  for(let y=(Math.floor(y0/step)+1)*step;y<y1-margin;y+=step)line(x0,y,x1,y,'#e7edef',1)
+  line(x0,y0,x1,y0,'#9aaeb5',1.2);line(x0,y0,x0,y1,'#9aaeb5',1.2)
+  grid=body;body=''
+ }else for(let j=0;j<=4;j++){
   let x=x0+(x1-x0)*j/4,y=y0+(y1-y0)*j/4
   line(x,y0,x,y1,'#dce6e8',1);if(!categorical)line(x0,y,x1,y,'#dce6e8',1)
   top+=text(X(x),485,F(x,x1-x0<10?3:1),ink,'middle',14)+(categorical?'':text(63,Y(y)+4,F(y,y1-y0<10?3:1),ink,'end',14))
  }
+ function axisLabels(axis,min,max,project){
+  const horiz=axis==='x', gap=horiz?55:21
+  const labels=[]
+  for(const p of points){
+   if(horiz&&Math.abs(p.x-p.y)<1e-6)continue
+   const pos=project(p[axis]),val=F(p[axis],0)
+   if(horiz)line(p.x,y0,p.x,p.y,'#aab5bd',1.55,'1 4')
+   else line(x0,p.y,p.x,p.y,'#aab5bd',1.55,'1 4')
+   if(!labels.some(q=>q.val===val))labels.push({pos,val,c:p.c})
+  }
+  // Preserve axis order and connect shifted labels to their exact ticks.
+  labels.sort((a,b)=>a.pos-b.pos)
+  let edge=horiz?70:35
+  for(const q of labels){q.at=Math.max(edge,q.pos);edge=q.at+gap}
+  edge=horiz?500:464
+  for(const q of labels.slice().reverse()){q.at=Math.min(q.at,edge);edge=q.at-gap}
+  for(let v=Math.ceil(min/1000)*1000;v<=max;v+=1000){
+   const u=project(v)
+   if(labels.some(q=>Math.abs(q.at-u)<gap))continue
+   top+=horiz?text(u,489,F(v),'#8599a2','middle',13):text(56,u+4,F(v),'#8599a2','end',13)
+  }
+  for(const {pos,at,val,c} of labels){
+   const lead=horiz?'M'+pos+' 464 L'+at+' 474':'M70 '+pos+' L57 '+at
+   top+='<g class="coord-'+axis+'" font-weight="700"><path d="'+lead+'" stroke="'+c+'" stroke-width="1.3"/>'
+   top+=(horiz?text(at,489,val,c,'middle',16):text(55,at+5,val,c,'end',16))+'</g>'
+  }
+ }
  top+=text(6,18,yname,ink,'start')+text(width+79,512,xname,ink,'end')
  function out(){
+  if(stateAxes){
+   const curves=body;body=''
+   axisLabels('x',x0,x1,X);axisLabels('y',y0,y1,Y)
+   body=grid+body+curves
+  }
   let used=marks.map(m=>[m.x,m.y,7])
   for(let {x,y,n,c} of marks){
    top+='<circle cx="'+x+'" cy="'+y+'" r="5.7" fill="'+c+'" stroke="white" stroke-width="1.7"/>'
@@ -369,7 +411,7 @@ function chart(x0,x1,y0,y1,xname,yname,wide=false,categorical=false){
    let w=n.length*5+3
    for(let [dx,dy] of [[1,-1],[-1,-1],[1,1],[-1,1],[0,-2],[0,2],[-2,0],[2,0],[-2,-2],[2,-2],[0,-3],[0,3]]){
     let a=x+dx*(w+7),b=y+dy*15
-    if(a-w<55||a+w>width+99||b<29||b>461||used.some(([u,v,k])=>Math.abs(u-a)<k+w&&Math.abs(v-b)<16))continue
+    if(a-w<(stateAxes?72:55)||a+w>width+99||b<29||b>461||used.some(([u,v,k])=>Math.abs(u-a)<k+w&&Math.abs(v-b)<16))continue
     used.push([a,b,w]);top+=text(a,b+5,n,c,'middle',16);break
    }
   }
@@ -387,7 +429,7 @@ function space(d){
  if(t===4&&j>=4||t===7||t===5&&j===5){cx=N[0].x;cy=N[0].y}
  if(t===4&&j>=2&&j<4){cx=P;cy=P}
  const x0=clamp(cx-span/2,0,max-span),y0=clamp(cy-span/2,0,max-span)
- const g=chart(x0,x0+span,y0,y0+span,'건강 시 소득 y₂','질병 시 소득 y₁')
+ const g=chart(x0,x0+span,y0,y0+span,'건강 시 소득 y₂','질병 시 소득 y₁',false,false,coordinateLesson())
  const {line,dot}=g, fair=(q,c)=>line(W,400,W-q*D,W-q*D,c,3.6)
  function ic(q,ce,col,x,y){
   if(!Number.isFinite(ce))return
@@ -410,7 +452,7 @@ function space(d){
   if(j===2||j===3)ic(p,ce,green,x,y)
   if(j===2)fair(p,green)
   if(j===4){for(let [q,c] of [[l,green],[h,orange]])ic(q,((1-q)*sq(x)+q*sq(y))**2,c,x,y)}
-  if(j===2&&a.i>0){line(W,400,x,400,grey,1.5,'3 5');line(x,400,x,y,grey,1.5,'3 5')}
+  if(!s.coords&&j===2&&a.i>0){line(W,400,x,400,grey,1.5,'3 5');line(x,400,x,y,grey,1.5,'3 5')}
   if(j>=2&&(x!==W||y!==400))dot(x,y,j===3?'J':'A',purple)
   if(j===1||j===2)dot(d.level,d.level,j===1&&a.level!==0?'E':'F',green)
  }else if(t===2){
@@ -607,7 +649,7 @@ function render(detached=false){
   graph=space(d)
   legend=(t===1&&j===0?'B 무보험':t===1&&j<4?'청록 · 개인':t===2?'청록 · 등기대소득선　파랑 · 보험예산선':'청록 · 저위험　주황 · 고위험')+'　회색 대각선 · 완전보장'
   let hasIC=t===1&&j>=2||t===2&&j===1||t===4&&j>=3||t===5&&j>=2||t===7
-  more=(hasIC?check('ic','무차별곡선',s.ic)+check('tan','접선',s.tan):'')+check('zoom','확대',s.zoom)
+  more=(coordinateLesson()?check('coords','좌표 표시',s.coords):'')+(hasIC?check('ic','무차별곡선',s.ic)+check('tan','접선',s.tan):'')+check('zoom','확대',s.zoom)
   field('scale','축 상한 (% W)',100,130,5)
  }
  exportRows=[['항목','값'],['강의',names[t]],['단계',steps[t][j]],['초기소득',W],['손실',t===0?s.d:D],...Object.entries({...s,...a}).filter(([key])=>key!=='d'),...Object.entries(out)]
@@ -618,7 +660,7 @@ function render(detached=false){
  dest.innerHTML='<div class="a3"><div class="strip"><h2>'+prompts[t][j]+'</h2><div class="choices"><button id="reset">이 탭 초기화</button>'+buttons+'</div></div><div class="step">'+steps[t].map((v,n)=>'<button data-step="'+n+'" aria-pressed="'+(n===j)+'">'+v+'</button>').join('')+'</div><div class="grid"><div class="box"><h3>실험 조건 · 만 원</h3><div class="hint">U(y) = √y　·　초기소득 6,400'+(t?'　·　손실 6,000':'')+'</div>'+inputs+(student?'<label for="prediction">예측 및 해석</label><textarea id="prediction" rows="3"></textarea><button id="show">'+(locked?'결과 확인':'결과 숨기기')+'</button>':'')+'</div>'+(locked?'<p>예측을 적고 결과를 확인하세요.</p>':'<div class="box graph"><div class="tools">'+more+'</div>'+graph+'<div class="hint">'+legend+'</div></div><div class="box results"><h3>'+title+'</h3><div class="stats">'+rows+'</div><div class="read">'+note+'</div></div>')+'</div>'+(!locked?'<details '+(document.body.classList.contains('compact')?'':'open')+'><summary>계산과 해석</summary><p>'+formula+'</p>'+(plane?'<p>진한 실선은 등기대소득선 또는 예산선, 짧은 파선은 무차별곡선, 연한 실선은 접선입니다. 연장 구간은 흐리게 표시합니다.</p>':'')+'</details>':'')+'</div>'
  if(detached)return dest
  if(student){$('prediction').value=prediction[active];$('prediction').oninput=e=>prediction[active]=e.target.value;$('show').onclick=()=>{revealed=!revealed;render()}}
- $('reset').onclick=()=>{states[t]={...setup[t]};for(let k of ['ic','tan','zoom','scale',...(t<3?['p','d',...(t===1?['l','h']:[])]:['l','h','w'])])s[k]=defaults()[k];states[6].exit=Math.min(s.w,states[6].exit);for(const k in prediction)if(k.startsWith('a3-'+t+'-'))prediction[k]='';active='a3-'+t+'-'+states[t].step;revealed=!student;render()}
+ $('reset').onclick=()=>{states[t]={...setup[t]};for(let k of ['coords','ic','tan','zoom','scale',...(t<3?['p','d',...(t===1?['l','h']:[])]:['l','h','w'])])s[k]=defaults()[k];states[6].exit=Math.min(s.w,states[6].exit);for(const k in prediction)if(k.startsWith('a3-'+t+'-'))prediction[k]='';active='a3-'+t+'-'+states[t].step;revealed=!student;render()}
 }
 function set(key,v){
  let a=states[t]
