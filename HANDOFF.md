@@ -1,3 +1,7 @@
+## 2026-12-27 · 엥겔곡선 자동 재생 개선 (PR #21)
+- A·B·C만 표시하던 재생을 소득 1 단위 연속 이동으로 변경. 중간 최적점과 연한 경로, 일시 정지·이어서 재생 추가. 수동 단계와 전체 보기 유지.
+- engel-curve.html, templates/tistory-posts.html, qa/verify_models.py 갱신. 네 모형에서 각각 121개 소득 확인. 로컬 수치 484건, 재생·정지·재개, UI 4건, 게시물 6건 통과(목록은 GitHub 파일명 확인). 760 iframe 높이 약 985px 유지. CI 확인 및 승인 후 병합 예정.
+
 ## 2026-12-27 · 소득소비곡선과 엥겔곡선
 - main af18a84b 기준 feature/engel-curve. 네 실험 모두 포함 요청. engel-curve.html에 가격 2, M=60~180, 7단계, 자유 실험, 탄력성 표시. ③은 기존 열등재 지수를 1/4로 조정, ④는 √X·Y/(96−Y), M=120에서 X=12 최대.
 - README.md, index.html, templates/tistory-posts.html, qa/verify_models.py 연동. 공통 UI 내장.

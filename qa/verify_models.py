@@ -1178,7 +1178,25 @@ def engel_case(page):
     assert page.inner_text("#own")=="X = 12" and "X 0 " in " ".join(page.inner_text("#delta").split())
     page.click("[data-ui=reset]")
     assert page.locator("svg circle").count()==0
-    return "484 optima, 28 stages, turning point, reset"
+    page.select_option("#model",index=3)
+    page.click("#play")
+    page.wait_for_function("60 < +document.querySelector('#income').value && +document.querySelector('#income').value < 120")
+    page.click("#play")
+    value=page.input_value("#income")
+    assert 60<int(value)<120 and page.locator('path[stroke="#62aba8"]').count()==3
+    page.wait_for_timeout(180)
+    assert page.input_value("#income")==value
+    page.click("#play")
+    page.wait_for_function("document.querySelector('#income').value==='120'")
+    assert page.inner_text("#own")=="X = 12"
+    page.wait_for_function("+document.querySelector('#income').value>135")
+    assert float(page.inner_text("#own").split()[-1])<12
+    page.wait_for_function("document.querySelectorAll('path[stroke=\"#08777b\"]').length===3")
+    assert page.input_value("#income")=="180"
+    page.click("#play")
+    page.click("[data-ui=reset]")
+    assert page.input_value("#income")=="60" and page.evaluate("timer===null")
+    return "484 optima, 28 stages, turning point, continuous playback, pause, resume, reset"
 
 try:
     with sync_playwright() as p:

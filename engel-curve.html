@@ -88,7 +88,7 @@ svg text{paint-order:stroke;stroke:white;stroke-width:3;stroke-linejoin:round}
 <input id="income" type="range" min="60" max="180" value="60">
 <label><input type="checkbox" checked id="ic"> 무차별곡선</label>
 <label><input type="checkbox" id="elastic"> 소득탄력성 표시</label></section>
-<p class="note prompt">①부터 차례로 눌러 보세요. 소득을 직접 바꾸면 세 곡선을 모두 볼 수 있습니다.</p></aside>
+<p class="note prompt">자동 재생은 A·B·C에서 잠시 멈춥니다. 소득을 직접 바꾸면 세 곡선을 모두 볼 수 있습니다.</p></aside>
 <section class="lab-panel plot" id="top"><div class="head"><h2>① 최적 소비점과 소득소비곡선</h2><b id="bundle"></b></div>
 <div class="key"><span class="budget">예산선</span><span class="ic">무차별곡선</span><span>소득소비곡선</span></div>
 <svg id="xy" role="img" aria-label="X와 Y의 최적 소비묶음"></svg></section>
@@ -101,7 +101,7 @@ svg text{paint-order:stroke;stroke:white;stroke-width:3;stroke-linejoin:round}
 <section id="explain" class="lab-panel"><h2>같은 선택을 세 그래프에서 읽기</h2>
 <p>두 가격이 각각 2이므로 X + Y = M/2입니다. 소득이 늘면 기울기가 −1인 예산선이 평행 이동합니다. 접점 (X, Y)를 이으면 소득소비곡선, (X, M)과 (Y, M)을 각각 이으면 두 엥겔곡선이 됩니다. 가로축 단위는 개, 소득은 화폐 단위입니다. 각 그래프의 눈금 간격은 다를 수 있습니다.</p>
 <h3>선택한 모형의 접점 조건</h3><p id="calc"></p>
-<p>표의 버튼은 해당 소득에서 세 곡선을 함께 보여 줍니다. 선은 소득 60~180에서 중간 소득의 최적점까지 계산한 결과입니다. 소득탄력성은 소비량의 변화율을 소득의 변화율로 나눈 극한값입니다. 엥겔곡선은 소득을 세로축에 놓으므로 소비량의 소득 미분이 0이면 접선이 수직입니다.</p></section>
+<p>자동 재생에서는 소득이 1씩 늘 때마다 최적점을 새로 계산합니다. 연한 선은 지나온 경로이며, C에 도달하면 세 곡선을 차례로 강조합니다. 일시 정지 후 같은 버튼으로 이어서 재생합니다. 표의 버튼은 해당 소득에서 세 곡선을 함께 보여 줍니다. 선은 소득 60~180에서 중간 소득의 최적점까지 계산한 결과입니다. 소득탄력성은 소비량의 변화율을 소득의 변화율로 나눈 극한값입니다. 엥겔곡선은 소득을 세로축에 놓으므로 소비량의 소득 미분이 0이면 접선이 수직입니다.</p></section>
 <script>
 /* UI only; model is supplied by the individual page. */
 (()=>{const root=document.documentElement,bar=document.querySelector('.lab-actions');let last=0;
@@ -121,7 +121,7 @@ const models=[
  ['⁴√X / (100 − Y)','Y < 100에서 4X = 100 − Y입니다. 따라서 X = (100 − M/2)/3입니다.','소득이 증가할수록 X는 줄고 Y는 늘어납니다.'],
  ['√X · Y / (96 − Y)','Y < 96에서 X = Y(96 − Y)/192입니다. Y가 48일 때 X가 최대입니다. 이때 M = 2(12 + 48) = 120입니다.','B에서 X가 12로 최대입니다. B 전에는 정상재, B 이후에는 열등재입니다.']
 ];
-let k=0,step=0,m=60,timer=null;
+let k=0,step=0,m=60,timer=null,elapsed=0,previous=null,playing=false;
 function optimum(M,model=k){
  const t=M/2;
  let x,d; // dX/dt
@@ -165,6 +165,7 @@ function plot(id,i,points,q){
  line(0,p.M/2,p.M/2,0,active?'#526884':'#b6c1c8','6 4',1.8);
  if(step&&$('ic').checked)curve(t=>[iso(p,t*90),t*90],active?'#9261ac':'#c8c5cf',active?2:1.4)}
  if(step>=4+i)curve(t=>pair(optimum(60+120*t)),teal,3);
+ else if(playing && m>60)curve(t=>pair(optimum(60+(m-60)*t)),'#62aba8',2);
  if(step){
  const [a,b]=pair(q);
  line(a,0,a,b,orange,'3 4');line(0,b,a,b,orange,'3 4');
@@ -186,21 +187,53 @@ function render(){
  $('rows').innerHTML=levels.map((v,j)=>{
  const p=points[j];
  return '<tr class="'+(p&&v===m?'active':'')+'"><td><button data-m="'+v+'">'+'ABC'[j]+'</button></td><td>'+v+'</td><td>'+(p?fmt(p.x):'—')+'</td><td>'+(p?fmt(p.y):'—')+'</td></tr>'}).join('');
+ $('delta').parentElement.setAttribute('aria-live',playing?'off':'polite');
  $('delta').textContent=step&&$('elastic').checked?'소득탄력성　X '+fmt(q.ex)+'　Y '+fmt(q.ey):'소득 M = '+m;
  $('result').textContent=step<3?['예산선 위에서 어떤 소비묶음을 선택할까요?','소득이 두 배가 되면 X재 소비도 두 배가 될까요?','소득이 180으로 늘면 X재 소비량은 어떻게 달라질까요?'][step]:models[k][2];
+ if(playing && step>0 && step<3){
+  $('result').textContent=m===120&&k===3?'B에서 X = 12입니다. 소득이 더 늘면 X는 어느 쪽으로 움직일까요?':
+   (step===1?'A → B':'B → C')+'　소득이 늘어날 때 세 그래프의 주황색 점을 따라가세요.';
+ }
  ['xy','xp','yp'].forEach((id,i)=>plot(id,i,points,q));
 }
-function stop(){clearInterval(timer);timer=null;$('play').textContent='▶ 처음부터 자동 재생'}
+function stop(){
+ cancelAnimationFrame(timer);timer=null;playing=false;previous=null;elapsed=0;
+ $('play').textContent='▶ 처음부터 자동 재생';
+}
+function tick(now){
+ // Limit skipped frames when the tab returns from the background.
+ if(previous!==null)elapsed+=Math.min(80,now-previous);
+ previous=now;
+ const old=m,stage=step;
+ if(elapsed<900){step=0;m=60}
+ else if(elapsed<2000){step=1;m=60}
+ else if(elapsed<5600){step=1;m=60+Math.floor((elapsed-2000)/60)}
+ else if(elapsed<7300){step=2;m=120}
+ else if(elapsed<10900){step=2;m=120+Math.floor((elapsed-7300)/60)}
+ else if(elapsed<12200){step=3;m=180}
+ else if(elapsed<13200)step=4;
+ else if(elapsed<14200)step=5;
+ else {stop();go(6);return}
+ if(old!==m||stage!==step)render();
+ timer=requestAnimationFrame(tick);
+}
 function go(j){step=j;m=levels[Math.max(0,Math.min(j-1,2))];render()}
 function free(v){stop();step=6;m=v;render()}
 $('steps').onclick=e=>{if(e.target.tagName==='BUTTON'){stop();go([...$('steps').children].indexOf(e.target))}};
 $('rows').onclick=e=>{if(e.target.dataset.m)free(+e.target.dataset.m)};
 $('all').onclick=()=>free(180);
-$('model').onchange=()=>{stop();k=$('model').selectedIndex;render()};
+$('model').onchange=()=>{const interrupted=playing;stop();k=$('model').selectedIndex;if(interrupted)go(0);else render()};
 $('ic').onchange=$('elastic').onchange=render;
 bindLabNumber('income','money',()=>free(+$('income').value));
-$('play').onclick=()=>{if(timer)return stop();go(0);$('play').textContent='■ 재생 중지';
-timer=setInterval(()=>{go(step+1);if(step===6)stop()},1700)};
+$('play').onclick=()=>{
+ if(timer!==null){
+  cancelAnimationFrame(timer);timer=null;previous=null;
+  $('play').textContent='▶ 이어서 재생';return;
+ }
+ if(!playing){playing=true;go(0)}
+ $('play').textContent='Ⅱ 일시 정지';
+ timer=requestAnimationFrame(tick);
+};
 document.addEventListener('lab-reset',()=>{stop();$('model').selectedIndex=k=0;$('ic').checked=true;$('elastic').checked=false;go(0)});
 const ro=new ResizeObserver(render);
 for(const id of ['xy','xp','yp'])ro.observe($(id));
