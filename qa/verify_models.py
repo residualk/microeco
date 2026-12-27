@@ -1175,6 +1175,8 @@ def engel_case(page):
         page.click('[data-m="120"]')
         assert page.input_value("#income")=="120"
     page.check("#elastic")
+    assert "전환점" in page.inner_text("#xpEta") and "사치재" in page.inner_text("#ypEta")
+    assert page.locator("#xp .tangent line").last.evaluate("l=>l.x1.baseVal.value===l.x2.baseVal.value")
     assert page.inner_text("#own")=="X = 12" and "X 0 " in " ".join(page.inner_text("#delta").split())
     page.click("[data-ui=reset]")
     assert page.locator("svg circle").count()==0
@@ -1196,7 +1198,18 @@ def engel_case(page):
     page.click("#play")
     page.click("[data-ui=reset]")
     assert page.input_value("#income")=="60" and page.evaluate("timer===null")
-    return "484 optima, 28 stages, turning point, continuous playback, pause, resume, reset"
+    page.check("#elastic")
+    assert "① A" in page.inner_text("#xpEta")
+    for k,labels in enumerate([("단위탄력적","단위탄력적"),("필요재","사치재"),
+                               ("열등재","사치재"),("열등재","사치재")]):
+        page.select_option("#model",index=k)
+        page.click("#all")
+        for axis,label in zip(("xp","yp"),labels):
+            assert label in page.inner_text("#"+axis+"Eta")
+            assert page.locator("#"+axis+" .tangent").count()==1
+    page.uncheck("#elastic")
+    assert not page.locator(".tangent,.eta:visible").count()
+    return "484 optima, 28 stages, turning point, continuous playback, pause, resume, elasticity and reset"
 
 try:
     with sync_playwright() as p:

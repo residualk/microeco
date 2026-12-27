@@ -73,6 +73,11 @@ svg text{paint-order:stroke;stroke:white;stroke-width:3;stroke-linejoin:round}
 @media(min-width:1000px){.lab{grid-template-rows:minmax(0,55fr) minmax(0,45fr)}}
 @media(max-width:999px){#steps{grid-template-columns:1fr 1fr}#guide{grid-column:auto}}
 @media(min-width:701px) and (max-width:999px){#guide{grid-column:2;grid-row:1/span 3}}
+.eta:not([hidden]){display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:3px 8px;padding:5px 9px;border-radius:6px;background:#f1edfb;color:#533790;font-weight:700}
+.eta strong{font-size:1.12rem}
+.eta span:before{content:"";display:inline-block;width:20px;border-top:3px dashed #7046b1;vertical-align:middle;margin-right:5px}
+.eta em{font-style:normal;color:#163e4a}
+@media(max-width:999px){.eta{font-size:.94rem}}
 </style>
 <header class="lab-header"><h1>소득소비곡선과 엥겔곡선의 도출</h1><div class="lab-actions">
 <button data-ui="detail" aria-pressed="false">상세 보기</button><button data-ui="large" aria-pressed="false">큰 글자</button><button data-ui="reset">초기화</button><button data-ui="full">전체 화면</button></div></header>
@@ -95,13 +100,13 @@ svg text{paint-order:stroke;stroke:white;stroke-width:3;stroke-linejoin:round}
 <section class="lab-panel" id="compare"><h2>소득별 최적 소비량</h2>
 <table><thead><tr><th>선택점</th><th>소득 M</th><th>X재</th><th>Y재</th></tr></thead><tbody id="rows"></tbody></table>
 <div class="note" aria-live="polite"><p id="delta"></p><p id="result"></p></div></section>
-<section class="lab-panel plot"><div class="head"><h2>② X재 엥겔곡선</h2><b id="own"></b></div><svg id="xp" role="img" aria-label="X재 소비량과 소득"></svg></section>
-<section class="lab-panel plot"><div class="head"><h2>③ Y재 엥겔곡선</h2><b id="cross"></b></div><svg id="yp" role="img" aria-label="Y재 소비량과 소득"></svg></section>
+<section class="lab-panel plot"><div class="head"><h2>② X재 엥겔곡선</h2><b id="own"></b></div><div class="eta" hidden id="xpEta"></div><svg id="xp" role="img" aria-label="X재 소비량과 소득"></svg></section>
+<section class="lab-panel plot"><div class="head"><h2>③ Y재 엥겔곡선</h2><b id="cross"></b></div><div class="eta" hidden id="ypEta"></div><svg id="yp" role="img" aria-label="Y재 소비량과 소득"></svg></section>
 </main>
 <section id="explain" class="lab-panel"><h2>같은 선택을 세 그래프에서 읽기</h2>
 <p>두 가격이 각각 2이므로 X + Y = M/2입니다. 소득이 늘면 기울기가 −1인 예산선이 평행 이동합니다. 접점 (X, Y)를 이으면 소득소비곡선, (X, M)과 (Y, M)을 각각 이으면 두 엥겔곡선이 됩니다. 가로축 단위는 개, 소득은 화폐 단위입니다. 각 그래프의 눈금 간격은 다를 수 있습니다.</p>
 <h3>선택한 모형의 접점 조건</h3><p id="calc"></p>
-<p>자동 재생에서는 소득이 1씩 늘 때마다 최적점을 새로 계산합니다. 연한 선은 지나온 경로이며, C에 도달하면 세 곡선을 차례로 강조합니다. 일시 정지 후 같은 버튼으로 이어서 재생합니다. 표의 버튼은 해당 소득에서 세 곡선을 함께 보여 줍니다. 선은 소득 60~180에서 중간 소득의 최적점까지 계산한 결과입니다. 소득탄력성은 소비량의 변화율을 소득의 변화율로 나눈 극한값입니다. 엥겔곡선은 소득을 세로축에 놓으므로 소비량의 소득 미분이 0이면 접선이 수직입니다.</p></section>
+<p>자동 재생에서는 소득이 1씩 늘 때마다 최적점을 새로 계산합니다. 연한 선은 지나온 경로이며, C에 도달하면 세 곡선을 차례로 강조합니다. 일시 정지 후 같은 버튼으로 이어서 재생합니다. 표의 버튼은 해당 소득에서 세 곡선을 함께 보여 줍니다. 선은 소득 60~180에서 중간 소득의 최적점까지 계산한 결과입니다. 소득탄력성은 소비량의 변화율을 소득의 변화율로 나눈 극한값입니다. 소비량을 Q라 하면 소득탄력성은 (dQ/dM) × (M/Q)입니다. 보라색 점선은 현재 점의 접선입니다. 접선의 기울기 자체와 소득탄력성은 구별해야 합니다. 엥겔곡선은 소득을 세로축에 놓으므로 소비량의 소득 미분이 0이면 접선이 수직입니다.</p></section>
 <script>
 /* UI only; model is supplied by the individual page. */
 (()=>{const root=document.documentElement,bar=document.querySelector('.lab-actions');let last=0;
@@ -137,6 +142,15 @@ function iso(q,y){
  if(k===2)return q.x*((100-y)/(100-q.y))**4;
  return q.x*(q.y*(96-y)/(y*(96-q.y)))**2;
 }
+function elasticityPanel(id,e){
+ const panel=$(id+'Eta');
+ panel.hidden=!$('elastic').checked;
+ if(panel.hidden)return;
+ if(!step){panel.textContent='① A를 선택하면 소득탄력성이 표시됩니다.';return}
+ const kind=e<0?'열등재':e===0?'전환점':e<1?'필요재':e===1?'단위탄력적':'사치재';
+ const value=(e>0?'+':'')+e.toFixed(2).replace('-','−');
+ panel.innerHTML='<strong>소득탄력성 '+value+'</strong><em>'+kind+'</em><span>접선</span>';
+}
 function plot(id,i,points,q){
  const svg=$(id),w=svg.clientWidth,h=svg.clientHeight;
  if(!w||!h)return;
@@ -169,6 +183,15 @@ function plot(id,i,points,q){
  if(step){
  const [a,b]=pair(q);
  line(a,0,a,b,orange,'3 4');line(0,b,a,b,orange,'3 4');
+ if(i && $('elastic').checked){
+  // Horizontal Q, vertical M. Parameterize by M so zero elasticity is vertical.
+  const e=i===1?q.ex:q.ey, slope=e*a/b;
+  const length= Math.min(55,w*.14)/Math.hypot(slope*(w-70)/xmax,(h-56)/ymax);
+  s+='<g class="tangent" clip-path="url(#clip'+id+')">';
+  line(a-slope*length,b-length,a+slope*length,b+length,'white','',5);
+  line(a-slope*length,b-length,a+slope*length,b+length,'#7046b1','8 4',3);
+  s+='</g><circle class="halo" cx="'+X(a)+'" cy="'+Y(b)+'" r="9" fill="none" stroke="#7046b1" stroke-width="1.8"/>';
+ }
  for(const p of [...points.filter(p=>p.M!==m),q]){
  const [x,y]=pair(p),active=p.M===m,c=active?orange:teal;
  s+='<circle cx="'+X(x)+'" cy="'+Y(y)+'" r="'+(active?5.5:4.5)+'" fill="'+c+'" stroke="white" stroke-width="1.5"/>';
@@ -188,12 +211,13 @@ function render(){
  const p=points[j];
  return '<tr class="'+(p&&v===m?'active':'')+'"><td><button data-m="'+v+'">'+'ABC'[j]+'</button></td><td>'+v+'</td><td>'+(p?fmt(p.x):'—')+'</td><td>'+(p?fmt(p.y):'—')+'</td></tr>'}).join('');
  $('delta').parentElement.setAttribute('aria-live',playing?'off':'polite');
- $('delta').textContent=step&&$('elastic').checked?'소득탄력성　X '+fmt(q.ex)+'　Y '+fmt(q.ey):'소득 M = '+m;
+ $('delta').textContent='소득 M = '+m+(step&&$('elastic').checked?'　·　탄력성 X '+fmt(q.ex)+'　Y '+fmt(q.ey):'');
  $('result').textContent=step<3?['예산선 위에서 어떤 소비묶음을 선택할까요?','소득이 두 배가 되면 X재 소비도 두 배가 될까요?','소득이 180으로 늘면 X재 소비량은 어떻게 달라질까요?'][step]:models[k][2];
  if(playing && step>0 && step<3){
   $('result').textContent=m===120&&k===3?'B에서 X = 12입니다. 소득이 더 늘면 X는 어느 쪽으로 움직일까요?':
    (step===1?'A → B':'B → C')+'　소득이 늘어날 때 세 그래프의 주황색 점을 따라가세요.';
  }
+ elasticityPanel('xp',q.ex);elasticityPanel('yp',q.ey);
  ['xy','xp','yp'].forEach((id,i)=>plot(id,i,points,q));
 }
 function stop(){
