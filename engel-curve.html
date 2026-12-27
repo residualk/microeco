@@ -1,0 +1,208 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>소득소비곡선과 엥겔곡선의 도출</title>
+<style>
+/* Interactive Lab UI v1.0 — standalone responsive starter */
+:root{color-scheme:light;--bg:#f2f5f5;--card:#fff;--ink:#153b45;--muted:#52666d;--line:#d2dcdc;--accent:#087d80;--secondary:#b76849;font:13px/1.45 system-ui,"Malgun Gothic",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink)}button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.lab-header{background:#153b45;color:white;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;flex-wrap:wrap}.lab-header h1{font-size:19px;margin:0}.lab-actions{display:flex;gap:6px;flex-wrap:wrap}.lab-actions button{background:#28515a;color:#fff;border:1px solid #78969d;border-radius:4px;padding:5px 9px}
+.lab{max-width:1600px;margin:auto;padding:8px 12px}.lab-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:8px}.lab-kpis>div,.lab-panel{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px;min-width:0}.lab-kpis output{display:block;font-size:21px;font-weight:700;color:var(--accent)}.lab-grid{display:grid;grid-template-columns:240px minmax(0,1fr) 280px;gap:8px;align-items:start}.lab-panel h2{font-size:15px;margin:0 0 8px}.lab-panel p{margin:5px 0}.lab-input{display:grid;grid-template-columns:minmax(0,1fr) 72px;gap:5px;align-items:center;margin-bottom:9px}.lab-input label{grid-column:1/-1}.lab-input input{width:100%;min-width:0;accent-color:var(--accent)}.lab-panel svg,.lab-panel canvas{display:block;max-width:100%;height:auto;margin:auto}.lab-chart svg{width:100%;max-height:calc(100vh - 195px);min-height:150px}.lab-chart-pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}.lab-panel table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}.lab-panel td,.lab-panel th{padding:4px;border-bottom:1px solid var(--line);text-align:right}.lab-panel td:first-child,.lab-panel th:first-child{text-align:left}.lab-note{color:var(--muted);font-size:12px}.lab-details{margin-top:8px}.lab-large{font-size:15px}.lab-large .lab-panel h2{font-size:17px}
+@media(min-width:1000px){html:not(.embed):not(.detail) .lab-panel{max-height:calc(100dvh - 145px);overflow:auto}html:not(.detail) .lab-details:not([open]){display:block}}
+html.detail .lab-grid{grid-template-columns:240px minmax(0,1fr)}html.detail .lab-results{grid-column:2}html.detail .lab-chart svg{max-height:none}
+@media(max-width:999px){.lab-grid,html.detail .lab-grid{grid-template-columns:minmax(0,1fr)}html.detail .lab-results{grid-column:auto}.lab-chart svg{max-height:420px}.lab-panel{max-height:none;overflow:visible}}
+@media(max-width:599px){.lab-chart-pair{grid-template-columns:1fr}.lab-header h1{font-size:16px}.lab{padding:6px}.lab-input{grid-template-columns:minmax(0,1fr) 80px}}
+html.embed .lab-panel{max-height:none;overflow:visible}html.embed .lab-chart svg{max-height:440px}
+@media print{.lab-actions,.lab-controls{display:none}.lab-grid,html.detail .lab-grid{display:block}.lab-panel{break-inside:avoid;max-height:none!important;overflow:visible!important}}
+
+/* Embedded tablet: preserve readable charts and controls without stacking all panels. */
+@media screen and (min-width:680px) and (max-width:999px){
+  html.embed .lab-header{padding:6px 10px}
+  html.embed .lab-header h1{font-size:17px}
+  html.embed .lab{padding:8px 10px}
+  html.embed:not(.detail) .lab-grid{grid-template-columns:220px minmax(0,1fr)}
+  html.embed:not(.detail) .lab-results{grid-column:1/-1}
+  html.embed:not(.detail) .lab-chart svg{max-height:385px}
+  html.embed.detail .lab-grid{grid-template-columns:minmax(0,1fr)}
+  html.embed.detail .lab-chart svg{max-height:none}
+}
+
+body{word-break:keep-all;font-variant-numeric:tabular-nums}
+.lab{display:grid;grid-template-columns: minmax(235px,20fr) 44fr 36fr;grid-template-rows: 55fr 45fr;gap:10px;height:calc(100dvh - 58px);min-height:660px}
+.lab .lab-panel{padding:14px;border-radius:10px;max-height:none!important}
+aside{grid-row:span 2;display:flex;flex-direction:column;gap:12px}
+h2,h3,p{margin:0}.lab .lab-panel h2{font-size:1.17rem;margin:0}
+h3{font-size:1rem}small,.muted{color:#48616b;font-size:.96rem}
+button,select,input[type=number]{border:1px solid #b5cacc;border-radius:6px;background:white;color:var(--ink);padding:6px}
+aside button:where(:not([aria-pressed=true])):hover,tbody button:hover{background:#edf5f5}.lab-actions button:hover{background:#40717a;color:white}button[aria-pressed=true],#play{background:#086c70;color:white}
+select,input[type=range]{width:100%}input{accent-color:#06777b}input[type=number]{width:66px;text-align:center;font-weight:bold}
+.row,.head{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.steps{display:grid;grid-template-columns:1fr 1fr;gap:5px}.steps button{text-align:left}
+aside section{display:grid;gap:5px}aside label{font-weight:600}
+fieldset{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:6px}fieldset label{display:flex;align-items:center}
+.plot{display:flex;flex-direction:column;gap:6px;min-height:0}
+svg{width:100%;flex:1;min-height:0;display:block;font-size:1rem}
+.head b{color:#a1450d}.key{display:flex;gap:12px;flex-wrap:wrap}
+.key span:before{content:"";display:inline-block;width:20px;border-top:3px solid #08777b;vertical-align:middle;margin-right:5px}
+.key .budget:before{border-top:2px dashed #526884}.key .ic:before{border-color:#9261ac}
+table{border-collapse:collapse;width:100%;text-align:center;margin:9px 0;font-size:1.08rem}
+td,th{padding:6px 2px;border-bottom:1px solid #dae4e7}
+th{background:#eef4f5;font-size:.95rem}tr.active{color:#963c04;background:#fff2e5;font-weight:bold}
+tbody button{padding:2px 12px;font-weight:bold;color:#086568}
+.note{background:#eaf6f5;padding:10px;border-radius:7px;line-height:1.65}
+#delta{font-weight:bold;color:#086568;margin-bottom:3px}
+#explain{display:none}.detail #explain{display:block;margin:8px auto 24px;max-width:1100px;padding:18px;line-height:1.85}
+.detail .lab,.embed .lab{height:800px}.detail .lab{height:920px}
+@media(max-width:1100px){.lab .lab-panel{padding:10px}.lab{gap:7px}aside{gap:9px}}
+@media(max-width:999px){
+.lab,.detail .lab,.embed .lab{height:auto;grid-template-columns:1fr 1fr;grid-template-rows:auto 350px 280px}
+aside{grid-column:span 2;grid-row:auto;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:8px 18px}
+aside .prompt{display:none}.steps{grid-template-columns:repeat(3,1fr)}#guide{grid-column:span 2}
+}
+@media(max-width:700px){
+.lab,.detail .lab,.embed .lab{display:flex;flex-direction:column}
+aside{display:flex;align-items:stretch}.plot{height:290px}#top{height:345px}#compare{order:5}
+.lab-header h1{font-size:17px}.lab-actions button{padding:5px 7px}.steps{grid-template-columns:repeat(2,1fr)}
+}
+
+.lab-panel td,.lab-panel th,.lab-panel td:first-child,.lab-panel th:first-child{text-align:center;padding:6px 2px}
+.lab-panel p{margin:0}
+#steps button:first-child{grid-column:span 2}
+#play,#all{width:100%;text-align:center}
+#formula{font-size:1.09rem;color:#633b89;font-weight:bold}
+#rows button{min-width:3em}
+svg text{paint-order:stroke;stroke:white;stroke-width:3;stroke-linejoin:round}
+@media(min-width:1000px){.lab{grid-template-rows:minmax(0,55fr) minmax(0,45fr)}}
+@media(max-width:999px){#steps{grid-template-columns:1fr 1fr}#guide{grid-column:auto}}
+@media(min-width:701px) and (max-width:999px){#guide{grid-column:2;grid-row:1/span 3}}
+</style>
+<header class="lab-header"><h1>소득소비곡선과 엥겔곡선의 도출</h1><div class="lab-actions">
+<button data-ui="detail" aria-pressed="false">상세 보기</button><button data-ui="large" aria-pressed="false">큰 글자</button><button data-ui="reset">초기화</button><button data-ui="full">전체 화면</button></div></header>
+<main class="lab">
+<aside class="lab-panel">
+<section><h2>실험 조건</h2>
+<label for="model">선호 모형</label><select id="model"><option>① 비례적 소비</option><option>② 필요재와 사치재</option><option>③ 열등재와 정상재</option><option>④ 정상재에서 열등재로</option></select>
+<p id="formula"></p><p>가격 고정　Pₓ = Pᵧ = 2</p></section>
+<section id="guide"><h3>소득별 최적점과 곡선 도출</h3>
+<div class="steps" id="steps"><button>⓪ 최초 예산선</button><button>① A · 60</button><button>② B · 120</button><button>③ C · 180</button><button>④ 소득소비곡선</button><button>⑤ X재 엥겔곡선</button><button>⑥ Y재 엥겔곡선</button></div>
+<button id="play">▶ 처음부터 자동 재생</button><button id="all">전체 보기</button></section>
+<section><div class="row"><label for="income">소득 M</label><input id="money" type="number" min="60" max="180" value="60" aria-label="소득 직접 입력"></div>
+<input id="income" type="range" min="60" max="180" value="60">
+<label><input type="checkbox" checked id="ic"> 무차별곡선</label>
+<label><input type="checkbox" id="elastic"> 소득탄력성 표시</label></section>
+<p class="note prompt">①부터 차례로 눌러 보세요. 소득을 직접 바꾸면 세 곡선을 모두 볼 수 있습니다.</p></aside>
+<section class="lab-panel plot" id="top"><div class="head"><h2>① 최적 소비점과 소득소비곡선</h2><b id="bundle"></b></div>
+<div class="key"><span class="budget">예산선</span><span class="ic">무차별곡선</span><span>소득소비곡선</span></div>
+<svg id="xy" role="img" aria-label="X와 Y의 최적 소비묶음"></svg></section>
+<section class="lab-panel" id="compare"><h2>소득별 최적 소비량</h2>
+<table><thead><tr><th>선택점</th><th>소득 M</th><th>X재</th><th>Y재</th></tr></thead><tbody id="rows"></tbody></table>
+<div class="note" aria-live="polite"><p id="delta"></p><p id="result"></p></div></section>
+<section class="lab-panel plot"><div class="head"><h2>② X재 엥겔곡선</h2><b id="own"></b></div><svg id="xp" role="img" aria-label="X재 소비량과 소득"></svg></section>
+<section class="lab-panel plot"><div class="head"><h2>③ Y재 엥겔곡선</h2><b id="cross"></b></div><svg id="yp" role="img" aria-label="Y재 소비량과 소득"></svg></section>
+</main>
+<section id="explain" class="lab-panel"><h2>같은 선택을 세 그래프에서 읽기</h2>
+<p>두 가격이 각각 2이므로 X + Y = M/2입니다. 소득이 늘면 기울기가 −1인 예산선이 평행 이동합니다. 접점 (X, Y)를 이으면 소득소비곡선, (X, M)과 (Y, M)을 각각 이으면 두 엥겔곡선이 됩니다. 가로축 단위는 개, 소득은 화폐 단위입니다. 각 그래프의 눈금 간격은 다를 수 있습니다.</p>
+<h3>선택한 모형의 접점 조건</h3><p id="calc"></p>
+<p>표의 버튼은 해당 소득에서 세 곡선을 함께 보여 줍니다. 선은 소득 60~180에서 중간 소득의 최적점까지 계산한 결과입니다. 소득탄력성은 소비량의 변화율을 소득의 변화율로 나눈 극한값입니다. 엥겔곡선은 소득을 세로축에 놓으므로 소비량의 소득 미분이 0이면 접선이 수직입니다.</p></section>
+<script>
+/* UI only; model is supplied by the individual page. */
+(()=>{const root=document.documentElement,bar=document.querySelector('.lab-actions');let last=0;
+if(parent!==window)root.classList.add('embed');
+function report(force=false){if(parent===window)return;const h=Math.ceil(document.body.getBoundingClientRect().height);if(force||Math.abs(h-last)>2){last=h;parent.postMessage({type:'econviz-height',h},'*');}}
+bar?.addEventListener('click',e=>{const b=e.target.closest('button[data-ui]');if(!b)return;switch(b.dataset.ui){case 'detail':{const on=root.classList.toggle('detail');b.textContent=on?'한 화면 보기':'상세 보기';b.setAttribute('aria-pressed',String(on));document.querySelectorAll('.lab-details').forEach(d=>{if(on){d.dataset.wasOpen=String(d.open);d.open=true;}else{d.open=d.dataset.wasOpen==='true';delete d.dataset.wasOpen;}});break;}case 'large':{const on=root.classList.toggle('lab-large');b.setAttribute('aria-pressed',String(on));break;}case 'reset':document.dispatchEvent(new Event('lab-reset'));break;case 'full':if(document.fullscreenElement)document.exitFullscreen?.();else root.requestFullscreen?.().catch(()=>{});break;}requestAnimationFrame(()=>report());});
+if(window.ResizeObserver)new ResizeObserver(()=>report()).observe(document.body);
+window.addEventListener('resize',()=>report());window.addEventListener('message',e=>{if(e.source===parent&&e.data?.type==='econviz-ping')report(true);});document.fonts?.ready.then(()=>report());report(true);
+window.bindLabNumber=(range,number,render)=>{const a=document.getElementById(range),b=document.getElementById(number);function sync(source){let v=Number(source.value);if(!Number.isFinite(v)||source.value===''){b.value=a.value;return;}v=Math.max(+a.min,Math.min(+a.max,v));a.value=String(v);b.value=a.value;render();}a.addEventListener('input',()=>sync(a));b.addEventListener('change',()=>sync(b));return ()=>sync(a);};
+})();
+</script><script>
+'use strict';
+const $=id=>document.getElementById(id),fmt=v=>Number(v.toFixed(2)),levels=[60,120,180];
+const models=[
+ ['√(XY)','X = Y이므로 두 재화에 소득을 절반씩 지출합니다.','소득이 두 배가 되면 두 소비량도 두 배가 됩니다.'],
+ ['ln X + √Y','X = 2√Y입니다. X > 0에서 예산식에 대입하면 X = 2(√(1 + M/2) − 1)입니다.','소득 증가율보다 X의 증가율은 작고 Y의 증가율은 큽니다.'],
+ ['⁴√X / (100 − Y)','Y < 100에서 4X = 100 − Y입니다. 따라서 X = (100 − M/2)/3입니다.','소득이 증가할수록 X는 줄고 Y는 늘어납니다.'],
+ ['√X · Y / (96 − Y)','Y < 96에서 X = Y(96 − Y)/192입니다. Y가 48일 때 X가 최대입니다. 이때 M = 2(12 + 48) = 120입니다.','B에서 X가 12로 최대입니다. B 전에는 정상재, B 이후에는 열등재입니다.']
+];
+let k=0,step=0,m=60,timer=null;
+function optimum(M,model=k){
+ const t=M/2;
+ let x,d; // dX/dt
+ if(model===0){x=t/2;d=.5}
+ if(model===1){x=2*(Math.sqrt(1+t)-1);d=1/Math.sqrt(1+t)}
+ if(model===2){x=(100-t)/3;d=-1/3}
+ if(model===3){const r=Math.sqrt(144**2-192*t);x=t-144+r;d=1-96/r}
+ return {x,y:t-x,M,ex:t*d/x,ey:t*(1-d)/(t-x)};
+}
+function iso(q,y){
+ if(k===0)return q.x*q.y/y;
+ if(k===1)return q.x*Math.exp(Math.sqrt(q.y)-Math.sqrt(y));
+ if(k===2)return q.x*((100-y)/(100-q.y))**4;
+ return q.x*(q.y*(96-y)/(y*(96-q.y)))**2;
+}
+function plot(id,i,points,q){
+ const svg=$(id),w=svg.clientWidth,h=svg.clientHeight;
+ if(!w||!h)return;
+ const xmax=i===0?90:i===1?[50,20,25,15][k]:[50,80,90,90][k],ymax=i?180:90;
+ const X=x=>40+(w-70)*x/xmax,Y=y=>h-30-(h-56)*y/ymax;
+ const pair=p=>i===0?[p.x,p.y]:[i===1?p.x:p.y,p.M];
+ let s='<defs><clipPath id="clip'+id+'"><rect x="40" y="26" width="'+(w-70)+'" height="'+(h-56)+'"/></clipPath></defs>';
+ const teal='#08777b',orange='#b74a08',ink='#34505c';
+ function line(a,b,c,d,color='#dfe9eb',dash='',width=1){
+ s+='<line x1="'+X(a)+'" y1="'+Y(b)+'" x2="'+X(c)+'" y2="'+Y(d)+'" stroke="'+color+'" stroke-width="'+width+'" stroke-dasharray="'+dash+'"/>'}
+ function label(x,y,t,anchor='middle',color=ink){
+ s+='<text x="'+x+'" y="'+y+'" fill="'+color+'" text-anchor="'+anchor+'" font-weight="600">'+t+'</text>'}
+ const n=xmax===90||xmax===15?3:xmax===80?4:5;
+ for(let j=1;j<=n;j++){let v=xmax*j/n;line(v,0,v,ymax);label(X(v),Y(0)+19,v)}
+ for(let j=1;j<=3;j++){let v=ymax*j/3;line(0,v,xmax,v);label(32,Y(v)+4,v,'end')}
+ line(0,0,xmax,0,ink);line(0,0,0,ymax,ink);
+ label(32,Y(0)+5,0,'end');label(40,16,i?'소득 M':'Y재');label(w-3,Y(0)+4,i===2?'Y재':'X재','end');
+ function curve(fn,color,width){
+ let path='';
+ for(let j=0;j<=480;j++){
+ const [a,b]=fn(j/480);
+ path+=(j?'L':'M')+X(Math.min(200,a)).toFixed(2)+' '+Y(b).toFixed(2)}
+ s+='<path clip-path="url(#clip'+id+')" d="'+path+'" fill="none" stroke="'+color+'" stroke-width="'+width+'"/>'}
+ if(!i)for(const p of [...points.filter(p=>p.M!==m),q]){
+ const active=p.M===m;
+ line(0,p.M/2,p.M/2,0,active?'#526884':'#b6c1c8','6 4',1.8);
+ if(step&&$('ic').checked)curve(t=>[iso(p,t*90),t*90],active?'#9261ac':'#c8c5cf',active?2:1.4)}
+ if(step>=4+i)curve(t=>pair(optimum(60+120*t)),teal,3);
+ if(step){
+ const [a,b]=pair(q);
+ line(a,0,a,b,orange,'3 4');line(0,b,a,b,orange,'3 4');
+ for(const p of [...points.filter(p=>p.M!==m),q]){
+ const [x,y]=pair(p),active=p.M===m,c=active?orange:teal;
+ s+='<circle cx="'+X(x)+'" cy="'+Y(y)+'" r="'+(active?5.5:4.5)+'" fill="'+c+'" stroke="white" stroke-width="1.5"/>';
+ const j=levels.indexOf(p.M);
+ if(j>=0)label(X(x)+(x>xmax*.87?-13:13),Y(y)+(j===0&&i===1?16:-6),'ABC'[j],'middle',c);
+ }}
+ svg.innerHTML=s;
+}
+function render(){
+ const q=optimum(m),points=levels.slice(0,step).map(v=>optimum(v));
+ $('money').value=$('income').value=m;
+ $('formula').textContent='U = '+models[k][0];$('calc').textContent=models[k][1];
+ Array.from($('steps').children).forEach((b,j)=>b.setAttribute('aria-pressed',j===step));
+ $('bundle').textContent=step?'('+fmt(q.x)+', '+fmt(q.y)+')':'M = 60';
+ $('own').textContent=step?'X = '+fmt(q.x):'';$('cross').textContent=step?'Y = '+fmt(q.y):'';
+ $('rows').innerHTML=levels.map((v,j)=>{
+ const p=points[j];
+ return '<tr class="'+(p&&v===m?'active':'')+'"><td><button data-m="'+v+'">'+'ABC'[j]+'</button></td><td>'+v+'</td><td>'+(p?fmt(p.x):'—')+'</td><td>'+(p?fmt(p.y):'—')+'</td></tr>'}).join('');
+ $('delta').textContent=step&&$('elastic').checked?'소득탄력성　X '+fmt(q.ex)+'　Y '+fmt(q.ey):'소득 M = '+m;
+ $('result').textContent=step<3?['예산선 위에서 어떤 소비묶음을 선택할까요?','소득이 두 배가 되면 X재 소비도 두 배가 될까요?','소득이 180으로 늘면 X재 소비량은 어떻게 달라질까요?'][step]:models[k][2];
+ ['xy','xp','yp'].forEach((id,i)=>plot(id,i,points,q));
+}
+function stop(){clearInterval(timer);timer=null;$('play').textContent='▶ 처음부터 자동 재생'}
+function go(j){step=j;m=levels[Math.max(0,Math.min(j-1,2))];render()}
+function free(v){stop();step=6;m=v;render()}
+$('steps').onclick=e=>{if(e.target.tagName==='BUTTON'){stop();go([...$('steps').children].indexOf(e.target))}};
+$('rows').onclick=e=>{if(e.target.dataset.m)free(+e.target.dataset.m)};
+$('all').onclick=()=>free(180);
+$('model').onchange=()=>{stop();k=$('model').selectedIndex;render()};
+$('ic').onchange=$('elastic').onchange=render;
+bindLabNumber('income','money',()=>free(+$('income').value));
+$('play').onclick=()=>{if(timer)return stop();go(0);$('play').textContent='■ 재생 중지';
+timer=setInterval(()=>{go(step+1);if(step===6)stop()},1700)};
+document.addEventListener('lab-reset',()=>{stop();$('model').selectedIndex=k=0;$('ic').checked=true;$('elastic').checked=false;go(0)});
+const ro=new ResizeObserver(render);
+for(const id of ['xy','xp','yp'])ro.observe($(id));
+render();
+</script></html>

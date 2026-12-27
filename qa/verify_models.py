@@ -1152,6 +1152,34 @@ def welfare_case(page):
     assert page.input_value("#m")=="120" and tabs.first.get_attribute("aria-pressed")=="true"
     return "6 price pairs, expenditure minima, tangencies displayed, reversal and reset"
 
+def engel_case(page):
+    for k in range(4):
+        page.select_option("#model",index=k)
+        for j in range(7):
+            page.locator("#steps button").nth(j).click()
+            assert page.locator("svg circle").count()==3*min(j,3)
+            assert page.locator('path[stroke="#08777b"]').count()==max(0,j-3)
+        for income in range(60,181):
+            t=income/2
+            def utility(x):
+                y=t-x
+                return (math.sqrt(x*y),math.log(x)+math.sqrt(y),
+                        x**0.25/(100-y), math.sqrt(x)*y/(96-y))[k]
+            lo,hi=0,t
+            for _ in range(65):
+                a,b=(2*lo+hi)/3,(lo+2*hi)/3
+                if utility(a)<utility(b): lo=a
+                else: hi=b
+            q=page.evaluate("m=>optimum(m)",income)
+            assert abs(q["x"]-(lo+hi)/2)<1e-4 and abs(q["x"]+q["y"]-t)<1e-8
+        page.click('[data-m="120"]')
+        assert page.input_value("#income")=="120"
+    page.check("#elastic")
+    assert page.inner_text("#own")=="X = 12" and "X 0 " in " ".join(page.inner_text("#delta").split())
+    page.click("[data-ui=reset]")
+    assert page.locator("svg circle").count()==0
+    return "484 optima, 28 stages, turning point, reset"
+
 try:
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True,args=["--no-sandbox"])
@@ -1183,6 +1211,15 @@ try:
             page.on("pageerror",lambda e:errors.append(str(e)))
             page.goto(URL+"/"+file)
             check(file,"welfare measures",lambda:welfare_case(page))
+            check(file,"browser errors",lambda:assert_no_errors(errors))
+            page.close()
+        file="engel-curve.html"
+        if wanted(file):
+            page=browser.new_page(viewport={"width":1366,"height":768})
+            errors=[]
+            page.on("pageerror",lambda e:errors.append(str(e)))
+            page.goto(URL+"/"+file)
+            check(file,"optima and controls",lambda:engel_case(page))
             check(file,"browser errors",lambda:assert_no_errors(errors))
             page.close()
         file="price-consumption.html"

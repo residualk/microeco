@@ -1,3 +1,9 @@
+## 2026-12-27 · 소득소비곡선과 엥겔곡선
+- main af18a84b 기준 feature/engel-curve. 네 실험 모두 포함 요청. engel-curve.html에 가격 2, M=60~180, 7단계, 자유 실험, 탄력성 표시. ③은 기존 열등재 지수를 1/4로 조정, ④는 √X·Y/(96−Y), M=120에서 X=12 최대.
+- README.md, index.html, templates/tistory-posts.html, qa/verify_models.py 연동. 공통 UI 내장.
+- 로컬 독립 최대화 484건, 28단계, UI 4건 통과. 1366·390 화면 확인. 760 iframe 약 985px 자동 조절. 게시물 생성·복사·저장·모바일·iframe 통과, 전체 파일 목록 대조는 부분 체크아웃으로 CI 확인 필요.
+- 병합과 배포는 승인 후 진행.
+
 ## 2026-12-24 · 티스토리 본문 중복 제목 제거
 - templates/tistory-posts.html 및 templates/tistory-post-example.html에서 본문 첫 제목을 제거했다. 글 제목은 티스토리 제목 칸에 입력한다. 주제 선택, iframe 제목과 강의 소제목은 유지했다.
 - qa/verify_tistory.py에서 미리보기와 생성 HTML의 첫 내용 및 iframe 제목을 검사한다. Windows 클립보드는 CRLF를 LF로 통일해 비교한다.
