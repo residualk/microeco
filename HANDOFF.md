@@ -1,3 +1,17 @@
+## 2026-12-27 · 엥겔곡선 소득탄력성 표시 (PR #21)
+- 비교표 아래에서만 표시되던 값을 두 엥겔곡선 상단에 재화 분류와 함께 표시. 선택점에 보라색 테두리와 접선 추가. ④ B에서 X재 탄력성 0, 수직 접선. 최초 단계는 A 선택 안내.
+- engel-curve.html, templates/tistory-posts.html, qa/verify_models.py 수정. 968개 탄력성 수치미분 대조(최대 절대오차 5e-9 미만), 484개 최적점과 조작 검사, UI 4건, 게시물 6건 통과. 1366 및 390 화면 확인. 760 iframe은 자동 높이 조절 유지. 병합·공개 승인 대기.
+
+## 2026-12-27 · 엥겔곡선 자동 재생 개선 (PR #21)
+- A·B·C만 표시하던 재생을 소득 1 단위 연속 이동으로 변경. 중간 최적점과 연한 경로, 일시 정지·이어서 재생 추가. 수동 단계와 전체 보기 유지.
+- engel-curve.html, templates/tistory-posts.html, qa/verify_models.py 갱신. 네 모형에서 각각 121개 소득 확인. 로컬 수치 484건, 재생·정지·재개, UI 4건, 게시물 6건 통과(목록은 GitHub 파일명 확인). 760 iframe 높이 약 985px 유지. CI 확인 및 승인 후 병합 예정.
+
+## 2026-12-27 · 소득소비곡선과 엥겔곡선
+- main af18a84b 기준 feature/engel-curve. 네 실험 모두 포함 요청. engel-curve.html에 가격 2, M=60~180, 7단계, 자유 실험, 탄력성 표시. ③은 기존 열등재 지수를 1/4로 조정, ④는 √X·Y/(96−Y), M=120에서 X=12 최대.
+- README.md, index.html, templates/tistory-posts.html, qa/verify_models.py 연동. 공통 UI 내장.
+- 로컬 독립 최대화 484건, 28단계, UI 4건 통과. 1366·390 화면 확인. 760 iframe 약 985px 자동 조절. 게시물 생성·복사·저장·모바일·iframe 통과, 전체 파일 목록 대조는 부분 체크아웃으로 CI 확인 필요.
+- 병합과 배포는 승인 후 진행.
+
 ## 2026-12-24 · 티스토리 본문 중복 제목 제거
 - templates/tistory-posts.html 및 templates/tistory-post-example.html에서 본문 첫 제목을 제거했다. 글 제목은 티스토리 제목 칸에 입력한다. 주제 선택, iframe 제목과 강의 소제목은 유지했다.
 - qa/verify_tistory.py에서 미리보기와 생성 HTML의 첫 내용 및 iframe 제목을 검사한다. Windows 클립보드는 CRLF를 LF로 통일해 비교한다.

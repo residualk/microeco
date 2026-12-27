@@ -1152,6 +1152,65 @@ def welfare_case(page):
     assert page.input_value("#m")=="120" and tabs.first.get_attribute("aria-pressed")=="true"
     return "6 price pairs, expenditure minima, tangencies displayed, reversal and reset"
 
+def engel_case(page):
+    for k in range(4):
+        page.select_option("#model",index=k)
+        for j in range(7):
+            page.locator("#steps button").nth(j).click()
+            assert page.locator("svg circle").count()==3*min(j,3)
+            assert page.locator('path[stroke="#08777b"]').count()==max(0,j-3)
+        for income in range(60,181):
+            t=income/2
+            def utility(x):
+                y=t-x
+                return (math.sqrt(x*y),math.log(x)+math.sqrt(y),
+                        x**0.25/(100-y), math.sqrt(x)*y/(96-y))[k]
+            lo,hi=0,t
+            for _ in range(65):
+                a,b=(2*lo+hi)/3,(lo+2*hi)/3
+                if utility(a)<utility(b): lo=a
+                else: hi=b
+            q=page.evaluate("m=>optimum(m)",income)
+            assert abs(q["x"]-(lo+hi)/2)<1e-4 and abs(q["x"]+q["y"]-t)<1e-8
+        page.click('[data-m="120"]')
+        assert page.input_value("#income")=="120"
+    page.check("#elastic")
+    assert "전환점" in page.inner_text("#xpEta") and "사치재" in page.inner_text("#ypEta")
+    assert page.locator("#xp .tangent line").last.evaluate("l=>l.x1.baseVal.value===l.x2.baseVal.value")
+    assert page.inner_text("#own")=="X = 12" and "X 0 " in " ".join(page.inner_text("#delta").split())
+    page.click("[data-ui=reset]")
+    assert page.locator("svg circle").count()==0
+    page.select_option("#model",index=3)
+    page.click("#play")
+    page.wait_for_function("60 < +document.querySelector('#income').value && +document.querySelector('#income').value < 120")
+    page.click("#play")
+    value=page.input_value("#income")
+    assert 60<int(value)<120 and page.locator('path[stroke="#62aba8"]').count()==3
+    page.wait_for_timeout(180)
+    assert page.input_value("#income")==value
+    page.click("#play")
+    page.wait_for_function("document.querySelector('#income').value==='120'")
+    assert page.inner_text("#own")=="X = 12"
+    page.wait_for_function("+document.querySelector('#income').value>135")
+    assert float(page.inner_text("#own").split()[-1])<12
+    page.wait_for_function("document.querySelectorAll('path[stroke=\"#08777b\"]').length===3")
+    assert page.input_value("#income")=="180"
+    page.click("#play")
+    page.click("[data-ui=reset]")
+    assert page.input_value("#income")=="60" and page.evaluate("timer===null")
+    page.check("#elastic")
+    assert "① A" in page.inner_text("#xpEta")
+    for k,labels in enumerate([("단위탄력적","단위탄력적"),("필요재","사치재"),
+                               ("열등재","사치재"),("열등재","사치재")]):
+        page.select_option("#model",index=k)
+        page.click("#all")
+        for axis,label in zip(("xp","yp"),labels):
+            assert label in page.inner_text("#"+axis+"Eta")
+            assert page.locator("#"+axis+" .tangent").count()==1
+    page.uncheck("#elastic")
+    assert not page.locator(".tangent,.eta:visible").count()
+    return "484 optima, 28 stages, turning point, continuous playback, pause, resume, elasticity and reset"
+
 try:
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True,args=["--no-sandbox"])
@@ -1183,6 +1242,15 @@ try:
             page.on("pageerror",lambda e:errors.append(str(e)))
             page.goto(URL+"/"+file)
             check(file,"welfare measures",lambda:welfare_case(page))
+            check(file,"browser errors",lambda:assert_no_errors(errors))
+            page.close()
+        file="engel-curve.html"
+        if wanted(file):
+            page=browser.new_page(viewport={"width":1366,"height":768})
+            errors=[]
+            page.on("pageerror",lambda e:errors.append(str(e)))
+            page.goto(URL+"/"+file)
+            check(file,"optima and controls",lambda:engel_case(page))
             check(file,"browser errors",lambda:assert_no_errors(errors))
             page.close()
         file="price-consumption.html"
