@@ -41,6 +41,8 @@
 
 ## 엥겔곡선 통합형 워크북 · 가상 과제 DEMO-ENGEL
 
+[두 과목 공통 워크북 표준 v2.1](workbooks/WORKBOOK-STANDARD.md)은 다음 개편에 적용할 수업 설계 기준이다. 현재 시범판은 v2.0.0이며 아래 파일은 기존 화면을 유지한다.
+
 [학생 HTML](workbooks/engel-curve-workbook.html)과 [인쇄용 PDF](workbooks/engel-curve-workbook.pdf)를 사용한다. HTML은 내려받아 브라우저에서 연다. 실험 링크는 인터넷 연결이 필요하다. 브라우저 임시 저장은 같은 기기·브라우저·주소에서만 사용하고, 기기를 바꿀 때는 가명 코드로 JSON을 저장해 불러온다. 학생이 LMS에 따로 업로드한다. 실제 수업용 과제 설정과 LMS 연동은 미확정이다.
 
 검수는 qa/engel-workbook에서 Python 3 + jsonschema 4로 `python check_activity.py`를 실행한다. Node + Playwright Chromium으로 `node test.cjs`를 실행하면 임시 폴더에 HTML을 인쇄한 a.pdf와 두 가상 제출 파일이 생성된다. Chrome 설치 환경에서는 CHROME=1을 지정할 수 있다. PDF는 빈 워크북에서 생성해 5쪽을 확인한다.
