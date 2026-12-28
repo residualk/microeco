@@ -1,0 +1,284 @@
+{
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "2.0"
+    },
+    "workbook_version": {
+      "const": "2.2.0"
+    },
+    "course_id": {
+      "const": "microeco"
+    },
+    "lab_id": {
+      "const": "engel-curve"
+    },
+    "assignment_id": {
+      "const": "DEMO-ENGEL"
+    },
+    "submission_code": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{1,48}$"
+    },
+    "activities": {
+      "type": "object",
+      "properties": {
+        "E01": {
+          "type": "object",
+          "properties": {
+            "prediction": {
+              "enum": [
+                "double",
+                "other",
+                "unsure",
+                null
+              ]
+            },
+            "observations": {
+              "type": "object",
+              "properties": {
+                "x60": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "y60": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "x120": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "y120": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "x60",
+                "y60",
+                "x120",
+                "y120"
+              ],
+              "additionalProperties": false
+            },
+            "reviewed_after_record": {
+              "type": "boolean"
+            },
+            "self_check": {
+              "enum": [
+                "can_explain",
+                "need_practice",
+                "still_difficult",
+                null
+              ]
+            }
+          },
+          "required": [
+            "prediction",
+            "observations",
+            "reviewed_after_record",
+            "self_check"
+          ],
+          "additionalProperties": false
+        },
+        "E02": {
+          "type": "object",
+          "properties": {
+            "prediction": {
+              "type": "null"
+            },
+            "observations": {
+              "type": "object",
+              "properties": {
+                "ex120": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "ey120": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "ex120",
+                "ey120"
+              ],
+              "additionalProperties": false
+            },
+            "reviewed_after_record": {
+              "type": "boolean"
+            },
+            "self_check": {
+              "enum": [
+                "can_explain",
+                "need_practice",
+                "still_difficult",
+                null
+              ]
+            }
+          },
+          "required": [
+            "prediction",
+            "observations",
+            "reviewed_after_record",
+            "self_check"
+          ],
+          "additionalProperties": false
+        },
+        "E03": {
+          "type": "object",
+          "properties": {
+            "prediction": {
+              "type": "null"
+            },
+            "observations": {
+              "type": "object",
+              "properties": {
+                "x_direction": {
+                  "enum": [
+                    "up",
+                    "down",
+                    "flat",
+                    null
+                  ]
+                },
+                "y_direction": {
+                  "enum": [
+                    "up",
+                    "down",
+                    "flat",
+                    null
+                  ]
+                }
+              },
+              "required": [
+                "x_direction",
+                "y_direction"
+              ],
+              "additionalProperties": false
+            },
+            "reviewed_after_record": {
+              "type": "boolean"
+            },
+            "self_check": {
+              "enum": [
+                "can_explain",
+                "need_practice",
+                "still_difficult",
+                null
+              ]
+            }
+          },
+          "required": [
+            "prediction",
+            "observations",
+            "reviewed_after_record",
+            "self_check"
+          ],
+          "additionalProperties": false
+        },
+        "E04": {
+          "type": "object",
+          "properties": {
+            "prediction": {
+              "type": "null"
+            },
+            "observations": {
+              "type": "object",
+              "properties": {
+                "x100": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "x120": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "x140": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "ex120": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "x100",
+                "x120",
+                "x140",
+                "ex120"
+              ],
+              "additionalProperties": false
+            },
+            "reviewed_after_record": {
+              "type": "boolean"
+            },
+            "self_check": {
+              "enum": [
+                "can_explain",
+                "need_practice",
+                "still_difficult",
+                null
+              ]
+            }
+          },
+          "required": [
+            "prediction",
+            "observations",
+            "reviewed_after_record",
+            "self_check"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "E01",
+        "E02",
+        "E03",
+        "E04"
+      ],
+      "additionalProperties": false
+    },
+    "reflection": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 2000
+    }
+  },
+  "required": [
+    "schema_version",
+    "workbook_version",
+    "course_id",
+    "lab_id",
+    "assignment_id",
+    "submission_code",
+    "activities",
+    "reflection"
+  ],
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}
