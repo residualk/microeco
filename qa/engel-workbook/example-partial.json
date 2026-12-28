@@ -1,0 +1,51 @@
+{
+  "schema_version": "2.0",
+  "workbook_version": "2.0.0",
+  "course_id": "microeco",
+  "lab_id": "engel-curve",
+  "assignment_id": "DEMO-ENGEL",
+  "submission_code": "DEMO02",
+  "activities": {
+    "E01": {
+      "prediction": "unsure",
+      "observations": {
+        "x60": 15,
+        "y60": 15,
+        "x120": 30,
+        "y120": 30
+      },
+      "reviewed_after_record": true,
+      "self_check": "can_explain"
+    },
+    "E02": {
+      "prediction": "unsure",
+      "observations": {
+        "ex120": 0.56,
+        "ey120": 1.13
+      },
+      "reviewed_after_record": true,
+      "self_check": "can_explain"
+    },
+    "E03": {
+      "prediction": "unsure",
+      "observations": {
+        "x_direction": "down",
+        "y_direction": "up"
+      },
+      "reviewed_after_record": true,
+      "self_check": "can_explain"
+    },
+    "E04": {
+      "prediction": "unsure",
+      "observations": {
+        "x100": 11.53,
+        "x120": 12,
+        "x140": 12.42,
+        "ex120": null
+      },
+      "reviewed_after_record": false,
+      "self_check": null
+    }
+  },
+  "reflection": "소득 120에서 왜 접선이 수직인지 더 연습하고 싶다."
+}

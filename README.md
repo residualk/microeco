@@ -38,3 +38,9 @@
 [독립 HTML](insurance-market.html)은 별도 빌드 없이 실행한다. 기대효용 → 상태별 소득 → 최적 보험계약 → 위험분산 → 통합계약 → 분리계약 → 사회보험 → 상품개발 → 도덕적 해이로 구성한다. 기본 사례는 √y, 소득 6,400, 손실 6,000만 원이다. 유형별 확률 30%·70%와 인구 비중을 연결한다. 탭 초기화 시 해당 탭에서 쓰는 공통값도 복원한다. 기존 8개 모듈·49개 사례는 [기존 강의](insurance-market.html#legacy)에서 사용할 수 있다. 기존 모듈별 해시 주소도 유지한다.
 
 [보험시장 실습 설명서 PDF · 12쪽](guides/insurance-market-guide.pdf)에서 탭별 이론과 조작 순서를 확인한다. 02의 무차별곡선은 4쪽, 07의 후생 비교는 10쪽으로 자동 연결한다. PDF 뷰어가 페이지 지정을 지원하지 않으면 버튼의 쪽 번호로 이동한다. 오프라인에서는 HTML과 같은 폴더에 guides 하위 폴더를 함께 둔다.
+
+## 엥겔곡선 통합형 워크북 · 가상 과제 DEMO-ENGEL
+
+[학생 HTML](workbooks/engel-curve-workbook.html)과 [인쇄용 PDF](workbooks/engel-curve-workbook.pdf)를 사용한다. HTML은 내려받아 브라우저에서 연다. 실험 링크는 인터넷 연결이 필요하다. 브라우저 임시 저장은 같은 기기·브라우저·주소에서만 사용하고, 기기를 바꿀 때는 가명 코드로 JSON을 저장해 불러온다. 학생이 LMS에 따로 업로드한다. 실제 수업용 과제 설정과 LMS 연동은 미확정이다.
+
+검수는 qa/engel-workbook에서 Python 3 + jsonschema 4로 `python check_activity.py`를 실행한다. Node + Playwright Chromium으로 `node test.cjs`를 실행하면 임시 폴더에 HTML을 인쇄한 a.pdf와 두 가상 제출 파일이 생성된다. Chrome 설치 환경에서는 CHROME=1을 지정할 수 있다. PDF는 빈 워크북에서 생성해 5쪽을 확인한다.
