@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0",
-  "workbook_version": "2.0.0",
+  "workbook_version": "2.1.0",
   "course_id": "microeco",
   "lab_id": "engel-curve",
   "assignment_id": "DEMO-ENGEL",
@@ -20,8 +20,8 @@
     "E02": {
       "prediction": "unsure",
       "observations": {
-        "ex120": 0.56,
-        "ey120": 1.13
+        "ex120": 0.61,
+        "ey120": 2.46
       },
       "reviewed_after_record": true,
       "self_check": "can_explain"
@@ -47,5 +47,5 @@
       "self_check": "still_difficult"
     }
   },
-  "reflection": "소득 120에서 왜 접선이 수직인지 더 연습하고 싶다."
+  "reflection": "소득 120에서 왜 접선이 수평인지 더 연습하고 싶다."
 }

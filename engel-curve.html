@@ -70,7 +70,7 @@ aside{display:flex;align-items:stretch}.plot{height:290px}#top{height:345px}#com
 #formula{font-size:1.09rem;color:#633b89;font-weight:bold}
 #rows button{min-width:3em}
 svg text{paint-order:stroke;stroke:white;stroke-width:3;stroke-linejoin:round}
-@media(min-width:1000px){.lab{grid-template-rows:minmax(0,55fr) minmax(0,45fr)}}
+@media(min-width:1000px){.lab{grid-template-rows:minmax(0,49fr) minmax(0,51fr)}}
 @media(max-width:999px){#steps{grid-template-columns:1fr 1fr}#guide{grid-column:auto}}
 @media(min-width:701px) and (max-width:999px){#guide{grid-column:2;grid-row:1/span 3}}
 .eta:not([hidden]){display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:3px 8px;padding:5px 9px;border-radius:6px;background:#f1edfb;color:#533790;font-weight:700}
@@ -78,6 +78,14 @@ svg text{paint-order:stroke;stroke:white;stroke-width:3;stroke-linejoin:round}
 .eta span:before{content:"";display:inline-block;width:20px;border-top:3px dashed #7046b1;vertical-align:middle;margin-right:5px}
 .eta em{font-style:normal;color:#163e4a}
 @media(max-width:999px){.eta{font-size:.94rem}}
+.eta .ray:before{border-top:2px solid #bb560f}
+.eta .ray{color:#9c430b}
+.eta:not([hidden]){font-size:.94rem;gap:1px 6px}
+@media(max-width:999px){.eta:not([hidden]){font-size:.89rem}.eta strong{font-size:1rem}}
+#formula{font-size:1rem}aside{gap:8px}.lab-panel svg text{font-weight:500;stroke-width:2.5px}
+
+@media(min-width:701px) and (max-width:999px){html .lab{grid-template-rows:auto 350px 345px}}
+@media(max-width:700px){html .plot{height:348px}}
 </style>
 <header class="lab-header"><h1>소득소비곡선과 엥겔곡선의 도출</h1><div class="lab-actions">
 <button data-ui="detail" aria-pressed="false">상세 보기</button><button data-ui="large" aria-pressed="false">큰 글자</button><button data-ui="reset">초기화</button><button data-ui="full">전체 화면</button></div></header>
@@ -100,13 +108,13 @@ svg text{paint-order:stroke;stroke:white;stroke-width:3;stroke-linejoin:round}
 <section class="lab-panel" id="compare"><h2>소득별 최적 소비량</h2>
 <table><thead><tr><th>선택점</th><th>소득 M</th><th>X재</th><th>Y재</th></tr></thead><tbody id="rows"></tbody></table>
 <div class="note" aria-live="polite"><p id="delta"></p><p id="result"></p></div></section>
-<section class="lab-panel plot"><div class="head"><h2>② X재 엥겔곡선</h2><b id="own"></b></div><div class="eta" hidden id="xpEta"></div><svg id="xp" role="img" aria-label="X재 소비량과 소득"></svg></section>
-<section class="lab-panel plot"><div class="head"><h2>③ Y재 엥겔곡선</h2><b id="cross"></b></div><div class="eta" hidden id="ypEta"></div><svg id="yp" role="img" aria-label="Y재 소비량과 소득"></svg></section>
+<section class="lab-panel plot"><div class="head"><h2>② X재 엥겔곡선</h2><b id="own"></b></div><div class="eta" hidden id="xpEta"></div><svg id="xp" role="img" aria-label="소득과 X재 소비량"></svg></section>
+<section class="lab-panel plot"><div class="head"><h2>③ Y재 엥겔곡선</h2><b id="cross"></b></div><div class="eta" hidden id="ypEta"></div><svg id="yp" role="img" aria-label="소득과 Y재 소비량"></svg></section>
 </main>
 <section id="explain" class="lab-panel"><h2>같은 선택을 세 그래프에서 읽기</h2>
-<p>두 가격이 각각 2이므로 X + Y = M/2입니다. 소득이 늘면 기울기가 −1인 예산선이 평행 이동합니다. 접점 (X, Y)를 이으면 소득소비곡선, (X, M)과 (Y, M)을 각각 이으면 두 엥겔곡선이 됩니다. 가로축 단위는 개, 소득은 화폐 단위입니다. 각 그래프의 눈금 간격은 다를 수 있습니다.</p>
+<p>두 가격이 각각 2이므로 X + Y = M/2입니다. 소득이 늘면 기울기가 −1인 예산선이 평행 이동합니다. 접점 (X, Y)를 이으면 소득소비곡선, (M, X)와 (M, Y)을 각각 이으면 두 엥겔곡선이 됩니다. 아래 두 그래프의 가로축은 소득 M, 세로축은 각 소비량(개)입니다. 소득이 늘 때 왼쪽에서 오른쪽으로 읽습니다. 각 그래프의 눈금 간격은 다를 수 있습니다.</p>
 <h3>선택한 모형의 접점 조건</h3><p id="calc"></p>
-<p>자동 재생에서는 소득이 1씩 늘 때마다 최적점을 새로 계산합니다. 연한 선은 지나온 경로이며, C에 도달하면 세 곡선을 차례로 강조합니다. 일시 정지 후 같은 버튼으로 이어서 재생합니다. 표의 버튼은 해당 소득에서 세 곡선을 함께 보여 줍니다. 선은 소득 60~180에서 중간 소득의 최적점까지 계산한 결과입니다. 소득탄력성은 소비량의 변화율을 소득의 변화율로 나눈 극한값입니다. 소비량을 Q라 하면 소득탄력성은 (dQ/dM) × (M/Q)입니다. 보라색 점선은 현재 점의 접선입니다. 접선의 기울기 자체와 소득탄력성은 구별해야 합니다. 엥겔곡선은 소득을 세로축에 놓으므로 소비량의 소득 미분이 0이면 접선이 수직입니다.</p></section>
+<p>자동 재생에서는 소득이 1씩 늘 때마다 최적점을 새로 계산합니다. 연한 선은 지나온 경로이며, C에 도달하면 세 곡선을 차례로 강조합니다. 일시 정지 후 같은 버튼으로 이어서 재생합니다. 표의 버튼은 해당 소득에서 세 곡선을 함께 보여 줍니다. 선은 소득 60~180에서 중간 소득의 최적점까지 계산한 결과입니다. 소득탄력성은 소비량의 변화율을 소득의 변화율로 나눈 극한값입니다. 소비량을 Q라 하면 소득탄력성은 (dQ/dM) × (M/Q)입니다. 보라색 점선은 현재 점의 접선입니다. 접선의 기울기 자체와 소득탄력성은 구별해야 합니다. 소득탄력성은 접선 기울기(dQ/dM)를 원점 연결선 기울기(Q/M)로 나눈 값입니다. 모형 ①에서는 두 기울기가 같아 탄력성이 1입니다. 모형 ④의 X재는 B에서 접선이 수평이고 탄력성은 0입니다. 주황색 원점 연결선은 소득 60 미만의 실제 소비 경로를 뜻하지 않습니다.</p></section>
 <script>
 /* UI only; model is supplied by the individual page. */
 (()=>{const root=document.documentElement,bar=document.querySelector('.lab-actions');let last=0;
@@ -122,8 +130,8 @@ window.bindLabNumber=(range,number,render)=>{const a=document.getElementById(ran
 const $=id=>document.getElementById(id),fmt=v=>Number(v.toFixed(2)),levels=[60,120,180];
 const models=[
  ['√(XY)','X = Y이므로 두 재화에 소득을 절반씩 지출합니다.','소득이 두 배가 되면 두 소비량도 두 배가 됩니다.'],
- ['ln X + √Y','X = 2√Y입니다. X > 0에서 예산식에 대입하면 X = 2(√(1 + M/2) − 1)입니다.','소득 증가율보다 X의 증가율은 작고 Y의 증가율은 큽니다.'],
- ['⁴√X / (100 − Y)','Y < 100에서 4X = 100 − Y입니다. 따라서 X = (100 − M/2)/3입니다.','소득이 증가할수록 X는 줄고 Y는 늘어납니다.'],
+ ['−12 exp(−X/12) + ¼ ln(1+4Y)','X = 12 ln(1+4Y)입니다. Y + 12 ln(1+4Y) = M/2의 왼쪽은 Y와 함께 증가하므로 해가 하나입니다.','소득 증가율보다 X의 증가율은 작고 Y의 증가율은 큽니다.'],
+ ['ln X + exp(Y/28)','X = 28 exp(−Y/28)입니다. X + Y = M/2와 함께 풀면 이 실험의 소득 범위에서 Y가 늘수록 X가 줄어듭니다.','소득이 증가할수록 X는 줄고 Y는 늘어납니다.'],
  ['√X · Y / (96 − Y)','Y < 96에서 X = Y(96 − Y)/192입니다. Y가 48일 때 X가 최대입니다. 이때 M = 2(12 + 48) = 120입니다.','B에서 X가 12로 최대입니다. B 전에는 정상재, B 이후에는 열등재입니다.']
 ];
 let k=0,step=0,m=60,timer=null,elapsed=0,previous=null,playing=false;
@@ -131,15 +139,31 @@ function optimum(M,model=k){
  const t=M/2;
  let x,d; // dX/dt
  if(model===0){x=t/2;d=.5}
- if(model===1){x=2*(Math.sqrt(1+t)-1);d=1/Math.sqrt(1+t)}
- if(model===2){x=(100-t)/3;d=-1/3}
+ if(model===1||model===2){
+  // Solve X(Y)+Y=t. For model ③ this sum starts at 28 and rises for Y>0.
+  const demandX=model===1 ? y=>12*Math.log1p(4*y) : y=>28*Math.exp(-y/28);
+  let lo=0,hi=t;
+  for(let j=0;j<45;j++){
+   const y=(lo+hi)/2;
+   if(y+demandX(y)>t)hi=y;else lo=y;
+  }
+  const y=(lo+hi)/2;
+  x=t-y;
+  d=model===1 ? 48/(49+4*y) : -x/(28-x);
+ }
  if(model===3){const r=Math.sqrt(144**2-192*t);x=t-144+r;d=1-96/r}
  return {x,y:t-x,M,ex:t*d/x,ey:t*(1-d)/(t-x)};
 }
 function iso(q,y){
  if(k===0)return q.x*q.y/y;
- if(k===1)return q.x*Math.exp(Math.sqrt(q.y)-Math.sqrt(y));
- if(k===2)return q.x*((100-y)/(100-q.y))**4;
+ if(k===1){
+  const v=Math.exp(-q.x/12)+Math.log((1+4*y)/(1+4*q.y))/48;
+  return v<=0?220:-12*Math.log(v);
+ }
+ if(k===2){
+  const f=v=>Math.exp(v/28);
+  return q.x*Math.exp(f(q.y)-f(y));
+ }
  return q.x*(q.y*(96-y)/(y*(96-q.y)))**2;
 }
 function elasticityPanel(id,e){
@@ -149,25 +173,27 @@ function elasticityPanel(id,e){
  if(!step){panel.textContent='① A를 선택하면 소득탄력성이 표시됩니다.';return}
  const kind=e<0?'열등재':e===0?'전환점':e<1?'필요재':e===1?'단위탄력적':'사치재';
  const value=(e>0?'+':'')+e.toFixed(2).replace('-','−');
- panel.innerHTML='<strong>소득탄력성 '+value+'</strong><em>'+kind+'</em><span>접선</span>';
+ panel.innerHTML='<strong>소득탄력성 '+value+'</strong><em>'+kind+'</em><span>접선</span><span class="ray">원점 연결선</span>';
 }
 function plot(id,i,points,q){
  const svg=$(id),w=svg.clientWidth,h=svg.clientHeight;
  if(!w||!h)return;
- const xmax=i===0?90:i===1?[50,20,25,15][k]:[50,80,90,90][k],ymax=i?180:90;
+ const xmax=(i?180:90)*1.075;
+ const yt=i===0?90:i===1?[50,60,24,15][k]:[50,36,90,90][k];
+ const ymax=yt*1.06;
  const X=x=>40+(w-70)*x/xmax,Y=y=>h-30-(h-56)*y/ymax;
- const pair=p=>i===0?[p.x,p.y]:[i===1?p.x:p.y,p.M];
+ const pair=p=>i===0?[p.x,p.y]:[p.M,i===1?p.x:p.y];
  let s='<defs><clipPath id="clip'+id+'"><rect x="40" y="26" width="'+(w-70)+'" height="'+(h-56)+'"/></clipPath></defs>';
  const teal='#08777b',orange='#b74a08',ink='#34505c';
- function line(a,b,c,d,color='#dfe9eb',dash='',width=1){
+ function line(a,b,c,d,color='#dfe9eb',dash='',width=0.7){
  s+='<line x1="'+X(a)+'" y1="'+Y(b)+'" x2="'+X(c)+'" y2="'+Y(d)+'" stroke="'+color+'" stroke-width="'+width+'" stroke-dasharray="'+dash+'"/>'}
  function label(x,y,t,anchor='middle',color=ink){
  s+='<text x="'+x+'" y="'+y+'" fill="'+color+'" text-anchor="'+anchor+'" font-weight="600">'+t+'</text>'}
- const n=xmax===90||xmax===15?3:xmax===80?4:5;
- for(let j=1;j<=n;j++){let v=xmax*j/n;line(v,0,v,ymax);label(X(v),Y(0)+19,v)}
- for(let j=1;j<=3;j++){let v=ymax*j/3;line(0,v,xmax,v);label(32,Y(v)+4,v,'end')}
+ const n=3,ny=yt===50?5:3;
+ for(let j=1;j<=n;j++){let v=(i?180:90)*j/n;line(v,0,v,ymax);label(X(v),Y(0)+19,v)}
+ for(let j=1;j<=ny;j++){let v=yt*j/ny;line(0,v,xmax,v);label(32,Y(v)+4,v,'end')}
  line(0,0,xmax,0,ink);line(0,0,0,ymax,ink);
- label(32,Y(0)+5,0,'end');label(40,16,i?'소득 M':'Y재');label(w-3,Y(0)+4,i===2?'Y재':'X재','end');
+ label(32,Y(0)+5,0,'end');label(40,16,i===1?'X재 소비량':i?'Y재 소비량':'Y재','start');if(i)label(X(150),Y(0)+19,'소득 M');else label(w-3,Y(0)+4,'X재','end');
  function curve(fn,color,width){
  let path='';
  for(let j=0;j<=480;j++){
@@ -176,31 +202,37 @@ function plot(id,i,points,q){
  s+='<path clip-path="url(#clip'+id+')" d="'+path+'" fill="none" stroke="'+color+'" stroke-width="'+width+'"/>'}
  if(!i)for(const p of [...points.filter(p=>p.M!==m),q]){
  const active=p.M===m;
- line(0,p.M/2,p.M/2,0,active?'#526884':'#b6c1c8','6 4',1.8);
- if(step&&$('ic').checked)curve(t=>[iso(p,t*90),t*90],active?'#9261ac':'#c8c5cf',active?2:1.4)}
- if(step>=4+i)curve(t=>pair(optimum(60+120*t)),teal,3);
- else if(playing && m>60)curve(t=>pair(optimum(60+(m-60)*t)),'#62aba8',2);
+ line(0,p.M/2,p.M/2,0,active?'#526884':'#b6c1c8','6 4',1.15);
+ if(step&&$('ic').checked)curve(t=>[iso(p,t*90),t*90],active?'#9261ac':'#c8c5cf',active?1.35:.85)}
+ if(step>=4+i)curve(t=>pair(optimum(60+120*t)),teal,1.8);
+ else if(playing && m>60)curve(t=>pair(optimum(60+(m-60)*t)),'#62aba8',1.3);
  if(step){
  const [a,b]=pair(q);
  line(a,0,a,b,orange,'3 4');line(0,b,a,b,orange,'3 4');
  if(i && $('elastic').checked){
-  // Horizontal Q, vertical M. Parameterize by M so zero elasticity is vertical.
-  const e=i===1?q.ex:q.ey, slope=e*a/b;
-  const length= Math.min(55,w*.14)/Math.hypot(slope*(w-70)/xmax,(h-56)/ymax);
-  s+='<g class="tangent" clip-path="url(#clip'+id+')">';
-  line(a-slope*length,b-length,a+slope*length,b+length,'white','',5);
-  line(a-slope*length,b-length,a+slope*length,b+length,'#7046b1','8 4',3);
-  s+='</g><circle class="halo" cx="'+X(a)+'" cy="'+Y(b)+'" r="9" fill="none" stroke="#7046b1" stroke-width="1.8"/>';
+  // Coordinates (M, Q). Derive dQ/dM from elasticity and the ray slope.
+  const e=i===1?q.ex:q.ey,slope=e*b/a,span=52;
+  s+='<g class="ray">';
+  line(0,0,a,b,'#c4641e','',1.15);
+  s+='</g><g class="tangent" clip-path="url(#clip'+id+')">';
+  line(a-span,b-slope*span,a+span,b+slope*span,'#7046b1','6 4',1.45);
+  s+='</g><circle class="halo" cx="'+X(a)+'" cy="'+Y(b)+'" r="7" fill="none" stroke="#7046b1" stroke-width="1.1"/>';
  }
  for(const p of [...points.filter(p=>p.M!==m),q]){
  const [x,y]=pair(p),active=p.M===m,c=active?orange:teal;
- s+='<circle cx="'+X(x)+'" cy="'+Y(y)+'" r="'+(active?5.5:4.5)+'" fill="'+c+'" stroke="white" stroke-width="1.5"/>';
+ s+='<circle cx="'+X(x)+'" cy="'+Y(y)+'" r="'+(active?4.2:3.3)+'" fill="'+c+'" stroke="white" stroke-width="1"/>';
  const j=levels.indexOf(p.M);
- if(j>=0)label(X(x)+(x>xmax*.87?-13:13),Y(y)+(j===0&&i===1?16:-6),'ABC'[j],'middle',c);
+ if(j>=0){
+  const falling=i===1&&p.ex<0;
+  const dx=i?(falling?13:-13):(x>xmax*.87?-13:13);
+  const dy=i?-10:(y>ymax*.86?14:-8);
+  label(X(x)+dx,Y(y)+dy,'ABC'[j],'middle',c);
+ }
  }}
  svg.innerHTML=s;
 }
 function render(){
+
  const q=optimum(m),points=levels.slice(0,step).map(v=>optimum(v));
  $('money').value=$('income').value=m;
  $('formula').textContent='U = '+models[k][0];$('calc').textContent=models[k][1];
@@ -216,6 +248,11 @@ function render(){
  if(playing && step>0 && step<3){
   $('result').textContent=m===120&&k===3?'B에서 X = 12입니다. 소득이 더 늘면 X는 어느 쪽으로 움직일까요?':
    (step===1?'A → B':'B → C')+'　소득이 늘어날 때 세 그래프의 주황색 점을 따라가세요.';
+ }
+ if(step&&$('elastic').checked&&!playing){
+  if(k===0)$('result').textContent='두 기울기가 같아 탄력성은 1입니다. 원점 연결선과 접선은 엥겔곡선과 같은 직선 위에 있습니다.';
+  if(k===2)$('result').textContent='소득이 늘면 X는 줄고 Y는 늘어납니다. X재의 접선과 원점 연결선은 기울기의 부호가 다릅니다.';
+  if(k===3&&m===120)$('result').textContent='X가 12로 최대입니다. B에서 X재 접선은 수평이고 소득탄력성은 0입니다.';
  }
  elasticityPanel('xp',q.ex);elasticityPanel('yp',q.ey);
  ['xy','xp','yp'].forEach((id,i)=>plot(id,i,points,q));

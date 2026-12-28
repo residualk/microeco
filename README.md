@@ -39,9 +39,10 @@
 
 [보험시장 실습 설명서 PDF · 12쪽](guides/insurance-market-guide.pdf)에서 탭별 이론과 조작 순서를 확인한다. 02의 무차별곡선은 4쪽, 07의 후생 비교는 10쪽으로 자동 연결한다. PDF 뷰어가 페이지 지정을 지원하지 않으면 버튼의 쪽 번호로 이동한다. 오프라인에서는 HTML과 같은 폴더에 guides 하위 폴더를 함께 둔다.
 
+
 ## 엥겔곡선 통합형 워크북 · 가상 과제 DEMO-ENGEL
 
-[두 과목 공통 워크북 표준 v2.1](workbooks/WORKBOOK-STANDARD.md)은 다음 개편에 적용할 수업 설계 기준이다. 현재 시범판은 v2.0.0이며 아래 파일은 기존 화면을 유지한다.
+[두 과목 공통 워크북 표준 v2.1](workbooks/WORKBOOK-STANDARD.md)을 반영한 시범판 v2.1.0이다. PR #23의 B안 및 가로축 소득, 세로축 소비량을 기준으로 한다. 이전 v2.0.0 JSON은 새 모형과 기준값이 달라 별도로 보관한다. 제출 형식 2.0과 참여 판정은 유지한다.
 
 [학생 HTML](workbooks/engel-curve-workbook.html)과 [인쇄용 PDF](workbooks/engel-curve-workbook.pdf)를 사용한다. HTML은 내려받아 브라우저에서 연다. 실험 링크는 인터넷 연결이 필요하다. 브라우저 임시 저장은 같은 기기·브라우저·주소에서만 사용하고, 기기를 바꿀 때는 가명 코드로 JSON을 저장해 불러온다. 학생이 LMS에 따로 업로드한다. 실제 수업용 과제 설정과 LMS 연동은 미확정이다.
 

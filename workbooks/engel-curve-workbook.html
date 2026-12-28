@@ -20,87 +20,253 @@ details{margin:12px 0}summary{padding:5px 0}.note{color:#526970;font-size:14px}s
 @media(max-width:640px){body{padding:8px}header,section,footer,article{padding:16px}label.choice,button,.btn,td,th{padding:6px;font-size:14px}td input,td select{padding:4px}nav{gap:3px;font-size:14px}nav a{padding:5px}.guide{padding:10px}}
 @media print{#E04 :is(th,td){padding:2px}#E04 td input{min-height:30px;padding:2px}#E04 h3{margin:8px 0 4px}#E04 .guide{margin:8px 0}#E04 .paper.end{margin-top:9px}#E04 .optional{margin-top:5px}} @media print{div.optional[hidden]{display:block!important} #E03 select{display:none} } @page{size:A4;margin:15mm}
 @media print{body{background:white;padding:0;font-size:11pt;color:#163842;print-color-adjust:exact}header,nav,footer,.screen,details,button,#message,.feedback,.review,.btn{display:none!important}section,article{border:0;padding:0;margin:0;break-after:page}article{break-after:auto}.paper{display:block}h2{font-size:18pt}h3{margin-top:16px}small{font-size:10pt}td,th{padding:4px}td input,td select{border:0}label.choice{border:0;padding:5px}.guide{margin:14px 0}.optional{margin-top:14px}.paper.end{margin-top:18px;border-top:1px solid #95aeb1;padding-top:7px;font-size:10pt}article h3{border-top:1px solid #9bb;padding-top:10px}article p{line-height:1.8}}
+.question{font-weight:650}.checklist{display:grid;gap:5px}.checklist label{padding:7px 10px;display:flex;align-items:center}.checklist input{flex:none}h3 a{white-space:nowrap}.comparison{background:#f1f5f5;border-radius:8px;padding:10px 13px;display:grid;gap:5px;font-size:14px;margin:8px 0}.comparison strong{font-weight:600;color:#204c55;margin-left:5px}.mirror{color:#526970;font-size:14px}
+@media print{body{font-size:10.5pt;line-height:1.4}h2{font-size:17pt;margin-bottom:7px}h3,#E04 h3{font-size:11.5pt;margin:9px 0 4px}p{margin:0 0 5px}section small,article small{margin-bottom:7px;padding-bottom:5px}.guide,#E04 .guide{margin:5px 0;padding:6px 9px}.row{gap:4px}label.choice{min-height:0;padding:3px 5px;font-size:10pt}.checklist{gap:0}.checklist label{display:flex;min-height:0;padding:2px 0}.note,.mirror{font-size:9pt}.optional,#E04 .optional{margin-top:6px;font-size:9pt}.optional td input{min-height:20px;padding:0;font-size:9pt}td input,#E04 td input{min-height:27px;padding:2px}td,th,#E04 :is(td,th){padding:2px}.paper.end,#E04 .paper.end{margin-top:7px;padding-top:4px;font-size:9pt}article h3{padding-top:5px}article p{line-height:1.5}.screen{display:none!important}}
 </style>
-<header><small>RESIDUALK LAB　/　미시경제학　·　워크북 2.0</small>
+<header><small>RESIDUALK LAB　/　미시경제학　·　워크북 2.1</small>
 <h1>소득소비곡선과 엥겔곡선</h1>
-<p>두 가격을 각각 2로 고정하고 소득만 바꿔 보세요. 예측이 빗나가도 괜찮습니다. 관찰한 값과 해설을 비교하고 지금 얼마나 설명할 수 있는지 표시하세요. 정답 여부와 재시도 횟수는 평가하지 않습니다.</p>
+<p>먼저 현재 상태를 확인하고 소득이 바뀌면 어떤 결과가 나타날지 예상하세요. 실험 후 관찰값을 해설과 비교하고, 무엇을 설명할 수 있는지 스스로 점검하세요. 예상이 빗나가거나 이해하기 어려워도 괜찮습니다.</p>
 <div class="row"><a class="btn primary" target="_blank" rel="noopener noreferrer" href="https://residualk.github.io/microeco/engel-curve.html">실험 열기 ↗</a>
 <button id="save">이 기기에 임시 저장</button><button id="restore">임시 기록 복원</button><button id="openFile">JSON 불러오기</button><input hidden id="file" type="file" accept=".json"><button onclick="print()">인쇄</button></div>
-<div>자동 저장되지 않습니다. 공용 기기에서는 이용 후 임시 기록을 지우세요.</div></header>
+<div>자동 저장되지 않습니다. 실험 창과 워크북 창을 나란히 두면 편리합니다. 공용 기기에서는 이용 후 임시 기록을 지우세요.</div></header>
 <nav id="nav"></nav><main></main>
 <footer id="finish"><h2>마무리와 제출</h2><label for="reflection">예상과 달랐던 점, 발견한 규칙, 남은 질문 중 하나를 한 줄로 적으세요. (필수)</label>
 <textarea id="reflection" rows="3" maxlength="2000"></textarea>
 <h3 id="status"></h3><div id="missing"></div>
-<p>가상 과제 DEMO-ENGEL · 가명 코드 예시 DEMO01<br>이름, 학번, 비밀번호를 적지 마세요. 일부 완료 상태에서도 저장할 수 있습니다. <strong>저장 후 JSON 파일 한 개를 LMS에 직접 올려야 제출됩니다.</strong> 이 시범판에서는 가상 자료만 사용하세요.</p>
+<p>가상 과제 DEMO-ENGEL · 워크북 2.1.0 · 가명 코드 예시 DEMO01<br>이름, 학번, 비밀번호를 적지 마세요. 일부 완료 상태에서도 저장할 수 있습니다. <strong>저장 후 JSON 파일 한 개를 LMS에 직접 올려야 제출됩니다.</strong> 이 시범판에서는 가상 자료만 사용하세요. 이전 2.0.0 기록은 모형이 달라 이 버전에서 불러올 수 없습니다.</p>
 <div class="row"><label for="code">가명 코드</label><input id="code" maxlength="48" autocomplete="off" placeholder="DEMO01"><button class="primary" id="send">제출용 JSON 저장</button><button id="clearLocal">임시 기록 삭제</button></div>
 <p class="note">선택 표는 연습용입니다. 선택 표의 내용은 이 기기에 임시 저장할 수 있으며 제출 파일에서는 제외됩니다.</p></footer>
 <output id="message" role="status"></output>
 <script>
 'use strict';
-const spec={"course":"microeco","lab":"engel-curve","assignment":"DEMO-ENGEL","workbook_version":"2.0.0","codes":{"unsure":"잘 모르겠다","up":"증가","down":"감소","flat":"변화 없음","turn":"방향 전환","double":"두 배","other":"그 외","x":"X재","y":"Y재","equal":"같다","can_explain":"설명 가능","need_practice":"더 연습 필요","still_difficult":"아직 어려움"},"fields":"x와 y는 소비량, ex와 ey는 소득탄력성, 뒤의 숫자는 소득, direction은 소득 60에서 120으로 바뀔 때의 방향","experiments":{"E01":{"question":"소득이 두 배가 되면 X 소비량은 어떻게 될까?","choices":["double","other","unsure"],"required_observations":["x60","y60","x120","y120"]},"E02":{"question":"소득 120에서 어느 재화의 소득탄력성이 더 클까?","choices":["x","y","equal","unsure"],"required_observations":["ex120","ey120"]},"E03":{"question":"소득이 늘면 X 소비량은 어떻게 될까?","choices":["up","down","flat","unsure"],"required_observations":["x_direction","y_direction"]},"E04":{"question":"소득 100에서 140 사이에 X 소비량이 어떻게 움직일까?","choices":["up","down","turn","flat","unsure"],"required_observations":["x100","x120","x140","ex120"]}}};
-const schema={"type":"object","properties":{"schema_version":{"const":"2.0"},"workbook_version":{"const":"2.0.0"},"course_id":{"const":"microeco"},"lab_id":{"const":"engel-curve"},"assignment_id":{"const":"DEMO-ENGEL"},"submission_code":{"type":"string","pattern":"^[A-Za-z0-9_-]{1,48}$"},"activities":{"type":"object","properties":{"E01":{"type":"object","properties":{"prediction":{"enum":["double","other","unsure",null]},"observations":{"type":"object","properties":{"x60":{"type":["number","null"]},"y60":{"type":["number","null"]},"x120":{"type":["number","null"]},"y120":{"type":["number","null"]}},"required":["x60","y60","x120","y120"],"additionalProperties":false},"reviewed_after_record":{"type":"boolean"},"self_check":{"enum":["can_explain","need_practice","still_difficult",null]}},"required":["prediction","observations","reviewed_after_record","self_check"],"additionalProperties":false},"E02":{"type":"object","properties":{"prediction":{"enum":["x","y","equal","unsure",null]},"observations":{"type":"object","properties":{"ex120":{"type":["number","null"]},"ey120":{"type":["number","null"]}},"required":["ex120","ey120"],"additionalProperties":false},"reviewed_after_record":{"type":"boolean"},"self_check":{"enum":["can_explain","need_practice","still_difficult",null]}},"required":["prediction","observations","reviewed_after_record","self_check"],"additionalProperties":false},"E03":{"type":"object","properties":{"prediction":{"enum":["up","down","flat","unsure",null]},"observations":{"type":"object","properties":{"x_direction":{"enum":["up","down","flat",null]},"y_direction":{"enum":["up","down","flat",null]}},"required":["x_direction","y_direction"],"additionalProperties":false},"reviewed_after_record":{"type":"boolean"},"self_check":{"enum":["can_explain","need_practice","still_difficult",null]}},"required":["prediction","observations","reviewed_after_record","self_check"],"additionalProperties":false},"E04":{"type":"object","properties":{"prediction":{"enum":["up","down","turn","flat","unsure",null]},"observations":{"type":"object","properties":{"x100":{"type":["number","null"]},"x120":{"type":["number","null"]},"x140":{"type":["number","null"]},"ex120":{"type":["number","null"]}},"required":["x100","x120","x140","ex120"],"additionalProperties":false},"reviewed_after_record":{"type":"boolean"},"self_check":{"enum":["can_explain","need_practice","still_difficult",null]}},"required":["prediction","observations","reviewed_after_record","self_check"],"additionalProperties":false}},"required":["E01","E02","E03","E04"],"additionalProperties":false},"reflection":{"type":["string","null"],"maxLength":2000}},"required":["schema_version","workbook_version","course_id","lab_id","assignment_id","submission_code","activities","reflection"],"additionalProperties":false,"$schema":"https://json-schema.org/draft/2020-12/schema"};
+const spec={"course":"microeco","lab":"engel-curve","assignment":"DEMO-ENGEL","workbook_version":"2.1.0","codes":{"unsure":"잘 모르겠다","up":"증가","down":"감소","flat":"변화 없음","turn":"도중에 방향이 바뀐다","double":"두 배가 된다","other":"두 배와 다른 값이 된다","x":"X재","y":"Y재","equal":"같다","can_explain":"관찰한 결과와 그 이유를 설명할 수 있다.","need_practice":"결과는 알겠지만 이유를 설명하려면 더 연습해야 한다.","still_difficult":"아직 관찰한 결과가 무엇을 뜻하는지 이해하기 어렵다."},"fields":"x와 y는 소비량, ex와 ey는 소득탄력성, 뒤의 숫자는 소득, direction은 소득 60에서 120으로 바뀔 때의 방향","experiments":{"E01":{"question":"소득이 두 배가 되면 X 소비량도 두 배가 될까요?","choices":["double","other","unsure"],"required_observations":["x60","y60","x120","y120"]},"E02":{"question":"소득 120에서 어느 재화의 소득탄력성이 더 클까요?","choices":["x","y","equal","unsure"],"required_observations":["ex120","ey120"]},"E03":{"question":"소득이 늘면 X 소비량은 어떻게 될까요?","choices":["up","down","flat","unsure"],"required_observations":["x_direction","y_direction"]},"E04":{"question":"소득 100에서 140 사이에 X 소비량은 어떻게 움직일까요?","choices":["up","down","turn","flat","unsure"],"required_observations":["x100","x120","x140","ex120"]}}};
+const schema={"type":"object","properties":{"schema_version":{"const":"2.0"},"workbook_version":{"const":"2.1.0"},"course_id":{"const":"microeco"},"lab_id":{"const":"engel-curve"},"assignment_id":{"const":"DEMO-ENGEL"},"submission_code":{"type":"string","pattern":"^[A-Za-z0-9_-]{1,48}$"},"activities":{"type":"object","properties":{"E01":{"type":"object","properties":{"prediction":{"enum":["double","other","unsure",null]},"observations":{"type":"object","properties":{"x60":{"type":["number","null"]},"y60":{"type":["number","null"]},"x120":{"type":["number","null"]},"y120":{"type":["number","null"]}},"required":["x60","y60","x120","y120"],"additionalProperties":false},"reviewed_after_record":{"type":"boolean"},"self_check":{"enum":["can_explain","need_practice","still_difficult",null]}},"required":["prediction","observations","reviewed_after_record","self_check"],"additionalProperties":false},"E02":{"type":"object","properties":{"prediction":{"enum":["x","y","equal","unsure",null]},"observations":{"type":"object","properties":{"ex120":{"type":["number","null"]},"ey120":{"type":["number","null"]}},"required":["ex120","ey120"],"additionalProperties":false},"reviewed_after_record":{"type":"boolean"},"self_check":{"enum":["can_explain","need_practice","still_difficult",null]}},"required":["prediction","observations","reviewed_after_record","self_check"],"additionalProperties":false},"E03":{"type":"object","properties":{"prediction":{"enum":["up","down","flat","unsure",null]},"observations":{"type":"object","properties":{"x_direction":{"enum":["up","down","flat",null]},"y_direction":{"enum":["up","down","flat",null]}},"required":["x_direction","y_direction"],"additionalProperties":false},"reviewed_after_record":{"type":"boolean"},"self_check":{"enum":["can_explain","need_practice","still_difficult",null]}},"required":["prediction","observations","reviewed_after_record","self_check"],"additionalProperties":false},"E04":{"type":"object","properties":{"prediction":{"enum":["up","down","turn","flat","unsure",null]},"observations":{"type":"object","properties":{"x100":{"type":["number","null"]},"x120":{"type":["number","null"]},"x140":{"type":["number","null"]},"ex120":{"type":["number","null"]}},"required":["x100","x120","x140","ex120"],"additionalProperties":false},"reviewed_after_record":{"type":"boolean"},"self_check":{"enum":["can_explain","need_practice","still_difficult",null]}},"required":["prediction","observations","reviewed_after_record","self_check"],"additionalProperties":false}},"required":["E01","E02","E03","E04"],"additionalProperties":false},"reflection":{"type":["string","null"],"maxLength":2000}},"required":["schema_version","workbook_version","course_id","lab_id","assignment_id","submission_code","activities","reflection"],"additionalProperties":false,"$schema":"https://json-schema.org/draft/2020-12/schema"};
 const $=id=>document.getElementById(id), ids=Object.keys(spec.experiments), checks=['can_explain','need_practice','still_difficult'];
 const labs=[
-['① 비례적 소비','① A · 60과 ② B · 120을 차례로 누르세요. 위 그래프에서 두 점의 좌표를 읽고 ③부터 ⑥까지 눌러 아래 두 곡선을 이으세요.',
-'위 그래프의 세로축과 아래 두 그래프의 세로축은 무엇이 다른가요?',
-'위의 (X, Y)를 아래에서는 (X, M), (Y, M)으로 옮깁니다.',
-'소득 60에서 (15, 15), 120에서 (30, 30), 180에서 (45, 45)를 선택합니다. 가격비가 일정해 예산선의 기울기는 −1입니다. 위 그래프의 세로축은 Y 소비량이고 아래 두 그래프의 세로축은 소득입니다. 그래서 B의 세로 좌표는 위에서 30, 아래에서 120입니다.',
-'소득 90에서 X 소비량을 예상한 뒤 소득 M에 90을 입력해 보세요.',
-['소득 M','X 소비량','Y 소비량'],[['A · 60','x60','y60'],['B · 120','x120','y120']],
-['소득','X','Y','X 좌표','Y 좌표'],['60','120','180'],[15,15,30,30]],
-['② 필요재와 사치재','전체 보기를 누르고 소득탄력성 표시를 켜세요. 소득별 최적 소비량 표에서 A와 B를 차례로 선택하고 B에서 두 엥겔곡선 상단의 탄력성을 읽으세요.',
-'소비량이 모두 늘어도 증가율은 같을까요?',
-'탄력성은 1과 비교하세요. 소비량의 구간 증가율은 (B 소비량 ÷ A 소비량 − 1) × 100입니다.',
-'B에서 X의 소득탄력성은 0.56, Y는 1.13입니다. 둘 다 정상재이며 X는 필요재, Y는 사치재입니다. A에서 B로 소득이 100% 늘 때 X는 9.14에서 13.62로 약 49.1%, Y는 20.86에서 46.38로 약 122.3% 늘어납니다. 구간 증가율과 한 점에서 읽은 탄력성을 구별하세요.',
-'B에서 C로 소득이 50% 늘어도 분류가 유지되는지 확인하세요.',
-['소득 M','X 소득탄력성','Y 소득탄력성'],[['B · 120','ex120','ey120']],
-['재화','A 소비량','B 소비량','증가율 %','A 탄력성'],['X','Y'],[.56,1.13]],
-['③ 열등재와 정상재','전체 보기를 누르고 표에서 A · 60과 B · 120을 비교하세요. 두 엥겔곡선을 아래에서 위로 읽으며 점이 좌우 어느 쪽으로 움직이는지 살펴보세요.',
-'두 가격은 그대로인가요? Y 지출은 추가 소득보다 더 많이 늘 수 있을까요?',
-'가로 좌표가 작아지면 소비량이 줄어듭니다. 지출은 소비량에 가격 2를 곱한 값입니다.',
-'두 가격이 일정할 때 X는 23.33에서 13.33으로 감소하고 Y는 6.67에서 46.67로 증가합니다. X는 열등재, Y는 정상재입니다. Y 지출 증가액 80은 추가 소득 60과 X 지출 감소액 20의 합입니다. 기펜재 여부를 알려면 소득과 Y 가격을 고정하고 X 가격을 바꿔야 합니다.',
-'소득 180에서도 X의 소득탄력성 부호가 같은지 확인하세요.',
-['소득 M','X 소비량 변화','Y 소비량 변화'],[['60 → 120','x_direction','y_direction']],
-['소득','X','Y','X 지출','Y 지출','X 탄력성 부호'],['60','120','180'],['down','up']],
-['④ 정상재에서 열등재로','소득탄력성 표시를 켜고 처음부터 자동 재생을 누르세요. B 근처에서 일시 정지한 뒤 이어서 재생하세요. 재생이 끝나면 소득 M에 100, 120, 140을 차례로 입력하고 매번 Enter를 누르세요.',
-'X재 곡선에서 점의 이동 방향은 어디서 바뀌나요?',
-'중간 소득은 표 대신 X재 엥겔곡선 상단에서 읽으세요. 보라색 접선도 살펴보세요.',
-'X 소비량은 11.53 → 12.00 → 11.42로 변합니다. 소득 120에서 X가 최대이고 소득탄력성은 0입니다. 이때 dX/dM이 0이므로 가로축이 X, 세로축이 소득인 엥겔곡선의 접선은 수직입니다. 이 점을 지나면 X는 열등재가 됩니다.',
-'소득 60~180에서 두 값을 직접 골라 “X는 항상 열등재다”라는 주장에 대한 반례를 찾아보세요.',
-['소득 M','X 소비량','X 소득탄력성'],[['100','x100',''],['120','x120','ex120'],['140','x140','']],
-['소득','X','Y','X 탄력성','분류'],['60','100','120','140','180'],[11.53,12,11.42,0]]
+  {
+    "title": "① 비례적 소비",
+    "heading": "소득이 두 배로 늘어날 때",
+    "initial": "소비자는 X재와 Y재를 구매합니다. 두 가격은 각각 2이고 소득은 60입니다. 실험에서 ‘초기화’ 후 모형 ①을 선택하고 ‘① A · 60’을 누르세요. 위 그래프에서 최적 소비점 A의 X와 Y를 읽어 적으세요.",
+    "condition": "가격과 선호는 그대로 두고 소득만 60에서 120으로 올린다고 가정해 봅시다. 아직 B를 누르지 마세요.",
+    "steps": "‘② B · 120’을 누르세요. 예산선과 최적 소비점이 이동하는 모습을 살펴보고 B행의 두 소비량을 기록하세요. A와 B의 소비량을 비교하세요.",
+    "think": "내가 예측한 대로 X 소비량이 두 배가 되었나요? Y도 같은 비율로 변했나요?",
+    "hint": "위 그래프의 최적점 좌표 또는 소득별 최적 소비량 표를 읽으세요. 두 재화의 지출은 가격 × 소비량입니다.",
+    "solution": "A에서 X와 Y는 각각 15개, B에서는 각각 30개입니다. 이 모형은 소득의 절반씩을 두 재화에 쓰므로, 가격이 일정할 때 소득이 두 배가 되면 두 소비량도 두 배가 됩니다. 두 엥겔곡선의 가로축은 소득, 세로축은 각 소비량입니다. 접선과 원점 연결선의 기울기는 같고 두 소득탄력성은 1입니다.",
+    "self": "A와 B의 기록을 이용해 이 소비자가 소득이 두 배가 되면 X재도 두 배로 사는 이유를 설명할 수 있습니까?",
+    "more": "‘③ C · 180’부터 ‘⑥ Y재 엥겔곡선’까지 순서대로 누르고 위 소비점이 아래 두 엥겔곡선에 어떻게 대응하는지 관찰하세요. 소득 90에서 X 소비량을 예상한 뒤 직접 확인해 보세요.",
+    "heads": [
+      "소득 M",
+      "X 소비량",
+      "Y 소비량"
+    ],
+    "rows": [
+      [
+        "A · 60",
+        "x60",
+        "y60"
+      ],
+      [
+        "B · 120",
+        "x120",
+        "y120"
+      ]
+    ],
+    "extra": [
+      "소득",
+      "X",
+      "Y",
+      "X 곡선 좌표 (M, X)",
+      "Y 곡선 좌표 (M, Y)"
+    ],
+    "levels": [
+      "60",
+      "90",
+      "120",
+      "180"
+    ],
+    "ref": [
+      15,
+      15,
+      30,
+      30
+    ]
+  },
+  {
+    "title": "② 필요재와 사치재",
+    "heading": "두 재화의 소비가 늘어나는 비율",
+    "initial": "두 가격은 각각 2입니다. ‘초기화’ 후 모형 ②를 선택하고 ‘① A · 60’을 누르세요. 소득 60에서 X와 Y의 소비량이 어느 정도인지 위 그래프와 표에서 확인하세요.",
+    "condition": "두 가격과 선호를 유지하면서 소득만 60에서 120으로 올린다고 가정해 봅시다. B에서 두 재화의 소득탄력성을 비교할 것입니다.",
+    "steps": "‘② B · 120’을 누르고 ‘소득탄력성 표시’를 켜세요. 아래 X재·Y재 그래프 상단의 B점 탄력성을 읽어 기록하세요. A와 B의 소비량도 비교해 보세요.",
+    "think": "내가 더 클 것으로 예상한 재화의 탄력성이 실제로 더 큰가요? 두 탄력성을 1과 비교하세요.",
+    "hint": "소득탄력성은 접선 기울기를 원점 연결선 기울기로 나눈 값입니다. 탄력성 1은 소득 증가율과 소비량 증가율이 같다는 뜻입니다.",
+    "solution": "소득 60에서 120으로 오르면 X는 27.73에서 47.34로, Y는 2.27에서 12.66으로 늘어납니다. B점에서 X의 소득탄력성은 0.61, Y는 2.46입니다. 둘 다 정상재이며 X는 필요재, Y는 사치재입니다. X의 접선은 원점 연결선보다 완만하고 Y의 접선은 더 가파릅니다. 구간 전체의 증가율과 B점의 탄력성을 구별하세요.",
+    "self": "B에서 읽은 두 탄력성을 각각 1과 비교해 X와 Y가 필요재와 사치재로 구분되는 이유를 설명할 수 있습니까?",
+    "more": "‘전체 보기’를 누르고 B와 C를 비교하세요. 소득이 50% 증가해도 두 재화의 분류가 유지되는지 확인하세요.",
+    "heads": [
+      "소득 M",
+      "X 소득탄력성",
+      "Y 소득탄력성"
+    ],
+    "rows": [
+      [
+        "B · 120",
+        "ex120",
+        "ey120"
+      ]
+    ],
+    "extra": [
+      "재화",
+      "A 소비량",
+      "B 소비량",
+      "증가율 %",
+      "A 탄력성"
+    ],
+    "levels": [
+      "X",
+      "Y"
+    ],
+    "ref": [
+      0.61,
+      2.46
+    ]
+  },
+  {
+    "title": "③ 열등재와 정상재",
+    "heading": "소득이 늘면 반드시 더 많이 살까?",
+    "initial": "두 가격은 각각 2입니다. ‘초기화’ 후 모형 ③을 선택하고 ‘① A · 60’을 누르세요. A에서 X와 Y의 소비량을 확인하세요.",
+    "condition": "가격과 선호가 변하지 않고 소득만 60에서 120으로 늘어난다고 가정해 봅시다.",
+    "steps": "‘② B · 120’을 누르세요. A·B의 소비점과 소득별 최적 소비량 표를 비교하고 각 재화의 소비량이 어떻게 변하는지 고르세요. ‘전체 보기’를 누르면 두 엥겔곡선의 이동 방향도 볼 수 있습니다.",
+    "think": "예상한 X 소비량의 변화 방향과 실제 관찰한 방향이 같나요? Y는 어떻게 달라졌나요?",
+    "hint": "엥겔곡선은 가로축이 소득, 세로축이 소비량입니다. 오른쪽으로 갈수록 세로 좌표가 감소하면 소비량이 줄어듭니다.",
+    "solution": "A에서 B로 이동하면 X는 18.71에서 3.76으로 줄고 Y는 11.29에서 56.24로 늘어납니다. 가격이 그대로인데 소득 증가에 따라 소비량이 감소하는 X는 열등재이고 Y는 정상재입니다. B에서 X의 탄력성은 −2.47, Y는 1.23입니다. 열등재인지 여부는 소득에 대한 반응으로 판단합니다. 기펜재인지 여부를 확인하려면 X 가격을 바꾸는 별도 실험이 필요합니다.",
+    "self": "가격이 같은 A와 B의 소비량 변화 방향을 근거로 어느 재화가 열등재인지 설명할 수 있습니까?",
+    "more": "소득 180에서도 X의 소득탄력성 부호가 같은지 확인하세요. 소비량에 가격 2를 곱해 지출도 비교해 보세요.",
+    "heads": [
+      "소득 M",
+      "X 소비량 변화",
+      "Y 소비량 변화"
+    ],
+    "rows": [
+      [
+        "60 → 120",
+        "x_direction",
+        "y_direction"
+      ]
+    ],
+    "extra": [
+      "소득",
+      "X",
+      "Y",
+      "X 지출",
+      "Y 지출",
+      "X 탄력성 부호"
+    ],
+    "levels": [
+      "60",
+      "120",
+      "180"
+    ],
+    "ref": [
+      "down",
+      "up"
+    ]
+  },
+  {
+    "title": "④ 정상재에서 열등재로",
+    "heading": "소득 수준에 따라 소비 반응이 달라질까?",
+    "initial": "두 가격은 각각 2입니다. ‘초기화’ 후 모형 ④를 선택하세요. 이번에는 소득 100을 비교의 시작값으로 삼습니다. ‘소득 M’ 입력칸을 확인하고, 전체 곡선은 예측한 다음 보세요.",
+    "condition": "두 가격과 선호를 유지하면서 소득을 100에서 120으로, 다시 140으로 올린다고 가정해 봅시다.",
+    "steps": "‘소득탄력성 표시’를 켜고 소득 M에 100, 120, 140을 차례로 입력하세요. 각 소득에서 X재 그래프 상단의 소비량과 120의 X 소득탄력성을 기록하세요. 그래프에서 접선 기울기가 어떻게 바뀌는지도 관찰하세요.",
+    "think": "예상한 소비량의 움직임과 세 관찰값을 비교하세요. 어느 소득에서 X 소비량이 가장 큰가요?",
+    "hint": "가로축은 소득, 세로축은 X 소비량입니다. 접선이 수평인 점에서는 소득탄력성이 0입니다.",
+    "solution": "X 소비량은 11.53 → 12.00 → 11.42입니다. 소득 120에서 X 소비량은 최대이며 탄력성은 0입니다. 가로축이 소득이므로 접선은 수평입니다. 이 점보다 낮은 소득에서는 X재 소비가 증가하고 높은 소득에서는 감소합니다. 같은 재화도 소득 수준에 따라 정상재에서 열등재로 바뀔 수 있습니다.",
+    "self": "세 소비량과 소득 120의 탄력성을 근거로 X재가 정상재에서 열등재로 바뀌는 지점을 설명할 수 있습니까?",
+    "more": "소득 60~180에서 두 값을 직접 골라 X가 소득 증가에 따라 늘어나는 구간과 줄어드는 구간을 찾아보세요.",
+    "heads": [
+      "소득 M",
+      "X 소비량",
+      "X 소득탄력성"
+    ],
+    "rows": [
+      [
+        "100",
+        "x100",
+        ""
+      ],
+      [
+        "120",
+        "x120",
+        "ex120"
+      ],
+      [
+        "140",
+        "x140",
+        ""
+      ]
+    ],
+    "extra": [
+      "소득",
+      "X",
+      "Y",
+      "X 탄력성",
+      "분류"
+    ],
+    "levels": [
+      "60",
+      "100",
+      "120",
+      "140",
+      "180"
+    ],
+    "ref": [
+      11.53,
+      12,
+      11.42,
+      0
+    ]
+  }
 ];
-const choices=(name,arr)=>`<div class="row">${arr.map(v=>`<label class="choice"><input type="radio" name="${name}" value="${v}">${spec.codes[v]}</label>`).join('')}</div>`;
+const choices=(name,arr,stack=false)=>`<div class="${stack?'checklist':'row'}">${arr.map(v=>`<label class="choice"><input type="radio" name="${name}" value="${v}">${spec.codes[v]}</label>`).join('')}</div>`;
 const table=(heads,rows)=>`<table><thead><tr>${heads.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(([h,...values])=>`<tr><th>${h}</th>${values.map(v=>`<td>${v}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
 const labels={}, reviewed={};
 $('nav').innerHTML=ids.map(id=>`<a href="#${id}" id="n${id}">${id}</a>`).join('')+'<a href="#finish">마무리 ↓</a>';
-document.querySelector('main').innerHTML=ids.map((id,i)=>{
- const [title,steps,think,hint,solution,more,heads,rows,extra,levels]=labs[i],ex=spec.experiments[id];
- reviewed[id]=false;
- return `<section id="${id}"><small>미시경제학　 /　${id}　 ${title}</small>
- <h2>${ex.question}</h2><h3>1　먼저 예측하기</h3>${choices(id+'p',ex.choices)}
- <h3>2　실험하고 기록하기 <a class="screen" href="https://residualk.github.io/microeco/engel-curve.html" target="_blank" rel="noopener noreferrer">실험 열기 ↗</a></h3>
- <div class="guide"><b>초기화 → 선호 모형 ${title}　·　두 가격은 각각 2</b><br>${steps}</div>
- <p>필수 관찰 <span class="note">${i===2?'변화 방향을 고르세요.':'화면에 보이는 수를 적으세요. 0도 값입니다.'}</span></p>
- ${table(heads,rows.map(([h,...keys])=>[h,...keys.map((k,j)=>{
+function recordInput(id,k,label){
  if(!k)return '—';
- const field=id+k; labels[field]=h+' '+heads[j+1];
- const attr=`id="${field}" aria-label="${id} ${labels[field]}"`;
- return i===2?`<select ${attr}><option value="">선택</option><option value="up">증가</option><option value="down">감소</option><option value="flat">변화 없음</option></select><span class="paper">증가 / 감소 / 불변</span>`:`<input ${attr} inputmode="decimal" maxlength="28" autocomplete="off">`;
- })]))}
- <details><summary>힌트 보기</summary>${hint}</details>
- <details class="optional"><summary>선택 기록표와 추가 실험</summary></details>
- <div class="optional" hidden><b>선택 실험</b>　${more}
- ${table(extra,levels.map(h=>[h,...extra.slice(1).map(c=>`<input class="extra" maxlength="30" aria-label="${id} 선택 ${h} ${c}">`)]))}</div>
- <h3>3　해설과 비교하기</h3><p>${think}</p>
- <button id="${id}r">해설 보기</button> <span class="review" id="${id}state"></span>
- <div class="feedback" hidden id="${id}answer"><p>${solution}</p><b id="${id}tip"></b><br><button id="${id}close">해설 접기</button></div>
+ const field=id+k; labels[field]=label;
+ const attr=`id="${field}" aria-label="${id} ${label}"`;
+ return id==='E03'?`<select ${attr}><option value="">선택</option><option value="up">증가</option><option value="down">감소</option><option value="flat">변화 없음</option></select><span class="paper">증가 / 감소 / 불변</span>`:`<input ${attr} inputmode="decimal" maxlength="28" autocomplete="off">`;
+}
+function records(id,heads,rows){
+ return table(heads,rows.map(([h,...keys])=>[h,...keys.map((k,j)=>recordInput(id,k,h+' '+heads[j+1]))]));
+}
+document.querySelector('main').innerHTML=ids.map((id,i)=>{
+ const l=labs[i],ex=spec.experiments[id];
+ reviewed[id]=false;
+ const initial=i===0?records(id,l.heads,[l.rows[0]]):'';
+ const observations=i===0?table(l.heads,[['A · 60','<span id="mirrorX" class="mirror">—</span>','<span id="mirrorY" class="mirror">—</span>'],['B · 120',recordInput(id,'x120','B · 120 X 소비량'),recordInput(id,'y120','B · 120 Y 소비량')]]):records(id,l.heads,l.rows);
+ return `<section id="${id}"><small>미시경제학　/　${id}　·　워크북 2.1</small>
+ <h2>${l.heading}</h2>
+ <h3>1　초기 상태 확인하기 <a class="screen" href="https://residualk.github.io/microeco/engel-curve.html" target="_blank" rel="noopener noreferrer">실험 열기 ↗</a></h3>
+ <div class="guide">${l.initial}</div>${initial}
+ <h3>2　조건 변화와 예측</h3><p>${l.condition}</p><p class="question">${ex.question}</p>${choices(id+'p',ex.choices)}
+ <h3>3　실험하고 기록하기</h3><p>${l.steps}</p>
+ <p class="note">${i===0?'<span class="screen">A행은 앞에서 기록한 값이 자동으로 표시됩니다.</span><span class="paper">위에서 읽은 A행과 아래 B행을 비교하세요.</span>':i===2?'변화 방향을 각각 고르세요.':'화면에 표시된 값을 적으세요. 0도 값입니다.'}</p>
+ ${observations}
+ <details><summary>힌트 보기</summary>${l.hint}</details>
+ <h3>4　예상과 결과 비교하기</h3><p>${l.think}</p>
+ <div class="comparison screen"><span>내 예측 <strong id="${id}predview">미선택</strong></span><span>내 관찰 <strong id="${id}obsview">미기록</strong></span></div>
+ <button id="${id}r">해설 및 기준값 확인</button> <span class="review" id="${id}state"></span>
+ <div class="feedback" hidden id="${id}answer"><p>${l.solution}</p><b id="${id}tip"></b><br><button id="${id}close">해설 접기</button></div>
  <div class="paper">□ 기록을 마치고 5쪽 해설과 비교했습니다.</div>
- <h3>4　자기점검</h3>${choices(id+'s',checks)}
+ <h3>5　스스로 점검하기</h3><p class="question">${l.self}</p>${choices(id+'s',checks,true)}
+ <details class="optional"><summary>선택 실험과 기록표 · 참여 판정에 포함하지 않음</summary></details>
+ <div class="optional" hidden><b>선택 실험</b>　${l.more}
+ ${table(l.extra,l.levels.map(h=>[h,...l.extra.slice(1).map(c=>`<input class="extra" maxlength="30" aria-label="${id} 선택 ${h} ${c}">`)]))}</div>
  <p class="paper end">소득소비곡선과 엥겔곡선　·　${i+1} / 5　　residualk.github.io/microeco/engel-curve.html</p>
  <a class="screen" href="#${ids[i+1]||'finish'}">${i<3?'다음 실험':'마무리'} ↓</a></section>`;
-}).join('')+`<article class="paper"><small>미시경제학　 /　소득소비곡선과 엥겔곡선　·　5 / 5</small><h2>기록을 마쳤다면 해설과 비교하세요</h2><p>예상과 달라도 괜찮습니다. 모형과 소득을 다시 확인하세요. 선택 실험은 자유롭게 반복할 수 있습니다.</p>${labs.map(a=>`<h3>${a[0]}</h3><p>${a[4]}</p>`).join('')}<h3>마무리 한 줄 · 필수</h3>예상과 달랐던 점, 발견한 규칙, 남은 질문 중 하나를 적으세요.<div id="printText" style="min-height:65px;border-bottom:1px solid #aaa"></div><p class="note">종이는 연습용입니다. 제출하려면 HTML에서 활동을 기록하고 가명 코드로 JSON을 저장해 LMS에 올리세요.</p></article>`;
-const extras=[...document.querySelectorAll('.extra')],localKey='DEMO-ENGEL:2.0.0';
+}).join('')+`<article class="paper"><small>미시경제학　/　소득소비곡선과 엥겔곡선　·　워크북 2.1　·　5 / 5</small><h2>기록을 마쳤다면 해설과 비교하세요</h2><p>예상과 달라도 괜찮습니다. 모형과 소득을 다시 확인하세요. 선택 실험은 자유롭게 반복할 수 있습니다.</p>${labs.map(l=>`<h3>${l.title}</h3><p>${l.solution}</p>`).join('')}
+<h3>마무리 한 줄 · 필수</h3>예상과 달랐던 점, 발견한 규칙, 남은 질문 중 하나를 적으세요.<div id="printText" style="min-height:65px;border-bottom:1px solid #aaa"></div><p class="note">종이는 연습용입니다. 제출하려면 HTML에서 활동을 기록하고 가명 코드로 JSON을 저장해 LMS에 올리세요.</p></article>`;
+const extras=[...document.querySelectorAll('.extra')],localKey=spec.assignment+':'+spec.workbook_version;
 const radio=n=>document.querySelector(`input[name="${n}"]:checked`)?.value??null;
 const keys=id=>spec.experiments[id].required_observations;
 function value(id,k){
@@ -120,19 +286,23 @@ function snapshot(){
 }
 function refresh(){
  let missing=[],bad=false;
+ for(const [key,target] of [['x60','mirrorX'],['y60','mirrorY']]){const v=value('E01',key);$(target).textContent=v===null||Number.isNaN(v)?'앞의 A행 참조':String(v)}
  const add=(to,label)=>missing.push(`<a href="#${to}">${label}</a>`);
  for(const [i,id] of ids.entries()){
  const count=missing.length;
  if(!radio(id+'p'))add(id,id+' 예측');
  let tips=[];
  keys(id).forEach((k,j)=>{
- const v=value(id,k),ref=labs[i][10][j],field=id+k;
+ const v=value(id,k),ref=labs[i].ref[j],field=id+k;
  const invalid=Number.isNaN(v);
  $(field).setAttribute('aria-invalid',String(invalid));
  if(invalid)bad=true;
  if(v===null||invalid)add(field,id+' '+labels[field]+(invalid?' · 숫자를 입력하세요':''));
  else if(typeof ref==='string'?v!==ref:Math.abs(v-ref)>.005000001)tips.push(i===2?`${k[0].toUpperCase()}재의 A와 B 소비량을 비교하세요.`:`소득 ${k.match(/\d+/)[0]}에서 ${k.includes('x')?'X':'Y'}재 그래프 상단의 ${k.startsWith('e')?'소득탄력성':'소비량'}을 다시 읽어 보세요.`);
  });
+ const predicted=radio(id+'p');
+ $(id+'predview').textContent=predicted?spec.codes[predicted]:'미선택';
+ $(id+'obsview').textContent=keys(id).map(k=>{const v=value(id,k);return labels[id+k]+' '+(v===null||Number.isNaN(v)?'—':typeof v==='string'?spec.codes[v]:v)}).join(' · ');
  const ok=ready(id);
  if(!ok)reviewed[id]=false;
  if(!reviewed[id])add(id+'r',id+' 기록 후 해설 확인');
@@ -140,7 +310,7 @@ function refresh(){
  $('n'+id).textContent=id+(count===missing.length?' ✓':'');
  $('n'+id).classList.toggle('done',count===missing.length);
  $(id+'state').textContent=reviewed[id]?'✓ 기록 후 확인함':ok?'해설을 확인하세요.':'먼저 기록하세요. 미리 본 경우 기록 후 다시 확인하세요.';
- $(id+'r').textContent=$(id+'answer').hidden?'해설 보기':'해설 다시 확인';
+ $(id+'r').textContent=$(id+'answer').hidden?'해설 및 기준값 확인':'해설 다시 확인';
  $(id+'tip').textContent=tips.join(' ')||(ok?'표시된 값과 일치합니다. 처음 예상과 비교해 보세요.':'기록을 마친 뒤 해설을 다시 확인하세요.');
  }
  if(!$('reflection').value.trim())add('reflection','마무리 한 줄');

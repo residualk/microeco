@@ -2,26 +2,26 @@
   "course": "microeco",
   "lab": "engel-curve",
   "assignment": "DEMO-ENGEL",
-  "workbook_version": "2.0.0",
+  "workbook_version": "2.1.0",
   "codes": {
     "unsure": "잘 모르겠다",
     "up": "증가",
     "down": "감소",
     "flat": "변화 없음",
-    "turn": "방향 전환",
-    "double": "두 배",
-    "other": "그 외",
+    "turn": "도중에 방향이 바뀐다",
+    "double": "두 배가 된다",
+    "other": "두 배와 다른 값이 된다",
     "x": "X재",
     "y": "Y재",
     "equal": "같다",
-    "can_explain": "설명 가능",
-    "need_practice": "더 연습 필요",
-    "still_difficult": "아직 어려움"
+    "can_explain": "관찰한 결과와 그 이유를 설명할 수 있다.",
+    "need_practice": "결과는 알겠지만 이유를 설명하려면 더 연습해야 한다.",
+    "still_difficult": "아직 관찰한 결과가 무엇을 뜻하는지 이해하기 어렵다."
   },
   "fields": "x와 y는 소비량, ex와 ey는 소득탄력성, 뒤의 숫자는 소득, direction은 소득 60에서 120으로 바뀔 때의 방향",
   "experiments": {
     "E01": {
-      "question": "소득이 두 배가 되면 X 소비량은 어떻게 될까?",
+      "question": "소득이 두 배가 되면 X 소비량도 두 배가 될까요?",
       "choices": [
         "double",
         "other",
@@ -35,7 +35,7 @@
       ]
     },
     "E02": {
-      "question": "소득 120에서 어느 재화의 소득탄력성이 더 클까?",
+      "question": "소득 120에서 어느 재화의 소득탄력성이 더 클까요?",
       "choices": [
         "x",
         "y",
@@ -48,7 +48,7 @@
       ]
     },
     "E03": {
-      "question": "소득이 늘면 X 소비량은 어떻게 될까?",
+      "question": "소득이 늘면 X 소비량은 어떻게 될까요?",
       "choices": [
         "up",
         "down",
@@ -61,7 +61,7 @@
       ]
     },
     "E04": {
-      "question": "소득 100에서 140 사이에 X 소비량이 어떻게 움직일까?",
+      "question": "소득 100에서 140 사이에 X 소비량은 어떻게 움직일까요?",
       "choices": [
         "up",
         "down",

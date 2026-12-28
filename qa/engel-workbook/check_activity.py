@@ -29,7 +29,7 @@ def tests():
  a=(root/'example-complete.json').read_text(encoding='utf8')
  b=(root/'example-partial.json').read_text(encoding='utf8')
  cases=[(a,'완료'),(b,'일부 완료'),(a[:-5],'확인 필요'),('{"x":1,"x":2}','확인 필요')]
- for key,val,out in [('reflection','  ','일부 완료'),('submission_code','','확인 필요'),('schema_version','1.0','확인 필요')]:
+ for key,val,out in [('reflection','  ','일부 완료'),('submission_code','','확인 필요'),('schema_version','1.0','확인 필요'),('workbook_version','2.0.0','확인 필요')]:
   d=json.loads(a);d[key]=val;cases.append((json.dumps(d),out))
  for key,val in [('prediction',None),('reviewed_after_record',False),('self_check',None)]:
   d=json.loads(a);d['activities']['E01'][key]=val;cases.append((json.dumps(d),'일부 완료'))
