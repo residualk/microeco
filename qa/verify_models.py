@@ -1176,7 +1176,7 @@ def engel_case(page):
         assert page.input_value("#income")=="120"
     page.check("#elastic")
     assert "전환점" in page.inner_text("#xpEta") and "사치재" in page.inner_text("#ypEta")
-    assert page.locator("#xp .tangent line").last.evaluate("l=>l.x1.baseVal.value===l.x2.baseVal.value")
+    assert page.locator("#xp .tangent line").last.evaluate("l=>l.y1.baseVal.value===l.y2.baseVal.value")
     assert page.inner_text("#own")=="X = 12" and "X 0 " in " ".join(page.inner_text("#delta").split())
     page.click("[data-ui=reset]")
     assert page.locator("svg circle").count()==0
@@ -1207,8 +1207,20 @@ def engel_case(page):
         for axis,label in zip(("xp","yp"),labels):
             assert label in page.inner_text("#"+axis+"Eta")
             assert page.locator("#"+axis+" .tangent").count()==1
+        for m in (60,120,180):
+            page.click(f'[data-m="{m}"]')
+            for axis in ("xp","yp"):
+                ratio=page.locator("#"+axis).evaluate("""svg=>{
+                    const coords=sel=>['x1','y1','x2','y2'].map(a=>+svg.querySelector(sel).getAttribute(a));
+                    const [x,y,u,v]=coords('.ray line'), [a,b,c,d]=coords('.tangent line');
+                    if(!(x<u && y>v))throw Error('positive income and quantity expected');
+                    return ((d-b)/(c-a))/((v-y)/(u-x))
+                }""")
+                dq=page.evaluate("([m,key])=>(optimum(m+.001)[key]-optimum(m-.001)[key])/.002",[m,axis[0]])
+                qty=page.evaluate("([m,key])=>optimum(m)[key]",[m,axis[0]])
+                assert abs(ratio-dq*m/qty)<1e-6
     page.uncheck("#elastic")
-    assert not page.locator(".tangent,.eta:visible").count()
+    assert not page.locator(".tangent,svg .ray,.eta:visible").count()
     return "484 optima, 28 stages, turning point, continuous playback, pause, resume, elasticity and reset"
 
 try:
