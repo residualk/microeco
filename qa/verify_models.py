@@ -1163,8 +1163,8 @@ def engel_case(page):
             t=income/2
             def utility(x):
                 y=t-x
-                return (math.sqrt(x*y),math.log(x)+math.sqrt(y),
-                        x**0.25/(100-y), math.sqrt(x)*y/(96-y))[k]
+                return (math.sqrt(x*y),-15*math.exp(-x/15)+math.log1p(y),
+                        math.log(x)+y/28+y*y/1568, math.sqrt(x)*y/(96-y))[k]
             lo,hi=0,t
             for _ in range(65):
                 a,b=(2*lo+hi)/3,(lo+2*hi)/3
@@ -1172,6 +1172,12 @@ def engel_case(page):
                 else: hi=b
             q=page.evaluate("m=>optimum(m)",income)
             assert abs(q["x"]-(lo+hi)/2)<1e-4 and abs(q["x"]+q["y"]-t)<1e-8
+            if k==1:
+                assert 0<q["ex"]<1<q["ey"]
+            if k==2:
+                assert q["ex"]<0 and q["ey"]>1
+            x_iso=page.evaluate("m=>{const q=optimum(m);return iso(q,q.y)}",income)
+            assert abs(x_iso-q["x"])<1e-7
         page.click('[data-m="120"]')
         assert page.input_value("#income")=="120"
     page.check("#elastic")
