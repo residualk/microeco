@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>보상변화와 등가변화</title><style>/* Interactive Lab UI v1.0 — standalone responsive starter */
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>보상변화와 대등변화</title><style>/* Interactive Lab UI v1.0 — standalone responsive starter */
 :root{color-scheme:light;--bg:#f2f5f5;--card:#fff;--ink:#153b45;--muted:#52666d;--line:#d2dcdc;--accent:#087d80;--secondary:#b76849;font:13px/1.45 system-ui,"Malgun Gothic",sans-serif}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink)}button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .lab-header{background:#153b45;color:white;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;flex-wrap:wrap}.lab-header h1{font-size:19px;margin:0}.lab-actions{display:flex;gap:6px;flex-wrap:wrap}.lab-actions button{background:#28515a;color:#fff;border:1px solid #78969d;border-radius:4px;padding:5px 9px}
@@ -42,6 +42,11 @@ hr{border:0;border-top:1px solid var(--line);margin:13px 0}
 .lab-chart h2{display:flex;justify-content:space-between;flex-wrap:wrap}
 small{color:var(--muted);font-weight:400}
 #next{width:100%;margin-top:12px}
+#practice-toggle{width:100%;margin-top:6px}
+#practice-controls{border-top:1px solid var(--line);margin-top:12px;padding-top:10px}
+#practice-controls label{margin-top:6px}#trialN{width:80px}#trial-reset{width:100%;margin-top:5px}
+.trial-status{border-left:4px solid #5935d5;background:#f1eeff;color:#4426ab;padding:9px;border-radius:5px;margin:8px 0}.trial-status strong{display:block;font-size:1.15rem}
+[hidden]{display:none!important}
 summary{cursor:pointer;color:#076e71;font-weight:700}
 .lab-details{padding:9px;background:white;border:1px solid var(--line);border-radius:6px}
 .lab-details p{margin:6px}
@@ -49,9 +54,9 @@ summary{cursor:pointer;color:#076e71;font-weight:700}
 @media(max-width:679px){nav{display:grid;grid-template-columns:1fr 1fr}.lab-panel{padding:9px}.lab-header{justify-content:center}.lab-actions button{padding:5px 6px}.legend{gap:6px;font-size:12px}.lab-controls hr{margin:6px}.lab-controls label{margin-top:4px}}
 @media(min-width:680px) and (max-width:999px){html:not(.detail) .lab-grid{grid-template-columns:205px minmax(0,1fr)}.lab-results{grid-column:1/-1}#out{display:grid;grid-template-columns:1fr 1fr;gap:12px}}
 </style></head><body>
-<header class="lab-header"><h1>미시경제학 · 보상변화와 등가변화</h1><div class="lab-actions"><button data-ui="detail" aria-pressed="false">상세 보기</button><button data-ui="large" aria-pressed="false">큰 글자</button><button data-ui="reset">초기화</button><button data-ui="full">전체 화면</button></div></header>
+<header class="lab-header"><h1>미시경제학 · 보상변화와 대등변화</h1><div class="lab-actions"><button data-ui="detail" aria-pressed="false">상세 보기</button><button data-ui="large" aria-pressed="false">큰 글자</button><button data-ui="reset">초기화</button><button data-ui="full">전체 화면</button></div></header>
 <main class="lab">
-<nav aria-label="실험 단계"><button>1. 가격 변화</button><button>2. 보상변화 CV</button><button>3. 등가변화 EV</button><button>4. 금액 비교</button></nav>
+<nav aria-label="실험 단계"><button>1. 가격 변화</button><button>2. 보상변화 CV</button><button>3. 대등변화 EV</button><button>4. 금액 비교</button></nav>
 <div class="lab-grid">
 <section class="lab-panel lab-controls"><h2>실험 조건</h2>
 <div class="pair"><button id="fall">하락 4 → 2</button><button id="rise">상승 2 → 4</button></div>
@@ -59,15 +64,16 @@ summary{cursor:pointer;color:#076e71;font-weight:700}
 <div class="pair"><button id="reverse">두 가격 맞바꾸기</button></div>
 <hr><b>U = √(XY)　·　Pᵧ = 2</b>
 <p class="lab-note">X와 Y는 개, 소득은 화폐 단위, 가격은 개당 화폐 단위입니다.</p>
+<div id="practice-controls" hidden><b>직접 찾아보기</b><label for="trialN">조정 소득 <input id="trialN" type="number" step="0.1"></label><input id="trial" type="range" step="0.1" aria-label="조정 소득"><small id="trial-bounds"></small><button id="trial-reset" type="button">조정 소득 되돌리기</button><p class="lab-note">기준 가격은 고정됩니다. 소득만 바꿔 예산선을 평행 이동하세요.</p></div>
 </section>
 <section class="lab-panel lab-chart"><h2 id="title"></h2>
 <svg id="graph" role="img"></svg><div class="legend" id="legend"></div>
 </section>
-<section class="lab-panel lab-results"><h2>관찰과 해석</h2><div id="out" aria-live="polite"></div><button id="next" class="primary"></button></section>
+<section class="lab-panel lab-results"><h2>관찰과 해석</h2><div id="out" aria-live="polite"></div><button id="next" class="primary"></button><button id="practice-toggle" aria-pressed="false" hidden>직접 찾아보기</button></section>
 </div>
 <details class="lab-details"><summary>계산 근거와 힉스 보상수요의 관계</summary>
 <p>두 가격과 소득이 모두 양수이므로 두 재화를 모두 소비합니다. 접점 조건 Y/X = Pₓ/2와 예산식 PₓX + 2Y = M을 풀면 X = M/(2Pₓ), Y = M/4입니다. 각 재화에 소득의 절반을 씁니다.</p>
-<p>효용 U를 달성하는 최소지출은 e(p,U) = 2U√(2p)입니다. p는 X재 가격입니다. U₀와 U₁은 각각 가격 변화 전후의 효용입니다. 새 가격 p₁에서 U₀를 유지하는 C점의 X좌표가 최초 효용 기준 힉스 보상수요량입니다. D점은 옛 가격 p₀에서 U₁을 달성합니다.</p>
+<p>대등변화(EV)는 등가변화라고도 합니다.</p><p>효용 U를 달성하는 최소지출은 e(p,U) = 2U√(2p)입니다. p는 X재 가격입니다. U₀와 U₁은 각각 가격 변화 전후의 효용입니다. 새 가격 p₁에서 U₀를 유지하는 C점의 X좌표가 최초 효용 기준 힉스 보상수요량입니다. D점은 옛 가격 p₀에서 U₁을 달성합니다.</p>
 <p id="math"></p><p>금액은 절댓값으로 표시합니다. 지급은 소비자 소득을 늘리고 회수는 줄입니다. 중간 계산에는 반올림 전 값을 씁니다.</p></details>
 </main>
 <script>/* UI only; model is supplied by the individual page. */
@@ -82,15 +88,15 @@ window.bindLabNumber=(range,number,render)=>{const a=document.getElementById(ran
 <script>
 const $=id=>document.getElementById(id), fmt=v=>String(+v.toFixed(2))
 const tabs=[...document.querySelectorAll('nav button')]
-let stage=0, reveal=false
+let stage=0, reveal=false, practice=false, trial=null, trialKey=""
 const specs=[['p','최초 가격',1,4,4],['q','변경 가격',1,4,2],['m','소득 M',60,180,120]]
 for(const [id,name,min,max,val] of specs){
  const opts=' min="'+min+'" max="'+max+'" step="'+(id==='m'?10:0.5)+'" value="'+val+'"'
  $('inputs').insertAdjacentHTML('beforeend','<label for="'+id+'N">'+name+' ('+min+'~'+max+')<input type="number" id="'+id+'N"'+opts+'></label><input type="range" aria-label="'+name+'" id="'+id+'"'+opts+'>')
  bindLabNumber(id,id+'N',render)
 }
+const choice=(r,w)=>({r,w,x:w/(2*r),y:w/4,u:w/Math.sqrt(8*r)})
 function model(p,q,m){
- const choice=(r,w)=>({r,w,x:w/(2*r),y:w/4,u:w/Math.sqrt(8*r)})
  const A=choice(p,m),B=choice(q,m),C=choice(q,m*Math.sqrt(q/p)),D=choice(p,m*Math.sqrt(p/q))
  return {A,B,C,D,cv:Math.abs(m-C.w),ev:Math.abs(D.w-m)}
 }
@@ -101,7 +107,7 @@ function draw({A,B,C,D,cv,ev}){
  let s='',f=document.documentElement.classList.contains('lab-large')?16:14
  const line=(x,y,a,b,c=ink,d='',w=1.5)=>s+='<path d="M'+x+' '+y+'L'+a+' '+b+'" stroke="'+c+'" stroke-width="'+w+'" stroke-dasharray="'+d+'"/>'
  const txt=(x,y,t,c=ink,a='middle',size=f)=>s+='<text x="'+x+'" y="'+y+'" fill="'+c+'" text-anchor="'+a+'" font-size="'+size+'" font-weight="600" stroke="white" stroke-width="3" paint-order="stroke">'+t+'</text>'
- const same=A.r===B.r, target=stage===1?C:D
+ const same=A.r===B.r, target=stage===1?C:D, trying=practice&&stage>0&&stage<3&&!reveal
  if(stage===3){
  const span=Math.max(cv,ev,1),width=W-50
  txt(20,32,'소득 조정액  ·  화폐 단위',ink,'start')
@@ -115,7 +121,7 @@ function draw({A,B,C,D,cv,ev}){
  $('legend').textContent='두 막대는 같은 화폐 단위를 사용합니다.'
  }else{
  const left=55,bot=H-36,right=W-22,top=30
- const xmax=Math.max(A.w/A.r,B.w/B.r), ymax=Math.max(A.w,D.w,C.w)/2
+ const xmax=Math.max(A.w/A.r,B.w/B.r), ymax=practice?Math.ceil(Math.max(A.w,D.w,C.w)*.55/10)*10:Math.max(A.w,D.w,C.w)/2
  const X=x=>left+x/xmax*(right-left),Y=y=>bot-y/ymax*(bot-top)
  for(let i=1;i<=4;i++){
  let x=xmax*i/4,y=ymax*i/4
@@ -153,10 +159,20 @@ function draw({A,B,C,D,cv,ev}){
  }
  dot(A,same?'A = B':'A',teal,-12)
  if(!same)dot(B,'B',orange,21)
+ if(trying){
+  const T=choice(target.r,trial)
+  // Clip the moving budget line to the plotting rectangle; axes do not move while exploring.
+  const startX=Math.max(0,(T.w-2*ymax)/T.r),endX=Math.min(xmax,T.w/T.r)
+  if(startX<=endX)line(X(startX),Y((T.w-T.r*startX)/2),X(endX),Y((T.w-T.r*endX)/2),purple,'11 4 2 4',2.3)
+  const x=X(T.x),y=Y(T.y)
+  s+='<circle cx="'+x+'" cy="'+y+'" r="8" fill="none" stroke="'+purple+'" stroke-width="2.2" data-point="trial"/>'
+  txt(x+15,y-13,'T',purple,'start',13)
+ }
  const key=(c,t)=>'<span style="color:'+c+'">'+t+'</span>'
  $('legend').innerHTML=key(teal,'━ A · 최초 예산선과 U₀')+key(orange,'┅ B · 변경 예산선과 U₁')
    +(stage&&same?key(ink,'두 가격이 같아 선이 겹칩니다'):'')
-   +(stage&&reveal&&!same?key(purple,cvStep?'C · 보상 예산선 (CV)':'D · 등가 예산선 (EV)'):'')
+   +(stage&&reveal&&!same?key(purple,cvStep?'C · 보상 예산선 (CV)':'D · 대등 예산선 (EV)'):'')
+   +(trying?key(purple,'┅ T · 내가 조정한 예산선'):'')
  }
  svg.innerHTML=s;svg.setAttribute('aria-label',$('title').textContent+' '+$('out').textContent)
 }
@@ -165,6 +181,14 @@ function render(){
  const [p,q,m]=specs.map(([id])=>+$(id).value)
  const data=model(p,q,m),{A,B,C,D,cv,ev}=data
  const down=p>q,same=p===q,isCV=stage===1,t=isCV?C:D
+ const eligible=stage>0&&stage<3, trying=eligible&&practice
+ const key=[stage,p,q,m].join(":")
+ if(trying&&key!==trialKey){trial=m;trialKey=key;reveal=false}
+ $('practice-toggle').hidden=!eligible
+ $('practice-toggle').textContent=trying?'강의용 보기':'직접 찾아보기'
+ $('practice-toggle').setAttribute('aria-pressed',String(trying))
+ $('practice-controls').hidden=!trying
+ if(trying){$('trial-bounds').textContent=fmt(m/2)+' ~ '+fmt(2*m)+' · 0.1 단위';for(const id of ['trial','trialN']){const el=$(id);el.min=m/2;el.max=2*m;if(document.activeElement!==el||+el.value!==trial)el.value=String(trial)}}
  const point=(name,o)=>name+' ('+fmt(o.x)+', '+fmt(o.y)+')'
  tabs.forEach((b,i)=>b.setAttribute('aria-pressed',stage===i))
  $('title').innerHTML=['가격 변화와 최적 소비점','새 가격에서 U₀로 돌아가기','옛 가격에서 U₁에 도달하기','같은 후생 변화의 두 평가액'][stage]+'<small>Pₓ '+p+' → '+q+'</small>'
@@ -175,24 +199,45 @@ function render(){
  right='<div class="hint">'+(same?'가격이 같아 두 점이 일치합니다.':down?'X재가 저렴해져 같은 소득으로 더 높은 효용을 누립니다.':'X재가 비싸져 같은 소득으로 도달하는 효용이 낮아집니다.')+'</div>이 후생 변화를 돈으로 평가할 때, 어느 가격을 기준으로 삼을까요?'
  }else if(stage<3){
  left='<b>기준 가격 '+t.r+' · 목표 효용 '+(isCV?'U₀ = '+fmt(A.u):'U₁ = '+fmt(B.u))+'</b><p>'+ask+'</p>'
- right=reveal?'<div class="focus">'+(isCV?'보상변화':'등가변화')+'<strong>'+(isCV?'CV':'EV')+' '+fmt(isCV?cv:ev)+' · '+action(t,A)+'</strong>소득 '+m+' → '+fmt(t.w)+'</div><b>'+point(isCV?'C':'D',t)+'</b><p>'+(same?'네 점이 모두 일치합니다.':isCV?'C와 A는 효용이 같고, C와 B는 상대가격이 같습니다.':'D와 B는 효용이 같고, D와 A는 상대가격이 같습니다.')+'</p><hr>Y절편 차이 × Y재 가격<br>'+fmt(Math.abs(t.w-m)/2)+'개 × 2 ≈ '+fmt(isCV?cv:ev):'<div class="hint">'+(isCV?'B를 지나는 새 예산선을 A가 놓인 무차별곡선에':'A를 지나는 옛 예산선을 B가 놓인 무차별곡선에')+' 접하도록 평행 이동해 보세요.</div>소득을 늘리면 예산선이 바깥쪽으로, 줄이면 안쪽으로 이동합니다.'
+ if(trying&&!reveal){
+   const T=choice(t.r,trial),goal=isCV?A:B,diff=trial-t.w,near=Math.abs(diff)<=.1+1e-8
+   const status=near?'목표 효용에 매우 가까움':T.u<goal.u?'목표보다 낮은 효용':'목표보다 높은 효용'
+   const nextHint=near?'접점의 정확한 위치와 금액을 확인할 수 있습니다.':T.u<goal.u?'조정 소득을 늘려 보세요.':'조정 소득을 줄여 보세요.'
+   const direction=trial===m?'조정 없음':action(T,A)+' '+fmt(Math.abs(trial-m))
+   left='<b>고정 가격 '+t.r+' · 목표 효용 '+(isCV?'U₀ = '+fmt(A.u):'U₁ = '+fmt(B.u))+'</b><p>'+ (same?'가격이 같으면 소득을 조정해야 할까요?':isCV?'새 가격에서 최초 효용과 같은 수준을 만드는 소득을 찾아보세요.':'옛 가격에서 변경 후 효용과 같은 수준을 만드는 소득을 찾아보세요.')+'</p>'
+   right='<div class="trial-status"><strong id="trial-status">'+status+'</strong>현재 효용 <span id="trial-u">'+fmt(T.u)+'</span> · 목표 '+fmt(goal.u)+'<br>소득 '+m+' → '+fmt(trial)+' ('+direction+')</div><p>'+nextHint+'</p><p class="lab-note">T가 목표 무차별곡선에 접할 때의 소득 조정액을 생각해 본 뒤 정답을 확인하세요.</p>'
+ }else right=reveal?'<div class="focus">'+(isCV?'보상변화':'대등변화')+'<strong>'+(isCV?'CV':'EV')+' '+fmt(isCV?cv:ev)+' · '+action(t,A)+'</strong>소득 '+m+' → '+fmt(t.w)+'</div><b>'+point(isCV?'C':'D',t)+'</b><p>'+(same?'네 점이 모두 일치합니다.':isCV?'C와 A는 효용이 같고, C와 B는 상대가격이 같습니다.':'D와 B는 효용이 같고, D와 A는 상대가격이 같습니다.')+'</p><hr>Y절편 차이 × Y재 가격<br>'+fmt(Math.abs(t.w-m)/2)+'개 × 2 ≈ '+fmt(isCV?cv:ev):'<div class="hint">'+(isCV?'B를 지나는 새 예산선을 A가 놓인 무차별곡선에':'A를 지나는 옛 예산선을 B가 놓인 무차별곡선에')+' 접하도록 평행 이동해 보세요.</div>소득을 늘리면 예산선이 바깥쪽으로, 줄이면 안쪽으로 이동합니다.'
+ if(trying&&reveal)right+='<p class="lab-note">내가 찾은 소득: '+fmt(trial)+' (정확한 조정 소득: '+fmt(t.w)+')</p>'
  }else{
  left='<b>CV · 새 가격 '+q+'</b><div class="focus"><strong id="cv">'+fmt(cv)+'</strong>'+action(C,A)+' → 최초 효용</div><b>EV · 옛 가격 '+p+'</b><div class="focus"><strong id="ev">'+fmt(ev)+'</strong>'+action(D,A)+' → 변경 후 효용</div>'
  right=same?'효용이 변하지 않아 두 금액이 모두 0입니다.':'<b>금액 차이 '+fmt(Math.abs(cv-ev))+'</b><p>이 모형에서 같은 효용 차이를 돈으로 환산하면 X재 가격이 높을수록 더 큰 금액이 필요합니다. '+(down?'옛 가격이 더 높아 EV가 큽니다.':'새 가격이 더 높아 CV가 큽니다.')+'</p>두 가격을 맞바꾸어 확인하세요.'
  }
  $('out').innerHTML='<div>'+left+'</div><div>'+right+'</div>'
- $('math').textContent='CV = |M − e(p₁,U₀)| = |'+m+' − '+fmt(C.w)+'| ≈ '+fmt(cv)+'　 EV = |e(p₀,U₁) − M| = |'+fmt(D.w)+' − '+m+'| ≈ '+fmt(ev)
- $('next').textContent=stage&&stage<3&&!reveal?'조정 예산선 보기':['보상변화 살펴보기 →','등가변화 살펴보기 →','두 금액 비교하기 →','처음 단계로'][stage]
+ const mathCV='CV = |M − e(p₁,U₀)| = |'+m+' − '+fmt(C.w)+'| ≈ '+fmt(cv)
+ const mathEV='EV = |e(p₀,U₁) − M| = |'+fmt(D.w)+' − '+m+'| ≈ '+fmt(ev)
+ $('math').hidden=trying&&!reveal
+ $('math').textContent=trying?(reveal?(isCV?mathCV:mathEV):''):mathCV+'　 '+mathEV
+ $('next').textContent=eligible&&!reveal?(trying?'정답 확인':'조정 예산선 보기'):['보상변화 살펴보기 →','대등변화 살펴보기 →','두 금액 비교하기 →','처음 단계로'][stage]
  draw(data)
 }
-function go(i){stage=i;reveal=false;render()}
+function go(i){stage=i;reveal=false;trialKey='';if(i===0||i===3)practice=false;render()}
 function set(p,q,m=+$('m').value){specs.forEach(([id],i)=>$(id).value=$(id+'N').value=[p,q,m][i]);render()}
 tabs.forEach((b,i)=>b.onclick=()=>go(i))
 $('fall').onclick=()=>set(4,2)
 $('rise').onclick=()=>set(2,4)
 $('reverse').onclick=()=>set(+$('q').value,+$('p').value)
 $('next').onclick=()=>{if(stage&&stage<3&&!reveal){reveal=true;render()}else go((stage+1)%4)}
-document.addEventListener('lab-reset',()=>{stage=0;reveal=false;set(4,2,120)})
+$('practice-toggle').onclick=()=>{practice=!practice;reveal=false;trialKey='';render()}
+function updateTrial(source){
+ const v=Number(source.value)
+ if(source.value===''||!Number.isFinite(v)){source.value=String(trial);return}
+ trial=Math.max(+$('trial').min,Math.min(+$('trial').max,Math.round(v*10)/10))
+ reveal=false;render()
+}
+$('trial').addEventListener('input',()=>updateTrial($('trial')))
+$('trialN').addEventListener('change',()=>updateTrial($('trialN')))
+$('trial-reset').onclick=()=>{trialKey='';reveal=false;render()}
+document.addEventListener('lab-reset',()=>{stage=0;reveal=false;practice=false;trialKey='';set(4,2,120)})
 new ResizeObserver(()=>requestAnimationFrame(render)).observe($('graph'))
 document.querySelector('[data-ui=large]').addEventListener('click',()=>requestAnimationFrame(render))
 render()
