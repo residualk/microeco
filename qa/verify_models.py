@@ -1163,8 +1163,8 @@ def engel_case(page):
             t=income/2
             def utility(x):
                 y=t-x
-                return (math.sqrt(x*y),-15*math.exp(-x/15)+math.log1p(y),
-                        math.log(x)+y/28+y*y/1568, math.sqrt(x)*y/(96-y))[k]
+                return (math.sqrt(x*y),-12*math.exp(-x/12)+0.25*math.log1p(4*y),
+                        math.log(x)+math.exp(y/28), math.sqrt(x)*y/(96-y))[k]
             lo,hi=0,t
             for _ in range(65):
                 a,b=(2*lo+hi)/3,(lo+2*hi)/3

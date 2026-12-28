@@ -130,8 +130,8 @@ window.bindLabNumber=(range,number,render)=>{const a=document.getElementById(ran
 const $=id=>document.getElementById(id),fmt=v=>Number(v.toFixed(2)),levels=[60,120,180];
 const models=[
  ['√(XY)','X = Y이므로 두 재화에 소득을 절반씩 지출합니다.','소득이 두 배가 되면 두 소비량도 두 배가 됩니다.'],
- ['−15 exp(−X/15) + ln(1+Y)','X = 15 ln(1+Y)입니다. Y + 15 ln(1+Y) = M/2의 왼쪽은 Y와 함께 증가하므로 해가 하나입니다.','소득 증가율보다 X의 증가율은 작고 Y의 증가율은 큽니다.'],
- ['ln X + Y/28 + Y²/1568','X = 784/(28+Y)입니다. X + Y = M/2와 함께 풀면 이 실험의 소득 범위에서 Y가 늘수록 X가 줄어듭니다.','소득이 증가할수록 X는 줄고 Y는 늘어납니다.'],
+ ['−12 exp(−X/12) + ¼ ln(1+4Y)','X = 12 ln(1+4Y)입니다. Y + 12 ln(1+4Y) = M/2의 왼쪽은 Y와 함께 증가하므로 해가 하나입니다.','소득 증가율보다 X의 증가율은 작고 Y의 증가율은 큽니다.'],
+ ['ln X + exp(Y/28)','X = 28 exp(−Y/28)입니다. X + Y = M/2와 함께 풀면 이 실험의 소득 범위에서 Y가 늘수록 X가 줄어듭니다.','소득이 증가할수록 X는 줄고 Y는 늘어납니다.'],
  ['√X · Y / (96 − Y)','Y < 96에서 X = Y(96 − Y)/192입니다. Y가 48일 때 X가 최대입니다. 이때 M = 2(12 + 48) = 120입니다.','B에서 X가 12로 최대입니다. B 전에는 정상재, B 이후에는 열등재입니다.']
 ];
 let k=0,step=0,m=60,timer=null,elapsed=0,previous=null,playing=false;
@@ -139,19 +139,17 @@ function optimum(M,model=k){
  const t=M/2;
  let x,d; // dX/dt
  if(model===0){x=t/2;d=.5}
- if(model===1){
+ if(model===1||model===2){
+  // Solve X(Y)+Y=t. For model ③ this sum starts at 28 and rises for Y>0.
+  const demandX=model===1 ? y=>12*Math.log1p(4*y) : y=>28*Math.exp(-y/28);
   let lo=0,hi=t;
   for(let j=0;j<45;j++){
    const y=(lo+hi)/2;
-   if(y+15*Math.log1p(y)>t)hi=y;else lo=y;
+   if(y+demandX(y)>t)hi=y;else lo=y;
   }
   const y=(lo+hi)/2;
-  x=t-y;d=15/(16+y);
- }
- if(model===2){
-  // Smaller root of X² − (t+28)X + 784 = 0 is feasible for t > 28.
-  const r=Math.sqrt((t+28)**2-3136);
-  x=1568/(t+28+r);d=-x/r;
+  x=t-y;
+  d=model===1 ? 48/(49+4*y) : -x/(28-x);
  }
  if(model===3){const r=Math.sqrt(144**2-192*t);x=t-144+r;d=1-96/r}
  return {x,y:t-x,M,ex:t*d/x,ey:t*(1-d)/(t-x)};
@@ -159,11 +157,11 @@ function optimum(M,model=k){
 function iso(q,y){
  if(k===0)return q.x*q.y/y;
  if(k===1){
-  const v=Math.exp(-q.x/15)+Math.log((1+y)/(1+q.y))/15;
-  return v<=0?220:-15*Math.log(v);
+  const v=Math.exp(-q.x/12)+Math.log((1+4*y)/(1+4*q.y))/48;
+  return v<=0?220:-12*Math.log(v);
  }
  if(k===2){
-  const f=v=>v/28+v*v/1568;
+  const f=v=>Math.exp(v/28);
   return q.x*Math.exp(f(q.y)-f(y));
  }
  return q.x*(q.y*(96-y)/(y*(96-q.y)))**2;
