@@ -9,6 +9,7 @@
 ## 소비자 선택
 
 - [소득소비곡선과 엥겔곡선의 도출](engel-curve.html) · 소득별 최적점에서 두 엥겔곡선을 도출하고 네 가지 선호 모형을 비교한다.
+  - [조작 매뉴얼(PDF · 2쪽)](guides/engel-curve-guide.pdf) · [인쇄용 HTML](guides/engel-curve-guide.html) · 강의 사례 재현과 자유 탐색 안내.
 - [가격소비곡선과 수요곡선의 도출](price-consumption.html) · 세 효용함수와 가격별 최적 소비량 비교. 공통 UI를 내장한 독립 HTML이다.
 
 - [보상변화와 등가변화](cv-ev.html) · 가격이 변할 때 두 기준 가격에서 후생 변화를 화폐 단위로 비교한다. 공통 UI를 내장한 독립 HTML이다.
@@ -21,6 +22,7 @@
 - [신규 시뮬레이터 템플릿](templates/microeco-template.html)
 - [티스토리 게시물 제작기](templates/tistory-posts.html)
 - [티스토리 게시물 HTML 예제](templates/tistory-post-example.html)
+- [조작 매뉴얼 시범 기준 v0.1](guides/OPERATION-GUIDE-STANDARD.md) — 엥겔곡선 검토 후 확대 여부 결정.
 - [현재 작업 및 인계](HANDOFF.md)
 - [자동 검사 결과](https://github.com/residualk/microeco/actions)
 

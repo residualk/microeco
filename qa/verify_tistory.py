@@ -57,8 +57,12 @@ try:
                         m.locator("article details summary").first.click()
                         m.locator("summary").first.click()
                 elif slug in pilot:
-                    assert parsed["headings"]==["핵심 질문","강의 중 핵심 실험","다음 질문"]
-                    assert parsed["core"]==(3 if slug=="giffen-good" else 2) and parsed["answers"]>=(4 if slug=="giffen-good" else 3) and parsed["extra"]==["학생 자율 실험"]
+                    assert parsed["headings"]==(["핵심 질문","강의 예제 다시 보기","자유 탐색"] if slug=="engel-curve" else ["핵심 질문","강의 중 핵심 실험","다음 질문"])
+                    assert parsed["core"]==(3 if slug=="giffen-good" else 2) and parsed["answers"]>=(4 if slug=="giffen-good" else 3) and parsed["extra"]==(["더 살펴보기"] if slug=="engel-curve" else ["학생 자율 실험"])
+                    if slug=="engel-curve":
+                        assert parsed["answers"]==5
+                        assert "https://residualk.github.io/microeco/guides/engel-curve-guide.pdf" in html
+                        assert "확인할 내용" in html and "예측</strong>" not in html
                     assert page.locator("#preview article details").first.is_visible()
                     page.locator("#preview article details summary").first.click()
                     assert page.locator("#preview article details").first.get_attribute("open") is not None
