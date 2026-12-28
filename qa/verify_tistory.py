@@ -1,7 +1,7 @@
 """Check all lesson post generators and their real generated iframe bridge.
 The public Pages origin is simulated locally; no public deployment is needed.
 """
-import json, pathlib, threading, http.server, socketserver
+import json, pathlib, threading, http.server, socketserver, re
 from playwright.sync_api import sync_playwright
 from scope import selected_topics, report_dir
 ROOT=pathlib.Path.cwd()
@@ -27,9 +27,18 @@ try:
         page.goto(url+"/templates/tistory-posts.html")
         ids=page.evaluate("DATA.map(d=>d[0])")
         pilot=set(page.evaluate("typeof PILOT_V12==='undefined'?[]:Object.keys(PILOT_V12)"))
+        manuals=page.evaluate("Object.fromEntries(Object.entries(PILOT_V12).filter(([id,p])=>p.operationGuide).map(([id,p])=>[id,{pages:p.guidePages||2,core:p.core.length,extra:p.extra.length}]))")
         def coverage():
             assert len(ids)==len(set(ids)) and set(ids)==expected,(ids,expected)
             assert page.locator("#topic option").count()==len(expected)
+            assert set(manuals)==set(ids)-({"insurance-market"} if repo=="microeco" else {"causal-inference"})
+            for slug,meta in manuals.items():
+                pdf=ROOT/"guides"/(slug+"-guide.pdf")
+                guide=ROOT/"guides"/(slug+"-guide.html")
+                assert pdf.is_file() and guide.is_file(), slug
+                pdf_bytes=pdf.read_bytes()
+                assert pdf_bytes.startswith(b"%PDF-") and len(re.findall(rb"/Type\s*/Page\b",pdf_bytes))==meta["pages"], slug
+                assert guide.read_text(encoding="utf-8").count('class="sheet"')==meta["pages"],slug
             return len(ids)
         check("all source files covered",coverage)
         snippets={}
@@ -57,8 +66,16 @@ try:
                         m.locator("article details summary").first.click()
                         m.locator("summary").first.click()
                 elif slug in pilot:
-                    assert parsed["headings"]==["핵심 질문","강의 중 핵심 실험","다음 질문"]
-                    assert parsed["core"]==(3 if slug=="giffen-good" else 2) and parsed["answers"]>=(4 if slug=="giffen-good" else 3) and parsed["extra"]==["학생 자율 실험"]
+                    if slug in manuals:
+                        meta=manuals[slug]
+                        assert parsed["headings"]==["핵심 질문","강의 예제 다시 보기","자유 탐색"]
+                        assert parsed["core"]==meta["core"] and parsed["answers"]==meta["core"]+meta["extra"] and parsed["extra"]==["더 살펴보기"]
+                        assert f"{origin}/{repo}/guides/{slug}-guide.pdf" in html
+                        assert f"PDF {meta['pages']}쪽" in html
+                        assert "확인할 내용" in html and "예측</strong>" not in html
+                    else:
+                        assert parsed["headings"]==["핵심 질문","강의 중 핵심 실험","다음 질문"]
+                        assert parsed["core"]>=2 and parsed["answers"]>=3 and parsed["extra"]==["학생 자율 실험"]
                     assert page.locator("#preview article details").first.is_visible()
                     page.locator("#preview article details summary").first.click()
                     assert page.locator("#preview article details").first.get_attribute("open") is not None
