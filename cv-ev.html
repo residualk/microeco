@@ -202,7 +202,7 @@ function render(){
  if(trying&&!reveal){
    const T=choice(t.r,trial),goal=isCV?A:B,diff=trial-t.w,near=Math.abs(diff)<=.1+1e-8
    const status=near?'목표 효용에 매우 가까움':T.u<goal.u?'목표보다 낮은 효용':'목표보다 높은 효용'
-   const nextHint=near?'접점의 정확한 위치와 금액을 확인할 수 있습니다.':T.u<goal.u?'조정 소득을 늘려 보세요.':'조정 소득을 줄여 보세요.'
+   const nextHint=near?'접점의 정확한 위치와 금액을 확인할 수 있습니다.':'목표 효용과 비교해 조정 소득을 어느 방향으로 바꿀지 생각해 보세요.'
    const direction=trial===m?'조정 없음':action(T,A)+' '+fmt(Math.abs(trial-m))
    left='<b>고정 가격 '+t.r+' · 목표 효용 '+(isCV?'U₀ = '+fmt(A.u):'U₁ = '+fmt(B.u))+'</b><p>'+ (same?'가격이 같으면 소득을 조정해야 할까요?':isCV?'새 가격에서 최초 효용과 같은 수준을 만드는 소득을 찾아보세요.':'옛 가격에서 변경 후 효용과 같은 수준을 만드는 소득을 찾아보세요.')+'</p>'
    right='<div class="trial-status"><strong id="trial-status">'+status+'</strong>현재 효용 <span id="trial-u">'+fmt(T.u)+'</span> · 목표 '+fmt(goal.u)+'<br>소득 '+m+' → '+fmt(trial)+' ('+direction+')</div><p>'+nextHint+'</p><p class="lab-note">T가 목표 무차별곡선에 접할 때의 소득 조정액을 생각해 본 뒤 정답을 확인하세요.</p>'
