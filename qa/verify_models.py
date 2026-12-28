@@ -1163,8 +1163,8 @@ def engel_case(page):
             t=income/2
             def utility(x):
                 y=t-x
-                return (math.sqrt(x*y),math.log(x)+math.sqrt(y),
-                        x**0.25/(100-y), math.sqrt(x)*y/(96-y))[k]
+                return (math.sqrt(x*y),-12*math.exp(-x/12)+0.25*math.log1p(4*y),
+                        math.log(x)+math.exp(y/28), math.sqrt(x)*y/(96-y))[k]
             lo,hi=0,t
             for _ in range(65):
                 a,b=(2*lo+hi)/3,(lo+2*hi)/3
@@ -1172,11 +1172,17 @@ def engel_case(page):
                 else: hi=b
             q=page.evaluate("m=>optimum(m)",income)
             assert abs(q["x"]-(lo+hi)/2)<1e-4 and abs(q["x"]+q["y"]-t)<1e-8
+            if k==1:
+                assert 0<q["ex"]<1<q["ey"]
+            if k==2:
+                assert q["ex"]<0 and q["ey"]>1
+            x_iso=page.evaluate("m=>{const q=optimum(m);return iso(q,q.y)}",income)
+            assert abs(x_iso-q["x"])<1e-7
         page.click('[data-m="120"]')
         assert page.input_value("#income")=="120"
     page.check("#elastic")
     assert "전환점" in page.inner_text("#xpEta") and "사치재" in page.inner_text("#ypEta")
-    assert page.locator("#xp .tangent line").last.evaluate("l=>l.x1.baseVal.value===l.x2.baseVal.value")
+    assert page.locator("#xp .tangent line").last.evaluate("l=>l.y1.baseVal.value===l.y2.baseVal.value")
     assert page.inner_text("#own")=="X = 12" and "X 0 " in " ".join(page.inner_text("#delta").split())
     page.click("[data-ui=reset]")
     assert page.locator("svg circle").count()==0
@@ -1207,8 +1213,20 @@ def engel_case(page):
         for axis,label in zip(("xp","yp"),labels):
             assert label in page.inner_text("#"+axis+"Eta")
             assert page.locator("#"+axis+" .tangent").count()==1
+        for m in (60,120,180):
+            page.click(f'[data-m="{m}"]')
+            for axis in ("xp","yp"):
+                ratio=page.locator("#"+axis).evaluate("""svg=>{
+                    const coords=sel=>['x1','y1','x2','y2'].map(a=>+svg.querySelector(sel).getAttribute(a));
+                    const [x,y,u,v]=coords('.ray line'), [a,b,c,d]=coords('.tangent line');
+                    if(!(x<u && y>v))throw Error('positive income and quantity expected');
+                    return ((d-b)/(c-a))/((v-y)/(u-x))
+                }""")
+                dq=page.evaluate("([m,key])=>(optimum(m+.001)[key]-optimum(m-.001)[key])/.002",[m,axis[0]])
+                qty=page.evaluate("([m,key])=>optimum(m)[key]",[m,axis[0]])
+                assert abs(ratio-dq*m/qty)<1e-6
     page.uncheck("#elastic")
-    assert not page.locator(".tangent,.eta:visible").count()
+    assert not page.locator(".tangent,svg .ray,.eta:visible").count()
     return "484 optima, 28 stages, turning point, continuous playback, pause, resume, elasticity and reset"
 
 try:
