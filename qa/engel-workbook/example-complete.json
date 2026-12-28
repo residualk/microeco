@@ -1,13 +1,13 @@
 {
   "schema_version": "2.0",
-  "workbook_version": "2.1.0",
+  "workbook_version": "2.2.0",
   "course_id": "microeco",
   "lab_id": "engel-curve",
   "assignment_id": "DEMO-ENGEL",
   "submission_code": "DEMO01",
   "activities": {
     "E01": {
-      "prediction": "unsure",
+      "prediction": null,
       "observations": {
         "x60": 15,
         "y60": 15,
@@ -18,7 +18,7 @@
       "self_check": "can_explain"
     },
     "E02": {
-      "prediction": "unsure",
+      "prediction": null,
       "observations": {
         "ex120": 0.61,
         "ey120": 2.46
@@ -27,7 +27,7 @@
       "self_check": "can_explain"
     },
     "E03": {
-      "prediction": "unsure",
+      "prediction": null,
       "observations": {
         "x_direction": "down",
         "y_direction": "up"
@@ -36,7 +36,7 @@
       "self_check": "can_explain"
     },
     "E04": {
-      "prediction": "unsure",
+      "prediction": null,
       "observations": {
         "x100": 11.53,
         "x120": 12,

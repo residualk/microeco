@@ -16,7 +16,6 @@ def assess(raw):
   if not validator.is_valid(d):return '확인 필요',['파일 형식 또는 버전']
   missing=[]
   for k,v in d['activities'].items():
-   if v['prediction'] is None:missing.append(k+' 예측')
    for name,x in v['observations'].items():
     if x is None:missing.append(k+' '+name)
     if isinstance(x,float) and not math.isfinite(x):raise ValueError('invalid number')
@@ -31,8 +30,8 @@ def tests():
  cases=[(a,'완료'),(b,'일부 완료'),(a[:-5],'확인 필요'),('{"x":1,"x":2}','확인 필요')]
  for key,val,out in [('reflection','  ','일부 완료'),('submission_code','','확인 필요'),('schema_version','1.0','확인 필요'),('workbook_version','2.0.0','확인 필요')]:
   d=json.loads(a);d[key]=val;cases.append((json.dumps(d),out))
- for key,val in [('prediction',None),('reviewed_after_record',False),('self_check',None)]:
-  d=json.loads(a);d['activities']['E01'][key]=val;cases.append((json.dumps(d),'일부 완료'))
+ for key,val in [('prediction','unsure'),('reviewed_after_record',False),('self_check',None)]:
+  d=json.loads(a);d['activities']['E01'][key]=val;cases.append((json.dumps(d),'완료' if key=='prediction' else '일부 완료'))
  for x,out in [(0,'완료'),(-1,'완료'),(None,'일부 완료'),(float('nan'),'확인 필요'),('','확인 필요')]:
   d=json.loads(a);d['activities']['E04']['observations']['ex120']=x;cases.append((json.dumps(d),out))
  for raw,out in cases:assert assess(raw)[0]==out

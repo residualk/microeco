@@ -2,7 +2,7 @@
   "course": "microeco",
   "lab": "engel-curve",
   "assignment": "DEMO-ENGEL",
-  "workbook_version": "2.1.0",
+  "workbook_version": "2.2.0",
   "codes": {
     "unsure": "잘 모르겠다",
     "up": "증가",
@@ -32,49 +32,41 @@
         "y60",
         "x120",
         "y120"
-      ]
+      ],
+      "inquiry": "가격이 그대로인 채 소득이 60에서 120으로 늘면 예산선과 최적 소비점은 어떻게 이동할까요?",
+      "prediction_optional": true
     },
     "E02": {
-      "question": "소득 120에서 어느 재화의 소득탄력성이 더 클까요?",
-      "choices": [
-        "x",
-        "y",
-        "equal",
-        "unsure"
-      ],
+      "question": null,
+      "choices": [],
       "required_observations": [
         "ex120",
         "ey120"
-      ]
+      ],
+      "inquiry": "두 가격이 각각 2로 같고 소득이 60에서 120으로 늘 때, 이 소비자도 두 재화를 모두 두 배씩 살까요?",
+      "prediction_optional": true
     },
     "E03": {
-      "question": "소득이 늘면 X 소비량은 어떻게 될까요?",
-      "choices": [
-        "up",
-        "down",
-        "flat",
-        "unsure"
-      ],
+      "question": null,
+      "choices": [],
       "required_observations": [
         "x_direction",
         "y_direction"
-      ]
+      ],
+      "inquiry": "두 가격을 각각 2로 고정하고 소득만 60에서 120으로 늘립니다. 소득이 늘면 모든 재화의 소비량이 반드시 늘어날까요?",
+      "prediction_optional": true
     },
     "E04": {
-      "question": "소득 100에서 140 사이에 X 소비량은 어떻게 움직일까요?",
-      "choices": [
-        "up",
-        "down",
-        "turn",
-        "flat",
-        "unsure"
-      ],
+      "question": null,
+      "choices": [],
       "required_observations": [
         "x100",
         "x120",
         "x140",
         "ex120"
-      ]
+      ],
+      "inquiry": "한 소비자의 선호를 그대로 유지해도 소득 수준에 따라 같은 X재가 정상재가 되기도 하고 열등재가 되기도 할까요?",
+      "prediction_optional": true
     }
   }
 }

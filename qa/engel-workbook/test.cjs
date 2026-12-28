@@ -13,14 +13,14 @@ const goto=f=>url.pathToFileURL(f).href;
  await p.goto(goto(fs.existsSync(book)?book:path.join(root,'engel-curve-workbook.html')));
  const read=s=>p.innerText(s), click=s=>p.click(s), fill=(s,x)=>p.fill(s,x);
  assert.equal(await p.locator('input:checked').count(),0);
- assert.equal(await p.locator('#missing a').count(),25);
+ assert.equal(await p.locator('#missing a').count(),21);
  assert.deepEqual(await p.evaluate(()=>spec),require('./activity-spec.json'));
  assert.deepEqual(await p.evaluate(()=>schema),require('./activity.schema.json'));
  for(const id of ['E01','E02','E03','E04']){
  const steps=await p.locator('#'+id+' h3').allTextContents();
  assert.deepEqual(steps.map(x=>x.trim()[0]),['1','2','3','4','5']);
  assert.equal(await p.locator('#'+id+' .checklist input').count(),3);
- assert.match(steps[0],/초기 상태/);
+ assert.match(steps[0],/초기 상태/);assert.match(steps[1],/탐구 질문/);assert.equal(await p.locator('[name='+id+'p]').count(),id==='E01'?3:0);
  }
  assert(await p.evaluate(()=>document.querySelector('#E01x60').compareDocumentPosition(document.querySelector('[name=E01p]'))&Node.DOCUMENT_POSITION_FOLLOWING));
  assert(await p.evaluate(()=>document.querySelector('[name=E01p]').compareDocumentPosition(document.querySelector('#E01x120'))&Node.DOCUMENT_POSITION_FOLLOWING));
@@ -59,7 +59,7 @@ const goto=f=>url.pathToFileURL(f).href;
  await fill('#E04x140','11.424');assert.match(await read('#E04tip'),/일치/);
  await fill('#reflection','  ');assert.match(await read('#status'),/^일부/);
  const raw=JSON.stringify(require('./example-complete.json'));
- for(const s of [raw.slice(0,-1),raw.replace('2.0','1.0'),raw.replace('2.1.0','2.0.0'),raw.replace('{','{"schema_version":"2.0",'),raw.replace('12.42','1e999')]){
+ for(const s of [raw.slice(0,-1),raw.replace('2.0','1.0'),raw.replace('2.2.0','2.1.0'),raw.replace('{','{"schema_version":"2.0",'),raw.replace('12.42','1e999')]){
  await p.evaluate(s=>restore(s),s);assert.match(await read('#message'),/확인 필요/);assert.equal(await p.inputValue('#reflection'),'  ');
  }
  await p.evaluate(s=>restore(s),raw.replace(/소득 120[^"]+/,'<img src=x>'));assert.equal(await p.locator('img').count(),0);
