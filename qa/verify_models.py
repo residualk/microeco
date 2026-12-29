@@ -985,6 +985,46 @@ def economy_convergence(page):
     assert abs(mrs-expected)<=.00051+expected*(.005/max(X-.005,.001)+.005/max(Y-.005,.001)),f"MRS {mrs}, exact midpoint {expected}"
     return {"initial_gap":initial,"final_gap":gap,"output":[X,Y],"MRT":mrt,"MRS":mrs,"exact_midpoint_MRS":expected}
 
+def utility_maximization(page):
+    # Independent budget-line enumeration, including both endpoints.
+    cases = [{"k":k,"p":p,"q":q,"m":m,"a":a,"b":b}
+             for k in range(6) for p,q in [(1,6),(4,2),(6,1)]
+             for m in (60,120,180)
+             for a in ((.2,.5,.8) if k<3 else (1,32,80) if k==5 else (1,2,5))
+             for b in ((1,5) if k in (3,4) else (1,))]
+    actual=page.evaluate("cs=>cs.map(c=>{const e=solve(c);return [e.x,e.y,utility(c,e.x,e.y)]})",cases)
+    for c,(x,y,u) in zip(cases,actual):
+        k,a,b,m,p,q=(c[j] for j in ("k","a","b","m","p","q"))
+        f=(lambda t,v:t**a*v**(1-a),lambda t,v:a*math.sqrt(t)+(1-a)*math.sqrt(v),
+           lambda t,v:1/(a/t+(1-a)/v) if t*v else 0,lambda t,v:a*t+b*v,
+           lambda t,v:min(a*t,b*v),lambda t,v:a*math.log1p(t)+v)[k]
+        assert min(x,y)>=0 and abs(p*x+q*y-m)<1e-7 and abs(f(x,y)-u)<1e-7,c
+        assert max(f(m*i/(2000*p),m*(2000-i)/(2000*q)) for i in range(2001))<=u+1e-7,c
+    tabs=page.locator("nav button")
+    tabs.nth(2).click()
+    for i,(x,y) in enumerate([(10,40),(10,40),(10,40),(11,38),(20,20),(20,20),(19,22),(15,30)]):
+        page.locator(".steps button").nth(i).click()
+        assert page.evaluate("[s.x,s.y]")==[x,y]
+        assert page.evaluate("Array.from(document.querySelectorAll('svg [stroke]')).every(el=>parseFloat(getComputedStyle(el).strokeWidth)<=2)")
+    tabs.nth(3).click()
+    page.click("#try")
+    page.fill("#xN","13")
+    page.press("#xN","Tab")
+    assert "21.213" not in page.inner_text("body") and page.evaluate("s.y")==34
+    page.click("#answer")
+    assert "21.213" in page.inner_text("#result")
+    page.click("#area")
+    page.fill("#yN","60")
+    page.press("#yN","Tab")
+    assert "구입 불가능" in page.inner_text("#result") and "21.213" not in page.inner_text("#result")
+    tabs.nth(4).click()
+    page.fill("#aN","2")
+    page.press("#aN","Tab")
+    assert "예산선 전체" in page.inner_text("#result")
+    page.click('[data-ui="reset"]')
+    assert page.evaluate("[tab,s.k,s.x,s.y]")==[0,0,10,40]
+    return len(cases)
+
 def phase4(browser):
     for file,production in [("edgeworth-exchange.html",False),("edgeworth-production.html",True)]:
         if not wanted(file): continue
@@ -1317,6 +1357,15 @@ try:
                 for level in [4,8,12]:
                     check(file,f"h={h}, level={level}",lambda mode=mode,h=h,A=A,level=level:surface_case(page,file,mode,h,A,level))
             check(file,"browser errors",lambda: assert_no_errors(errors))
+            page.close()
+        file="utility-maximization.html"
+        if wanted(file):
+            page=browser.new_page(viewport={"width":1366,"height":768})
+            errors=[]
+            page.on("pageerror",lambda e:errors.append(str(e)))
+            page.goto(URL+"/"+file)
+            check(file,"six models and exploration",lambda:utility_maximization(page))
+            check(file,"browser errors",lambda:assert_no_errors(errors))
             page.close()
         file="cv-ev.html"
         if wanted(file):

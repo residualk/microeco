@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>효용극대화와 소비자의 선택</title>
+<style>
+/* Interactive Lab UI v1.0 — standalone responsive starter */
+:root{color-scheme:light;--bg:#f2f5f5;--card:#fff;--ink:#153b45;--muted:#52666d;--line:#d2dcdc;--accent:#087d80;--secondary:#b76849;font:13px/1.45 system-ui,"Malgun Gothic",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink)}button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.lab-header{background:#153b45;color:white;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;flex-wrap:wrap}.lab-header h1{font-size:19px;margin:0}.lab-actions{display:flex;gap:6px;flex-wrap:wrap}.lab-actions button{background:#28515a;color:#fff;border:1px solid #78969d;border-radius:4px;padding:5px 9px}
+.lab{max-width:1600px;margin:auto;padding:8px 12px}.lab-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:8px}.lab-kpis>div,.lab-panel{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px;min-width:0}.lab-kpis output{display:block;font-size:21px;font-weight:700;color:var(--accent)}.lab-grid{display:grid;grid-template-columns:240px minmax(0,1fr) 280px;gap:8px;align-items:start}.lab-panel h2{font-size:15px;margin:0 0 8px}.lab-panel p{margin:5px 0}.lab-input{display:grid;grid-template-columns:minmax(0,1fr) 72px;gap:5px;align-items:center;margin-bottom:9px}.lab-input label{grid-column:1/-1}.lab-input input{width:100%;min-width:0;accent-color:var(--accent)}.lab-panel svg,.lab-panel canvas{display:block;max-width:100%;height:auto;margin:auto}.lab-chart svg{width:100%;max-height:calc(100vh - 195px);min-height:150px}.lab-chart-pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}.lab-panel table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}.lab-panel td,.lab-panel th{padding:4px;border-bottom:1px solid var(--line);text-align:right}.lab-panel td:first-child,.lab-panel th:first-child{text-align:left}.lab-note{color:var(--muted);font-size:12px}.lab-details{margin-top:8px}.lab-large{font-size:15px}.lab-large .lab-panel h2{font-size:17px}
+@media(min-width:1000px){html:not(.embed):not(.detail) .lab-panel{max-height:calc(100dvh - 145px);overflow:auto}html:not(.detail) .lab-details:not([open]){display:block}}
+html.detail .lab-grid{grid-template-columns:240px minmax(0,1fr)}html.detail .lab-results{grid-column:2}html.detail .lab-chart svg{max-height:none}
+@media(max-width:999px){.lab-grid,html.detail .lab-grid{grid-template-columns:minmax(0,1fr)}html.detail .lab-results{grid-column:auto}.lab-chart svg{max-height:420px}.lab-panel{max-height:none;overflow:visible}}
+@media(max-width:599px){.lab-chart-pair{grid-template-columns:1fr}.lab-header h1{font-size:16px}.lab{padding:6px}.lab-input{grid-template-columns:minmax(0,1fr) 80px}}
+html.embed .lab-panel{max-height:none;overflow:visible}html.embed .lab-chart svg{max-height:440px}
+@media print{.lab-actions,.lab-controls{display:none}.lab-grid,html.detail .lab-grid{display:block}.lab-panel{break-inside:avoid;max-height:none!important;overflow:visible!important}}
+
+/* Embedded tablet: preserve readable charts and controls without stacking all panels. */
+@media screen and (min-width:680px) and (max-width:999px){
+  html.embed .lab-header{padding:6px 10px}
+  html.embed .lab-header h1{font-size:17px}
+  html.embed .lab{padding:8px 10px}
+  html.embed:not(.detail) .lab-grid{grid-template-columns:220px minmax(0,1fr)}
+  html.embed:not(.detail) .lab-results{grid-column:1/-1}
+  html.embed:not(.detail) .lab-chart svg{max-height:385px}
+  html.embed.detail .lab-grid{grid-template-columns:minmax(0,1fr)}
+  html.embed.detail .lab-chart svg{max-height:none}
+}
+
+body{word-break:keep-all;overflow-wrap:anywhere}
+button,select,input[type=number]{border:1px solid #b9cccf;color:inherit;background:white;border-radius:5px;padding:5px 7px}
+button:hover{border-color:var(--accent)}button:disabled{opacity:.45;cursor:default}
+button[aria-pressed=true],.primary{background:#086e71;color:white;border-color:#086e71}
+nav,.row{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}
+nav button{flex:1 1 auto;padding:8px;font-weight:650}
+.lab-grid{grid-template-columns:238px minmax(0,1fr) 295px}
+.lab-panel{padding:12px}select,.wide{width:100%;margin:5px 0 9px}
+.lab-input{margin:6px 0;gap:2px 8px}.lab-input label{display:flex;justify-content:space-between}
+small,.sub{color:var(--muted);font-size:.93em}
+.box,.eq{background:#edf7f6;padding:10px;border-radius:6px;margin:8px 0;line-height:1.65}
+.eq{font-size:1.1em;background:#f2f4fa;color:#383d70;font-variant-numeric:tabular-nums}
+strong,.green{color:#007471}.purple{color:#7243b8}.orange{color:#a14c12}
+.steps{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:10px}.steps button{text-align:left}
+#plot{width:100%;height:clamp(325px,calc(100dvh - 308px),575px);touch-action:pan-y}
+#plot[data-active=true]{cursor:crosshair}
+#plot *{vector-effect:non-scaling-stroke}
+#legend{display:flex;gap:5px 14px;flex-wrap:wrap;font-size:.95em}
+i{display:inline-block;vertical-align:middle;width:21px;margin-right:5px;border-top:1.6px solid}
+#stats{display:flex;flex-wrap:wrap;gap:5px 18px;font-variant-numeric:tabular-nums;background:#f4f7f8;border-radius:5px;padding:8px;margin:6px 0}
+#stats b{font-size:1.15em}#result{line-height:1.56}
+summary{cursor:pointer;font-weight:600}#hint{margin:7px 0 0}
+[hidden]{display:none!important}
+@media(min-width:1000px){html:not(.detail) .lab-panel{max-height:calc(100dvh - 190px)}}
+@media(max-width:999px){.lab-grid{grid-template-columns:210px minmax(0,1fr)}.lab-results{grid-column:1/-1}.lab-panel{padding:9px}#plot{height:350px}nav button{padding:6px} }
+html.embed #plot{height:345px}
+@media(min-width:680px) and (max-width:999px){
+html.embed:not(.detail) #result{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 16px;align-items:center}
+html.embed:not(.detail) #result>*{margin:0}
+html.embed:not(.detail) .lab-input{margin:3px 0}
+html.embed:not(.detail) .lab-panel{padding:7px}
+html.embed:not(.detail) nav button{padding:4px}
+}html.embed .lab-panel{max-height:none}
+@media(max-width:679px){.lab-grid{grid-template-columns:1fr}nav{display:grid;grid-template-columns:1fr 1fr}nav button:last-child{grid-column:1/-1}
+.lab-input{grid-template-columns:90px minmax(0,1fr) 75px}.lab-input label{grid-column:auto;display:block}.lab-input small{display:block;font-size:11px}#plot,html.embed #plot{height:300px}}
+</style></head>
+<body><header class="lab-header"><h1>효용극대화와 소비자의 선택</h1><div class="lab-actions"><button data-ui="detail" aria-pressed="false">상세 보기</button><button data-ui="large" aria-pressed="false">큰 글자</button><button data-ui="reset">초기화</button><button data-ui="full">전체 화면</button></div></header><main class="lab">
+<nav aria-label="학습 주제"></nav>
+<div class="lab-grid">
+<section class="lab-panel lab-controls"><h2 id="left">실험 조건</h2>
+<div id="params"><label for="model">효용함수</label><select id="model"></select><div id="inputs"></div></div>
+<div id="sequence"><div class="steps"></div><div class="row"><button id="prev">이전</button><button class="primary" id="next">다음 단계 →</button></div>
+<div class="box">고정 사례 · U = √(XY)<br>4X + 2Y = 120<br>A (10, 40)　 B (20, 20)</div></div>
+<button class="wide primary" id="try"></button>
+<div id="pick"><div id="modes" class="row"><button id="area">예산집합 전체</button><button id="line">예산선 위</button></div>
+<div id="bundle"></div><div id="move" class="row"><button id="minus">X −1</button><button id="plus">X +1</button></div></div>
+<label id="tlabel"><input type="checkbox" id="tangent"> 접선과 한계대체율 표시</label>
+<button id="answer" class="wide primary">정답 확인</button>
+</section>
+<section class="lab-panel lab-chart"><h2 id="question"></h2><div id="legend"></div>
+<svg id="plot" role="img" aria-label="X재와 Y재 소비량 그래프"></svg>
+<div id="stats"></div><p class="sub" id="hint"></p></section>
+<section class="lab-panel lab-results"><h2>관찰과 해석</h2><div id="result" aria-live="polite"></div></section>
+</div>
+<details class="lab-details lab-panel"><summary>계산 근거와 읽는 법</summary><div id="notes"></div></details>
+</main>
+<script>/* UI only; model is supplied by the individual page. */
+(()=>{const root=document.documentElement,bar=document.querySelector('.lab-actions');let last=0;
+if(parent!==window)root.classList.add('embed');
+function report(force=false){if(parent===window)return;const h=Math.ceil(document.body.getBoundingClientRect().height);if(force||Math.abs(h-last)>2){last=h;parent.postMessage({type:'econviz-height',h},'*');}}
+bar?.addEventListener('click',e=>{const b=e.target.closest('button[data-ui]');if(!b)return;switch(b.dataset.ui){case 'detail':{const on=root.classList.toggle('detail');b.textContent=on?'한 화면 보기':'상세 보기';b.setAttribute('aria-pressed',String(on));document.querySelectorAll('.lab-details').forEach(d=>{if(on){d.dataset.wasOpen=String(d.open);d.open=true;}else{d.open=d.dataset.wasOpen==='true';delete d.dataset.wasOpen;}});break;}case 'large':{const on=root.classList.toggle('lab-large');b.setAttribute('aria-pressed',String(on));break;}case 'reset':document.dispatchEvent(new Event('lab-reset'));break;case 'full':if(document.fullscreenElement)document.exitFullscreen?.();else root.requestFullscreen?.().catch(()=>{});break;}requestAnimationFrame(()=>report());});
+if(window.ResizeObserver)new ResizeObserver(()=>report()).observe(document.body);
+window.addEventListener('resize',()=>report());window.addEventListener('message',e=>{if(e.source===parent&&e.data?.type==='econviz-ping')report(true);});document.fonts?.ready.then(()=>report());report(true);
+window.bindLabNumber=(range,number,render)=>{const a=document.getElementById(range),b=document.getElementById(number);function sync(source){let v=Number(source.value);if(!Number.isFinite(v)||source.value===''){b.value=a.value;return;}v=Math.max(+a.min,Math.min(+a.max,v));a.value=String(v);b.value=a.value;render();}a.addEventListener('input',()=>sync(a));b.addEventListener('change',()=>sync(b));return ()=>sync(a);};
+})();</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),nav=document.querySelector('nav');
+const names=['콥·더글러스','제곱근 합','조화평균형','완전대체재','완전보완재','준선형'];
+const forms=['X<sup>α</sup> Y<sup>1−α</sup>','α√X + (1−α)√Y','XY / [αY + (1−α)X]','aX + bY','min(aX, bY)','a ln(1+X) + Y'];
+const meanings=[
+ 'α는 소득 중 X재에 쓰는 비중입니다. 두 재화를 함께 소비해야 양의 효용을 얻습니다.',
+ '각 재화의 한계효용이 체감합니다. α가 커지면 X재의 한계효용에 더 큰 가중치가 붙습니다. 같은 가격비 변화에 콥·더글러스보다 소비 비율이 크게 반응합니다.',
+ '한 재화가 부족하면 다른 재화로 대체하기 어렵습니다. α가 클수록 X의 부족이 효용을 더 크게 제약합니다.',
+ 'X 한 단위를 Y의 a/b 단위로 언제나 대체할 수 있습니다. a와 b는 각 재화의 한계효용입니다.',
+ 'aX와 bY 중 작은 값이 효용을 결정합니다. 이미 충분한 재화만 더 사도 효용은 그대로입니다. 필요한 비율은 Y/X = a/b입니다.',
+ 'Y의 한계효용은 1이고 X의 한계효용은 a에서 시작해 감소합니다. a가 클수록 추가 X의 가치가 높습니다.'];
+const rules=['α/(1−α) · Y/X','α/(1−α) · √(Y/X)','α/(1−α) · (Y/X)²','a/b','aX < bY이면 ∞, aX > bY이면 0, 꺾인 점에서는 정의되지 않음','a/(1+X)'];
+const deriv=['MUₓ = αU/X, MUᵧ = (1−α)U/Y','MUₓ = α/(2√X), MUᵧ = (1−α)/(2√Y)','D = αY + (1−α)X, MUₓ = αY²/D², MUᵧ = (1−α)X²/D²','MUₓ = a, MUᵧ = b','X가 부족하면 (MUₓ, MUᵧ) = (a, 0), Y가 부족하면 (0, b)','MUₓ = a/(1+X), MUᵧ = 1'];
+const eps=1e-8,clamp=(v,l,h)=>Math.min(h,Math.max(l,v)),fmt=v=>v==null||Number.isNaN(v)?'미정의':v===Infinity?'∞':String(+v.toFixed(3));
+function utility({k,a,b},x,y){
+ switch(k){
+ case 0:return x**a*y**(1-a);
+ case 1:return a*Math.sqrt(x)+(1-a)*Math.sqrt(y);
+ case 2:return x*y/(a*y+(1-a)*x||1);
+ case 3:return a*x+b*y;
+ case 4:return Math.min(a*x,b*y);
+ case 5:return a*Math.log1p(x)+y;
+ }}
+function mrs({k,a,b},x,y){
+ if(k===3)return a/b;
+ if(k===4)return Math.abs(a*x-b*y)<eps?null:a*x<b*y?Infinity:0;
+ if(k===5)return a/(1+x);
+ return x+y===0?null:a/(1-a)*(y/x)**[1,.5,2][k];
+}
+function solve({k,a,b,m,p,q}){
+ const r=p/q,h=m/p;
+ let x,all=false;
+ if(k<3)x=m/(p+q*(r*(1-a)/a)**[1,2,.5][k]);
+ if(k===3){all=Math.abs(a/b-r)<eps;x=all?h/2:a/b>r?h:0}
+ if(k===4)x=m/(p+q*a/b);
+ if(k===5)x=clamp(a/r-1,0,h);
+ return {x,y:Math.max(0,(m-p*x)/q),all};
+}
+const topics=['① 선호와 효용','② 예산집합','③ 한계대체율과 조정','④ 효용극대화','⑤ 코너해와 특수 사례'];
+const steps=['⓪ 두 교점','① A의 접선','② 교환비율','③ X 증가','④ B의 접선','⑤ 교환비율','⑥ X 감소','⑦ 최적점'];
+const questions=['같은 만족을 주는 소비묶음은 어떻게 달라질까?','소득으로 구입할 수 있는 소비묶음은 어디까지일까?','X를 더 살까, 덜 살까?','예산 안에서 가장 높은 무차별곡선은 어디일까?','접점이 없을 때는 어떤 소비묶음을 선택할까?'];
+let s,tab,step,trial,reveal,line,drag,geo;
+const defaults=()=>({k:0,a:.5,b:1,m:120,p:4,q:2,x:10,y:40});
+const show=(id,on)=>$(id).hidden=!on,press=(el,on)=>el.setAttribute('aria-pressed',String(on));
+function jump(t){
+ tab=t;step=0;trial=false;reveal=false;line=t>=2;drag=false;
+ s=defaults();if(t===1)s.y=20;if(t===4){s.k=3;s.a=3}
+ $('tangent').checked=t===0||t>=3;
+ $('model').innerHTML=names.map((n,i)=>t===4&&i<3?'':'<option value="'+i+'">'+n+'</option>').join('');
+ $('model').value=s.k; render();
+}
+function buttons(node,arr,fn){arr.forEach((v,i)=>{let el=document.createElement('button');el.textContent=v;el.onclick=()=>fn(i);node.append(el)})}
+buttons(nav,topics,jump);
+const seq=document.querySelector('.steps');
+buttons(seq,steps,setStep);
+function setStep(i){step=i;s.x=i===7?15:i===3?11:i===6?19:i>=4?20:10;s.y=60-2*s.x;$('tangent').checked=i>0;render()}
+$('prev').onclick=()=>setStep(step-1);$('next').onclick=()=>setStep(step+1);
+$('model').onchange=()=>{s.k=+$('model').value;s.a=s.k<3?.5:s.k===5?32:s.k===3?3:1;s.b=1;change()};
+function change(){reveal=false;render()}
+$('try').onclick=()=>{trial=!trial;line=tab>=3;s.x=10;s.y=20;$('tangent').checked=!trial;change()};
+$('answer').onclick=()=>{reveal=!reveal;render()};
+$('tangent').onchange=render;
+$('area').onclick=()=>{line=false;change()};$('line').onclick=()=>{line=true;change()};
+$('minus').onclick=()=>{s.x--;change()};$('plus').onclick=()=>{s.x++;change()};
+document.addEventListener('lab-reset',()=>jump(0));
+function control(host,id,label,min,max,inc){
+ let el=$(id);
+ if(!el){
+ const d=document.createElement('div');d.className='lab-input';
+ d.innerHTML='<label for="'+id+'"></label><input type="range" id="'+id+'"><input type="number" id="'+id+'N">';
+ $(host).append(d);el=$(id);
+ const update=e=>{if(e.target.value!==''){el.value=e.target.value;s[id]=+el.value}change()};
+ el.onkeydown=e=>{if(inc==='any'&&['ArrowLeft','ArrowRight','ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();s[id]=clamp(s[id]+(['ArrowLeft','ArrowDown'].includes(e.key)?-.1:.1),+el.min,+el.max);change()}};
+ el.oninput=update;$(id+'N').onchange=update;
+ }
+ el.parentElement.hidden=false;
+ el.previousSibling.innerHTML=label+' <small>'+fmt(min)+' – '+fmt(max)+'</small>';
+ for(const f of [el,$(id+'N')]){Object.assign(f,{min,max,step:inc,value:+s[id].toFixed(6)});f.setAttribute('aria-label',label+(f===el?'':' 직접 입력'))}
+}
+
+const purple='#7145b6',teal='#007774',ink='#254959',orange='#b45719',gray='#81949d';
+function plot({k,a,b,x,y,p,q,m},e,active,answer,tangent,X,Y){
+ const svg=$('plot'),w=svg.clientWidth,h=svg.clientHeight,L=38,R=w-22,T=24,B=h-33;
+ const px=v=>L+(R-L)*v/X,py=v=>B-(B-T)*v/Y,xy=(x,y)=>px(x)+','+py(y);
+ geo={L,R,T,B,X,Y};svg.dataset.active=active;
+ let out='<defs><clipPath id="frame"><rect x="'+L+'" y="'+T+'" width="'+(R-L)+'" height="'+(B-T)+'"/></clipPath></defs>',keys=[];
+ const key=(v,c,d)=>keys.push('<span><i style="border-color:'+c+';border-top-style:'+(d?'dashed':'solid')+'"></i>'+v+'</span>');
+ function path(points,c,width=1.35,dash='',fill='none'){
+ out+='<polyline points="'+points+'" stroke="'+c+'" stroke-width="'+width+'" stroke-dasharray="'+dash+'" fill="'+fill+'"/>'}
+ function seg(x,y,u,v,c,z,d){path(xy(x,y)+' '+xy(u,v),c,z,d)}
+ function label(u,v,t,c=ink,anchor='middle'){
+ out+='<text x="'+u+'" y="'+v+'" fill="'+c+'" text-anchor="'+anchor+'" font-size="'+(document.documentElement.classList.contains('lab-large')?15:13)+'">'+t+'</text>'}
+ function dot(u,v,t,c,offset=0){
+ out+='<circle cx="'+px(u)+'" cy="'+py(v)+'" r="4.4" fill="'+c+'" stroke="white" stroke-width="1.2"/>';
+ label(px(u)+(u>X*.88?-11:11),py(v)+(offset|| (v>Y*.9?18:-9)),t,c,u>X*.88?'end':'start')}
+ if(tab===1||active&&tab>2)path([xy(0,0),xy(0,m/q),xy(m/p,0)].join(' '),'none',0,'','#eaf6f4');
+ for(let i=0;i<=4;i++){
+ const u=X*i/4,v=Y*i/4;
+ seg(u,0,u,Y,i?'#dfe8ea':ink,i?.8:1.1);seg(0,v,X,v,i?'#dfe8ea':ink,i?.8:1.1);
+ label(px(u),B+17,fmt(u));if(i)label(L-7,py(v)+4,fmt(v),ink,'end')}
+ label(L,15,'Y재 (개)',ink,'start');label(R,B+32,'X재 (개)',ink,'end');
+ out+='<g clip-path="url(#frame)">';
+ function curve(u,c,d='',z=1.5){
+ if(k===4||(!u&&(k===0||k===2))){
+ const v=k===4?u/b:0,t=k===4?u/a:0;
+ path([xy(t,Y),xy(t,v),xy(X,v)].join(' '),c,z,d);return}
+ // Sample in both directions so steep branches remain smooth near the axes.
+ const pts=[];
+ for(let i=0;i<=600;i++){
+ let t=X*i/600,v;
+ if(k===0)v=t?(u/t**a)**(1/(1-a)):Infinity;
+ if(k===1)v=u>=a*Math.sqrt(t)?((u-a*Math.sqrt(t))/(1-a))**2:-1;
+ if(k===2)v=t>a*u?u*(1-a)*t/(t-a*u):Infinity;
+ if(k===3)v=(u-a*t)/b;
+ if(k===5)v=u-a*Math.log1p(t);
+ if(v>=0&&v<=Y)pts.push([t,v]);
+ v=Y*i/600;
+ if(k===0)t=v?(u/v**(1-a))**(1/a):Infinity;
+ if(k===1)t=u>=(1-a)*Math.sqrt(v)?((u-(1-a)*Math.sqrt(v))/a)**2:-1;
+ if(k===2)t=v>(1-a)*u?u*a*v/(v-(1-a)*u):Infinity;
+ if(k===3)t=(u-b*v)/a;
+ if(k===5)t=Math.expm1((u-v)/a);
+ if(t>=0&&t<=X)pts.push([t,v])
+ }
+ path(pts.sort((i,j)=>i[0]-j[0]).map(v=>xy(...v)).join(' '),c,z,d)}
+ if(tab>0){seg(0,m/q,m/p,0,ink,1.55);key('예산선',ink)}
+ const u=utility(s,x,y),r=mrs(s,x,y),C=p*x+q*y>m+eps&&tab?orange:purple;
+ if(!tab&&u>0){for(const v of [.65,1.35])curve(v*u,'#adbfcc','3 4',1);key('다른 효용 수준','#adbfcc',1)}
+ if(tab===2&&(step===3&&x===11||step===6&&x===19)){
+ const t=step===3?11:19;
+ seg(t,400/t,t,60-2*t,teal,1.9);
+ out+='<circle cx="'+px(t)+'" cy="'+py(400/t)+'" r="2.8" fill="'+teal+'"/>';
+ key('같은 효용과의 Y 차이',teal)
+ }
+ if(tab===2){curve(20,purple);key('U = 20',purple)}
+ else if(active){curve(u,C,'5 3');key('T의 무차별곡선',C,1)}
+ if(answer){
+ if(e.all){seg(0,m/q,m/p,0,teal,1.95,'7 3');key('최적해 전체',teal,1)}
+ else{curve(utility(s,e.x,e.y),teal);key('최적 무차별곡선',teal)}}
+ if(tab===2&&step!==0&&Math.abs(u-20)>eps&&!answer){curve(u,orange,'5 4');key('이동 후',orange,1)}
+ if(active||answer&&!e.all){
+ seg(x,0,x,y,gray,.95,'2 4');seg(0,y,x,y,gray,.95,'2 4')}
+ if(tangent&&r!=null&&k!==3&&k!==4){
+ if(Number.isFinite(r))seg(0,y+r*x,X,y-r*(X-x),orange,1.15,'7 4');
+ else seg(x,0,x,Y,orange,1.15,'7 4');
+ key('접선',orange,1)}
+ out+='</g>';
+ if(tab===2){
+ dot(10,40,'A',purple,-11);dot(20,20,'B',purple,18);
+ if(step>0&&step<7&&x!==10&&x!==20)dot(x,y,'T',orange,x<15?19:-12)}
+ if(active&&tab!==2&&!(answer&&!e.all&&Math.hypot(x-e.x,y-e.y)<eps))dot(x,y,'T',C);
+ if(answer&&!e.all)dot(e.x,e.y,active&&Math.hypot(x-e.x,y-e.y)<eps?'T = E':'E',teal,active&&y>e.y?18:-12);
+ svg.innerHTML=out;$('legend').innerHTML=keys.join('');
+}
+function point(ev){
+ if(!drag)return;
+ const {L,R,T,B,X,Y}=geo,rect=$('plot').getBoundingClientRect();
+ s.x=+clamp((ev.clientX-rect.left-L)*X/(R-L),0,X).toFixed(2);
+ if(!line)s.y=+clamp((B-ev.clientY+rect.top)*Y/(B-T),0,Y).toFixed(2);
+ change()
+}
+$('plot').onpointerdown=ev=>{
+ if($('plot').dataset.active!=='true')return;
+ $('plot').setPointerCapture(ev.pointerId);drag=true;point(ev)};
+$('plot').onpointermove=point;
+$('plot').onlostpointercapture=()=>drag=false;
+function triangle(x,dx){
+ const y=60-2*x,r=y/x,v=400/(x+dx),market=y-2*dx;
+ 
+ // Mirrored axes for the reverse trade at B.
+ const a=dx>0?23:225,b=dx>0?172:75,top=dx>0?24:110,dy=t=>top+dx*21*t;
+ const poly=(t,c,d)=>'<polyline points="'+a+','+top+' '+b+','+top+' '+b+','+dy(t)+' '+a+','+top+'" fill="none" stroke="'+c+'" stroke-width="1.35" stroke-dasharray="'+d+'"/>';
+ return '<svg viewBox="0 0 256 135" width="256" aria-label="선택점 근처의 접선과 예산선 확대">'+poly(r,orange,'5 3')+poly(2,ink,'')+
+ '<text x="100" y="'+(dx>0?16:128)+'">ΔX = '+(dx>0?'+1':'−1')+'</text>'+
+ [r,2].map((t,i)=>'<text x="'+(dx>0?181:1)+'" y="'+(dy(t)+4)+'" fill="'+(i?ink:orange)+'">'+(i?'시장 ':'접선 ')+fmt(-dx*t)+'</text>').join('')+'</svg>'+
+ '<small>한계 교환비율을 1단위 폭으로 확대한 그림</small>'+
+ '<div class="box">실제로 X를 '+(x+dx)+'개로 바꾸면<br>같은 효용에 필요한 Y = '+fmt(v)+'<br>시장에서 가능한 Y = '+market+'<br><strong>Y가 '+fmt(market-v)+'개 더 있어 효용이 증가합니다.</strong></div>'
+}
+
+function lesson(){
+ if(!step)return '<div class="eq">U = √(XY) = 20</div>A와 B는 소득을 모두 쓰며 같은 효용을 줍니다. 두 점에서 예산선은 같은 기울기인데 무차별곡선은 어떨까요?';
+ if(step===7)return '<div class="eq">E (15, 30) · U ≈ 21.213<br>MRS = 30/15 = 2 = Pₓ/Pᵧ</div>두 기울기가 −2로 같습니다. 여기서 어느 방향으로 옮겨도 효용이 감소합니다.';
+ const A=step<4,t=A?10:20;
+ return (s.x!==(step===3?11:step===6?19:t)?'<div class="box">직접 이동한 T와 아래 기준 사례를 비교하세요. 해당 단계 버튼으로 복원합니다.</div>':'')+'<b>'+(A?'A (10, 40)':'B (20, 20)')+'에서의 판단</b><div class="eq">MRS = MUₓ/MUᵧ = Y/X = '+(A?'4':'1')+'<br>Pₓ/Pᵧ = 4/2 = 2</div>'+
+ (A?'X를 조금 더 얻기 위해 포기할 의사가 있는 Y는 X 한 단위당 4개입니다. 시장에서는 2개만 내면 되므로 X를 늘리면 유리합니다.':'X를 조금 줄일 때 같은 효용을 유지하려면 X 한 단위당 Y 1개가 필요합니다. 시장에서는 2개를 받으므로 X를 줄이면 유리합니다.')+
+ (step===1||step===4?'<div class="box">접선 기울기 = −MRS<br>예산선 기울기 = −Pₓ/Pᵧ</div>':triangle(t,A?1:-1))+
+ (step%3===0?'<b>현재 효용 '+fmt(utility(s,s.x,s.y))+' · 최초 20과 비교</b>':'')
+}
+function explain(e){
+ const {k,a,b,p,q,m}=s;
+ if(e.all)return 'X와 Y의 한 원당 한계효용이 같습니다. 예산선 전체가 최적해입니다.';
+ const type=e.x<eps?'Y재만 구입하는 코너해':e.y<eps?'X재만 구입하는 코너해':k===4?'꺾인 점에서의 내부해':'내부 접점';
+ return '<strong>'+type+'</strong><p>'+[
+ 'X에 소득의 α만큼 씁니다. X* = αM/Pₓ입니다.',
+ 'MRS = Pₓ/Pᵧ에서 Y/X = [(Pₓ/Pᵧ)(1−α)/α]²입니다.',
+ 'MRS = Pₓ/Pᵧ에서 Y/X = √[(Pₓ/Pᵧ)(1−α)/α]입니다.',
+ 'a/Pₓ = '+fmt(a/p)+', b/Pᵧ = '+fmt(b/q)+'. 한 원당 한계효용이 높은 재화에 모두 씁니다.',
+ 'aX = bY와 예산선을 함께 만족합니다. 이 점에서 단일 접선은 없습니다.',
+ '접점 후보 X = aPᵧ/Pₓ − 1 = '+fmt(a*q/p-1)+'. 이를 0과 '+fmt(m/p)+' 사이로 제한합니다.'
+ ][k]+'</p>'
+}
+function feedback(e,r){
+ const {x,y,m,p,q,k,a,b}=s,rem=m-p*x-q*y;
+ if(rem < -eps)return '소득이 부족해 이 소비묶음은 선택할 수 없습니다.';
+ if(rem>eps)return '남은 소득으로 두 재화의 소비를 모두 조금씩 늘릴 수 있습니다.';
+ if(e.all||Math.abs(x-e.x)<eps)return '이 소비묶음은 최적입니다.';
+ if(k===4)return (a*x<b*y?'X':'Y')+'가 부족합니다. 두 재화의 유효 수량 aX와 bY를 맞춰 보세요.';
+ return 'MRS '+fmt(r)+(r>p/q?' > ':' < ')+fmt(p/q)+'이므로 X를 조금 '+(r>p/q?'늘리면':'줄이면')+' 효용이 올라갑니다.'
+}
+function render(){
+ const {k,a,b,m,p,q}=s,e=solve(s),third=tab===2,active=tab<2||trial||third&&step>0&&step<7;
+ const answer=third?step===7:tab>=3&&(!trial||reveal);
+ const X=!tab?40:Math.ceil(m/p/9)*10,Y=!tab?80:Math.ceil(m/q/9)*10;
+ s.x=clamp(s.x,0,line?m/p:X);
+ s.y=line?Math.max(0,(m-p*s.x)/q):clamp(s.y,0,Y);
+ const {x,y}=active||third&&!step?s:e,u=utility(s,x,y),r=mrs(s,x,y),rem=m-p*x-q*y;
+ const tan=$('tangent').checked&&(!third||step>0)&&!(answer&&e.all&&!trial);
+ [...nav.children].forEach((n,i)=>press(n,i===tab));[...seq.children].forEach((n,i)=>press(n,i===step));
+ $('left').textContent=third?'강의 단계':'실험 조건';
+ $('question').textContent=questions[tab];
+ show('params',!third);show('sequence',third);$('prev').disabled=!step;$('next').disabled=step===7;
+ show('try',tab>=3);$('try').textContent=trial?'강의용 보기':'직접 찾아보기';
+ show('answer',trial);$('answer').textContent=reveal?'다시 탐색':'정답 확인';
+ show('tlabel',!third);show('pick',active);show('modes',tab===1||trial);
+ press($('area'),!line);press($('line'),line);
+ for(const el of document.querySelectorAll('.lab-input')){
+ const key=el.querySelector('input').id;
+ el.hidden=key==='b'?k<3||k===5:key==='y'?line:['m','p','q'].includes(key)?!tab:false;
+ }
+ if(!third){
+ if(k<3)control('inputs','a','가중치 α',.2,.8,.05);
+ else{control('inputs','a','계수 a',1,k===5?80:5,1);if(k<5)control('inputs','b','계수 b',1,5,1)}
+ if(tab){control('inputs','m','소득 M',60,180,10);control('inputs','p','X재 가격 Pₓ',1,6,1);control('inputs','q','Y재 가격 Pᵧ',1,6,1)}
+ }
+ if(active){
+ control('bundle','x','X 소비량',0,line?m/p:X,'any');
+ if(!line)control('bundle','y','Y 소비량',0,Y,'any');
+ show('move',line);$('minus').disabled=x<1-eps;$('plus').disabled=x+1>m/p+eps;
+ }
+ const price='Pₓ/Pᵧ = '+fmt(p/q);
+ const ratio='MRS = '+fmt(r);
+ const stat=(l,v)=>'<span>'+l+' <b>'+v+'</b></span>';
+ $('stats').innerHTML=(answer&&e.all&&!active?stat('최적해','예산선 전체'):third&&!step?stat('A · B','같은 효용'):stat(third&&step!==7&&x===10?'A':third&&step!==7&&x===20?'B':active?'T':'E','('+fmt(x)+', '+fmt(y)+')'))+stat('효용',fmt(u))+
+ (tab?stat('지출',fmt(p*x+q*y))+stat(rem<-eps?'부족':'잔액',fmt(Math.abs(rem))):'')+
+ (tan?stat('MRS',fmt(r)):'');
+ $('hint').textContent=(tab?p+'X + '+q+'Y = '+m+'　·　'+price+'　':'')+
+ (active?(line?'그래프에서 X 위치를 누르면 예산선 위로 이동합니다.':'그래프를 누르거나 소비량을 직접 입력하세요.'+(tab?' 옅은 청록색은 소비 가능 영역입니다.':'')):'');
+ let html='<b>'+names[k]+'</b><div class="eq">U = '+forms[k]+'</div>';
+ if(!tab)html+=meanings[k]+'<p>'+deriv[k]+'</p>'+(x*y>0&&r!=null?'<div class="box">MUₓ = '+fmt([a*u/x,a/(2*Math.sqrt(x)),a*(u/x)**2,a,a*x<b*y?a:0,a/(1+x)][k])+'　MUᵧ = '+fmt([(1-a)*u/y,(1-a)/(2*Math.sqrt(y)),(1-a)*(u/y)**2,b,a*x>b*y?b:0,1][k])+'</div>':'');
+ if(tab===1||trial)html+='<div class="box">'+(rem<-eps?'<b class="orange">구입 불가능</b> · 소득이 '+fmt(-rem)+'만큼 부족합니다.':rem>eps?'구입 가능 · 소득이 '+fmt(rem)+'만큼 남습니다.':'예산선 위 · 소득을 모두 사용합니다.')+'</div>';
+ if(tan&&(k===3||k===4))html+='<p>'+(k===3?'접선은 직선인 무차별곡선과 겹칩니다.':r===null?'꺾인 점에는 하나의 접선이 없습니다.':'접선 방향은 해당 무차별곡선의 직선 구간과 같습니다.')+'</p>';
+ if(tan)html+='<div class="eq">MRS<sub>XY</sub> = MUₓ/MUᵧ<br>'+rules[k]+'<br>'+ratio+(tab?'　·　'+price:'')+'</div>';
+ if(answer&&!third){
+ const row=(l,t)=>'<tr><td>'+l+'</td><td>'+fmt(t.x)+'</td><td>'+fmt(t.y)+'</td><td>'+fmt(utility(s,t.x,t.y))+'</td></tr>';
+ html+='<table><tr><th>선택</th><th>X</th><th>Y</th><th>효용</th></tr>'+(trial?row('T',s):'')+row(e.all?'예시': 'E',e)+'</table><div class="box">'+explain(e)+'</div>'+(trial?feedback(e,r):meanings[k])
+ }
+ if(trial&&!reveal)html+='소비량을 바꾸며 효용을 비교하세요. 정답 확인 후에도 선택점은 유지됩니다.';
+ if(tab===1)html+='X를 1개 더 살 때 Y를 '+fmt(p/q)+'개 포기해야 같은 금액을 지출합니다.';
+ $('result').innerHTML=third?lesson():html;
+ $('notes').innerHTML='<p>'+meanings[k]+' 효용 수치는 같은 선호와 같은 함수 안에서 비교합니다.</p><p>'+deriv[k]+'. 양의 소비량에서 미분할 수 있을 때 MRS<sub>XY</sub> = −dY/dX |<sub>U 일정</sub> = MUₓ/MUᵧ. '+rules[k]+'을 사용합니다. 축 위의 0과 ∞는 한쪽 극한 또는 수평·수직 방향을 뜻합니다.</p>'+
+ '<p>예산선을 따라 X를 조금 늘릴 때 dU/dX = MUₓ − MUᵧ(Pₓ/Pᵧ)입니다. MUᵧ가 양수이면 MRS가 상대가격보다 클 때 X를 늘리고, 작을 때 X를 줄이면 효용이 증가합니다. 실제 한 단위 이동은 접선의 근사와 다를 수 있습니다.</p><p>금액은 같은 화폐 단위, 수량은 개입니다. 표시는 소수 셋째 자리까지 반올림하며 계산에는 원래 값을 씁니다.</p>';
+ plot({...s,x,y},e,active,answer,tan,X,Y);
+}
+jump(0);
+new ResizeObserver(()=>{if($('plot'))render()}).observe($('plot'));
+document.querySelector('.lab-actions').addEventListener('click',()=>requestAnimationFrame(render));
+</script></body></html>
