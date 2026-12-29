@@ -33,7 +33,7 @@ nav{margin-bottom:8px}
 .lab-controls label{display:flex;align-items:center;justify-content:space-between;margin-top:12px}
 input[type=number]{width:68px;border:1px solid #91abad;border-radius:4px;padding:4px}
 input[type=range]{width:100%;accent-color:#087d80}
-hr{border:0;border-top:1px solid var(--line);margin:13px 0}
+hr{border:0;border-top:1px solid var(--line);margin:13px 0}.price-separator{margin:8px 0}
 .hint,.focus{background:#e9f6f4;padding:10px;border-radius:5px;margin:10px 0}
 .focus{border-left:4px solid #5935d5;background:#f1eeff;color:#4426ab}
 .focus strong{display:block;font-size:1.5rem}
@@ -59,11 +59,11 @@ summary{cursor:pointer;color:#076e71;font-weight:700}
 <nav aria-label="실험 단계"><button>1. 가격 변화</button><button>2. 보상변화 CV</button><button>3. 대등변화 EV</button><button>4. 금액 비교</button></nav>
 <div class="lab-grid">
 <section class="lab-panel lab-controls"><h2>실험 조건</h2>
-<div class="pair"><button id="fall">하락 4 → 2</button><button id="rise">상승 2 → 4</button></div>
+<div class="pair"><button id="fall">X재 하락 4 → 2</button><button id="rise">X재 상승 2 → 4</button></div>
 <div id="inputs"></div>
-<div class="pair"><button id="reverse">두 가격 맞바꾸기</button></div>
-<hr><b>U = √(XY)　·　Pᵧ = 2</b>
-<p class="lab-note">X와 Y는 개, 소득은 화폐 단위, 가격은 개당 화폐 단위입니다.</p>
+<div class="pair"><button id="reverse">X재 가격 맞바꾸기</button></div>
+<hr class="price-separator"><b id="fixed-y-price">Y재 가격 Pᵧ = 2 (고정)</b>
+<p class="lab-note">효용함수 U = √(XY)<br>X와 Y는 개, 소득은 화폐 단위, 가격은 개당 화폐 단위입니다.</p>
 <div id="practice-controls" hidden><b>직접 찾아보기</b><label for="trialN">조정 소득 <input id="trialN" type="number" step="0.1"></label><input id="trial" type="range" step="0.1" aria-label="조정 소득"><small id="trial-bounds"></small><button id="trial-reset" type="button">조정 소득 되돌리기</button><p class="lab-note">기준 가격은 고정됩니다. 소득만 바꿔 예산선을 평행 이동하세요.</p></div>
 </section>
 <section class="lab-panel lab-chart"><h2 id="title"></h2>
@@ -89,7 +89,7 @@ window.bindLabNumber=(range,number,render)=>{const a=document.getElementById(ran
 const $=id=>document.getElementById(id), fmt=v=>String(+v.toFixed(2))
 const tabs=[...document.querySelectorAll('nav button')]
 let stage=0, reveal=false, practice=false, trial=null, trialKey=""
-const specs=[['p','최초 가격',1,4,4],['q','변경 가격',1,4,2],['m','소득 M',60,180,120]]
+const specs=[['p','X재 최초 가격',2,4,4],['q','X재 변경 가격',2,4,2],['m','소득 M',90,150,120]]
 for(const [id,name,min,max,val] of specs){
  const opts=' min="'+min+'" max="'+max+'" step="'+(id==='m'?10:0.5)+'" value="'+val+'"'
  $('inputs').insertAdjacentHTML('beforeend','<label for="'+id+'N">'+name+' ('+min+'~'+max+')<input type="number" id="'+id+'N"'+opts+'></label><input type="range" aria-label="'+name+'" id="'+id+'"'+opts+'>')
@@ -120,15 +120,20 @@ function draw({A,B,C,D,cv,ev}){
  txt(20,H-18,'0',ink,'start');line(20,H-43,W-30,H-43);txt(W-30,H-18,fmt(Math.max(cv,ev)),ink,'end')
  $('legend').textContent='두 막대는 같은 화폐 단위를 사용합니다.'
  }else{
- const left=55,bot=H-36,right=W-22,top=30
- const xmax=Math.max(A.w/A.r,B.w/B.r), ymax=practice?Math.ceil(Math.max(A.w,D.w,C.w)*.55/10)*10:Math.max(A.w,D.w,C.w)/2
+ const left=76,bot=H-36,right=W-22,top=30
+ // Hold both scales constant across conditions, stages and exploration.
+ const xmax=80,ymax=120
  const X=x=>left+x/xmax*(right-left),Y=y=>bot-y/ymax*(bot-top)
- for(let i=1;i<=4;i++){
- let x=xmax*i/4,y=ymax*i/4
- line(X(x),bot,X(x),top,'#dce6e7','3 4',1);line(left,Y(y),right,Y(y),'#dce6e7','3 4',1)
- txt(X(x),bot+19,fmt(x),ink,i===4?'end':'middle',12)
- if(Math.abs(Y(y)-Y(A.w/2))>20&&(!reveal||Math.abs(Y(y)-Y(target.w/2))>15))txt(left-6,Y(y)+4,fmt(y),ink,'end',12)
+ s+='<g id="fixed-scale">'
+ for(let x=10;x<=xmax;x+=10){
+  line(X(x),bot,X(x),top,'#dce6e7','3 4',1)
+  txt(X(x),bot+19,x,ink,'middle',12)
  }
+ for(let y=20;y<=ymax;y+=20){
+  line(left,Y(y),right,Y(y),'#dce6e7','3 4',1)
+  txt(left-5,Y(y)+4,y,ink,'end',12)
+ }
+ s+='</g>'
  line(left,top-8,left,bot);line(left,bot,right+6,bot)
  txt(left-6,bot+5,0,ink,'end');txt(left,15,'Y (개)');txt(W-4,H-2,'X (개)',ink,'end',13)
  function curve(o,c,d,w){
@@ -147,13 +152,13 @@ function draw({A,B,C,D,cv,ev}){
    curve(B,orange,'8 4',2.8)
  }
  const y0=Y(A.w/2),y1=Y(target.w/2)
- txt(left-6,y0+4,fmt(A.w/2),ink,'end',13)
+ if(A.w/2%20!==0)txt(left-30,y0+4,fmt(A.w/2),ink,'end',13)
  if(stage&&reveal&&!same){
  budget(target,purple,'11 4 2 4',3)
  line(left+4,y0,left+4,y1,purple,'',3)
  line(left,y0,left+8,y0,purple,'',2)
  line(left,y1,left+8,y1,purple,'',2)
- txt(left-6,y1+4+(Math.abs(y0-y1)<18?Math.sign(y1-y0)*14:0),fmt(target.w/2),purple,'end',13)
+ txt(left-30,y1+4+(Math.abs(y0-y1)<18?Math.sign(y1-y0)*14:0),fmt(target.w/2),purple,'end',13)
  s+='<circle cx="'+X(target.x)+'" cy="'+Y(target.y)+'" r="8" fill="white" stroke="'+purple+'" stroke-width="2"/>'
  dot(target,cvStep?'C':'D',purple,y1<y0?-15:24)
  }
@@ -166,7 +171,7 @@ function draw({A,B,C,D,cv,ev}){
   if(startX<=endX)line(X(startX),Y((T.w-T.r*startX)/2),X(endX),Y((T.w-T.r*endX)/2),purple,'11 4 2 4',2.3)
   const x=X(T.x),y=Y(T.y)
   s+='<circle cx="'+x+'" cy="'+y+'" r="8" fill="none" stroke="'+purple+'" stroke-width="2.2" data-point="trial"/>'
-  txt(x+15,y-13,'T',purple,'start',13)
+  txt(x+12,y-13,'T',purple,'start',13)
  }
  const key=(c,t)=>'<span style="color:'+c+'">'+t+'</span>'
  $('legend').innerHTML=key(teal,'━ A · 최초 예산선과 U₀')+key(orange,'┅ B · 변경 예산선과 U₁')
@@ -198,18 +203,18 @@ function render(){
  left='<b style="color:'+teal+'">'+point('A',A)+'</b><p>최초 효용 U₀ = '+fmt(A.u)+'</p><hr><b style="color:'+orange+'">'+point('B',B)+'</b><p>변경 후 효용 U₁ = '+fmt(B.u)+'</p>'
  right='<div class="hint">'+(same?'가격이 같아 두 점이 일치합니다.':down?'X재가 저렴해져 같은 소득으로 더 높은 효용을 누립니다.':'X재가 비싸져 같은 소득으로 도달하는 효용이 낮아집니다.')+'</div>이 후생 변화를 돈으로 평가할 때, 어느 가격을 기준으로 삼을까요?'
  }else if(stage<3){
- left='<b>기준 가격 '+t.r+' · 목표 효용 '+(isCV?'U₀ = '+fmt(A.u):'U₁ = '+fmt(B.u))+'</b><p>'+ask+'</p>'
+ left='<b>기준 X재 가격 '+t.r+' · 목표 효용 '+(isCV?'U₀ = '+fmt(A.u):'U₁ = '+fmt(B.u))+'</b><p>'+ask+'</p>'
  if(trying&&!reveal){
    const T=choice(t.r,trial),goal=isCV?A:B,diff=trial-t.w,near=Math.abs(diff)<=.1+1e-8
    const status=near?'목표 효용에 매우 가까움':T.u<goal.u?'목표보다 낮은 효용':'목표보다 높은 효용'
    const nextHint=near?'접점의 정확한 위치와 금액을 확인할 수 있습니다.':'목표 효용과 비교해 조정 소득을 어느 방향으로 바꿀지 생각해 보세요.'
    const direction=trial===m?'조정 없음':action(T,A)+' '+fmt(Math.abs(trial-m))
-   left='<b>고정 가격 '+t.r+' · 목표 효용 '+(isCV?'U₀ = '+fmt(A.u):'U₁ = '+fmt(B.u))+'</b><p>'+ (same?'가격이 같으면 소득을 조정해야 할까요?':isCV?'새 가격에서 최초 효용과 같은 수준을 만드는 소득을 찾아보세요.':'옛 가격에서 변경 후 효용과 같은 수준을 만드는 소득을 찾아보세요.')+'</p>'
+   left='<b>고정 X재 가격 '+t.r+' · 목표 효용 '+(isCV?'U₀ = '+fmt(A.u):'U₁ = '+fmt(B.u))+'</b><p>'+ (same?'가격이 같으면 소득을 조정해야 할까요?':isCV?'새 가격에서 최초 효용과 같은 수준을 만드는 소득을 찾아보세요.':'옛 가격에서 변경 후 효용과 같은 수준을 만드는 소득을 찾아보세요.')+'</p>'
    right='<div class="trial-status"><strong id="trial-status">'+status+'</strong>현재 효용 <span id="trial-u">'+fmt(T.u)+'</span> · 목표 '+fmt(goal.u)+'<br>소득 '+m+' → '+fmt(trial)+' ('+direction+')</div><p>'+nextHint+'</p><p class="lab-note">T가 목표 무차별곡선에 접할 때의 소득 조정액을 생각해 본 뒤 정답을 확인하세요.</p>'
  }else right=reveal?'<div class="focus">'+(isCV?'보상변화':'대등변화')+'<strong>'+(isCV?'CV':'EV')+' '+fmt(isCV?cv:ev)+' · '+action(t,A)+'</strong>소득 '+m+' → '+fmt(t.w)+'</div><b>'+point(isCV?'C':'D',t)+'</b><p>'+(same?'네 점이 모두 일치합니다.':isCV?'C와 A는 효용이 같고, C와 B는 상대가격이 같습니다.':'D와 B는 효용이 같고, D와 A는 상대가격이 같습니다.')+'</p><hr>Y절편 차이 × Y재 가격<br>'+fmt(Math.abs(t.w-m)/2)+'개 × 2 ≈ '+fmt(isCV?cv:ev):'<div class="hint">'+(isCV?'B를 지나는 새 예산선을 A가 놓인 무차별곡선에':'A를 지나는 옛 예산선을 B가 놓인 무차별곡선에')+' 접하도록 평행 이동해 보세요.</div>소득을 늘리면 예산선이 바깥쪽으로, 줄이면 안쪽으로 이동합니다.'
  if(trying&&reveal)right+='<p class="lab-note">내가 찾은 소득: '+fmt(trial)+' (정확한 조정 소득: '+fmt(t.w)+')</p>'
  }else{
- left='<b>CV · 새 가격 '+q+'</b><div class="focus"><strong id="cv">'+fmt(cv)+'</strong>'+action(C,A)+' → 최초 효용</div><b>EV · 옛 가격 '+p+'</b><div class="focus"><strong id="ev">'+fmt(ev)+'</strong>'+action(D,A)+' → 변경 후 효용</div>'
+ left='<b>CV · 새 X재 가격 '+q+'</b><div class="focus"><strong id="cv">'+fmt(cv)+'</strong>'+action(C,A)+' → 최초 효용</div><b>EV · 옛 X재 가격 '+p+'</b><div class="focus"><strong id="ev">'+fmt(ev)+'</strong>'+action(D,A)+' → 변경 후 효용</div>'
  right=same?'효용이 변하지 않아 두 금액이 모두 0입니다.':'<b>금액 차이 '+fmt(Math.abs(cv-ev))+'</b><p>이 모형에서 같은 효용 차이를 돈으로 환산하면 X재 가격이 높을수록 더 큰 금액이 필요합니다. '+(down?'옛 가격이 더 높아 EV가 큽니다.':'새 가격이 더 높아 CV가 큽니다.')+'</p>두 가격을 맞바꾸어 확인하세요.'
  }
  $('out').innerHTML='<div>'+left+'</div><div>'+right+'</div>'

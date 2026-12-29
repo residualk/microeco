@@ -1132,13 +1132,16 @@ def welfare_case(page):
             if cost(a)<cost(b): hi=b
             else: lo=a
         return cost((lo+hi)/2)
+    assert page.locator("label[for=pN]").inner_text().startswith("X재 최초 가격")
+    assert page.locator("label[for=qN]").inner_text().startswith("X재 변경 가격")
+    assert page.locator("#fixed-y-price").inner_text()=="Y재 가격 Pᵧ = 2 (고정)"
     tabs=page.locator("nav button")
     for i,label in [(1,"C ("),(2,"D (")]:
         tabs.nth(i).click()
         page.click("#next")
         assert label in page.inner_text("#out")
     tabs.nth(3).click()
-    for p,q,m in [(4,2,120),(2,4,120),(1,4,60),(4,1,180),(2.5,2.5,100),(3.5,4,170)]:
+    for p,q,m in [(4,2,120),(2,4,120),(2,4,90),(4,2,150),(2.5,2.5,100),(3.5,4,140)]:
         for k,val in zip("pqm",(p,q,m)):
             page.fill("#"+k+"N",str(val))
             page.press("#"+k+"N","Tab")
@@ -1157,7 +1160,10 @@ def welfare_practice_case(page):
     # then impose X*Y = target utility squared. Do not call the simulator model.
     tabs=page.locator("nav button")
     page.click("[data-ui=reset]")
-    pairs=[(4,2,120),(2,4,120),(1,4,60),(4,1,180),(2.5,2.5,100),(3.5,4,170)]
+    pairs=[(4,2,120),(2,4,120),(2,4,90),(4,2,150),(2.5,2.5,100),(3.5,4,140)]
+    scale=page.locator("#fixed-scale")
+    baseline=scale.evaluate("g=>g.outerHTML")
+    assert scale.locator("text").all_text_contents()==[str(x) for x in (*range(10,81,10),*range(20,121,20))]
     for p,q,m in pairs:
         tabs.nth(0).click()
         for k,val in zip("pqm",(p,q,m)):
@@ -1165,6 +1171,7 @@ def welfare_practice_case(page):
             page.press("#"+k+"N","Tab")
         for i,r,old in [(1,q,p),(2,p,q)]:
             tabs.nth(i).click()
+            assert scale.evaluate("g=>g.outerHTML")==baseline
             if page.locator("#practice-toggle").get_attribute("aria-pressed")=="false":
                 assert page.inner_text("#next")=="조정 예산선 보기"
                 page.click("#practice-toggle")
@@ -1179,13 +1186,15 @@ def welfare_practice_case(page):
             near=round(target,1)
             low=max(m/2,near-5)
             high=min(2*m,near+5)
-            for w in [low,high,near]:
+            for w in [m/2,2*m,low,high,near]:
                 page.fill("#trialN",str(w))
                 page.press("#trialN","Tab")
+                assert scale.evaluate("g=>g.outerHTML")==baseline
                 close(float(page.inner_text("#trial-u")),w/math.sqrt(8*r),2,"trial utility")
                 status=page.inner_text("#trial-status")
                 assert ("매우 가까움" if abs(w-target)<=.1+1e-8 else "낮은 효용" if w<target else "높은 효용") in status
             page.click("#next")
+            assert scale.evaluate("g=>g.outerHTML")==baseline
             assert page.locator("[data-point=trial]").count()==0
             assert ("CV" if i==1 else "EV") in page.inner_text("#out .focus")
             assert ("EV =" if i==1 else "CV =") not in page.inner_text("#math")
@@ -1198,7 +1207,7 @@ def welfare_practice_case(page):
     page.locator("#trial").fill("160")
     assert page.input_value("#trialN")=="160"
     page.click("#reverse")
-    assert page.input_value("#trialN")=="170"
+    assert page.input_value("#trialN")=="140"
     page.click("#practice-toggle")
     assert page.locator("#practice-controls").is_hidden()
     assert page.inner_text("#next")=="조정 예산선 보기"
