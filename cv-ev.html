@@ -145,19 +145,19 @@ function draw({A,B,C,D,cv,ev}){
  const dot=(o,t,c,off)=>{let x=X(o.x),y=Y(o.y);s+='<circle cx="'+x+'" cy="'+y+'" r="5.5" fill="'+c+'" stroke="white" stroke-width="1.5"/>';txt(x+((t==="C"||t==="D")&&Math.abs(y-Y(A.y))<22?(A.r>B.r?1:-1)*(t==="C"?18:-18):0),y+off,t,c)}
  // Keep the original geometry and dash patterns across all three diagrams.
  const cvStep=stage===1
- budget(A,teal,'',1.6)
- curve(A,teal,'',2.8)
+ budget(A,teal,'',1.3)
+ curve(A,teal,'',1.7)
  if(!same){
-   budget(B,orange,'7 4',1.8)
-   curve(B,orange,'8 4',2.8)
+   budget(B,orange,'7 4',1.4)
+   curve(B,orange,'8 4',1.7)
  }
  const y0=Y(A.w/2),y1=Y(target.w/2)
  if(A.w/2%20!==0)txt(left-30,y0+4,fmt(A.w/2),ink,'end',13)
  if(stage&&reveal&&!same){
- budget(target,purple,'11 4 2 4',3)
- line(left+4,y0,left+4,y1,purple,'',3)
- line(left,y0,left+8,y0,purple,'',2)
- line(left,y1,left+8,y1,purple,'',2)
+ budget(target,purple,'11 4 2 4',2)
+ line(left+4,y0,left+4,y1,purple,'',2)
+ line(left,y0,left+8,y0,purple,'',1.5)
+ line(left,y1,left+8,y1,purple,'',1.5)
  txt(left-30,y1+4+(Math.abs(y0-y1)<18?Math.sign(y1-y0)*14:0),fmt(target.w/2),purple,'end',13)
  s+='<circle cx="'+X(target.x)+'" cy="'+Y(target.y)+'" r="8" fill="white" stroke="'+purple+'" stroke-width="2"/>'
  dot(target,cvStep?'C':'D',purple,y1<y0?-15:24)
@@ -168,7 +168,7 @@ function draw({A,B,C,D,cv,ev}){
   const T=choice(target.r,trial)
   // Clip the moving budget line to the plotting rectangle; axes do not move while exploring.
   const startX=Math.max(0,(T.w-2*ymax)/T.r),endX=Math.min(xmax,T.w/T.r)
-  if(startX<=endX)line(X(startX),Y((T.w-T.r*startX)/2),X(endX),Y((T.w-T.r*endX)/2),purple,'11 4 2 4',2.3)
+  if(startX<=endX)line(X(startX),Y((T.w-T.r*startX)/2),X(endX),Y((T.w-T.r*endX)/2),purple,'11 4 2 4',1.8)
   const x=X(T.x),y=Y(T.y)
   s+='<circle cx="'+x+'" cy="'+y+'" r="8" fill="none" stroke="'+purple+'" stroke-width="2.2" data-point="trial"/>'
   txt(x+12,y-13,'T',purple,'start',13)
