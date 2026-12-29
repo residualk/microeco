@@ -1,3 +1,7 @@
+## 2026-12-29 · PR #28 그래프 가독성 추가 수정
+- df6c8d09(CI #184 성공) 기준. utility-maximization.html에서 ①은 X·Y 0~80 유지, 동일 단위 길이 맞춤은 선택으로 전환해 기본 그래프가 패널 폭을 사용한다. ③은 최초 곡선 파랑, 이동한 T와 무차별곡선 자주색 실선, T의 접선 주황 파선. 오른쪽 삼각형에 출발점 A/B를 명시. 예산선은 짙은 남색, 최적해는 녹색, 선 굵기는 2px 이하. 기존 수리모형과 조작 범위를 유지한다.
+- templates/tistory-posts.html과 guides/utility-maximization-guide.html·pdf(2쪽), qa/verify_models.py 갱신. Chrome 4개 폭과 iframe, 6개 탭, 경계 360건, 독립 수치 1,458개 조합 통과. 기존 18개 게시물 출력 동일. 최종 CI는 해당 커밋의 Actions 참조. 승인 전 병합·배포 보류.
+
 ## 2026-12-29 · PR #28 추가 검토 — 함수 비교와 두 교점
 - 앞선 f17d10be의 CI #183 통과 후 같은 브랜치에서 갱신. utility-maximization.html, README.md, index.html, templates/tistory-posts.html, guides/utility-maximization-guide.html 및 PDF, qa/verify_models.py 변경.
 - 요청에 따라 ⑥에 6개 함수의 재화 관계·모수·한계효용·MRS 비교표 추가. 소비묶음 선택 후 함수 버튼으로 ①에 같은 조건 전달. ① 패널에서 공통점과 차이 요약. 한계효용 체감은 표시된 함수식에 관한 성질임을 설명.

@@ -1001,11 +1001,20 @@ def utility_maximization(page):
         assert min(x,y)>=0 and abs(p*x+q*y-m)<1e-7 and abs(f(x,y)-u)<1e-7,c
         assert max(f(m*i/(2000*p),m*(2000-i)/(2000*q)) for i in range(2001))<=u+1e-7,c
     tabs=page.locator("nav button")
+    assert page.evaluate("geo.X===80 && geo.Y===80 && geo.R-geo.L >= $('plot').clientWidth-61")
     tabs.nth(2).click()
     for i,(x,y) in enumerate([(5,50),(5,50),(5,50),(10,40),(25,10),(25,10),(20,20),(15,30)]):
         page.locator(".steps button").nth(i).click()
         assert page.evaluate("[s.x,s.y]")==[x,y]
         assert page.evaluate("Array.from(document.querySelectorAll('svg [stroke]')).every(el=>parseFloat(getComputedStyle(el).strokeWidth)<=2)")
+        if i in (3,6):
+            assert page.evaluate("""() => {
+                const lines = [...document.querySelectorAll('#plot polyline')];
+                const ic = lines.find(el => el.getAttribute('stroke')===moved);
+                const tangent = lines.find(el => el.getAttribute('stroke')===orange);
+                return moved!==orange && moved!==blue && ic && tangent &&
+                    !ic.getAttribute('stroke-dasharray') && !!tangent.getAttribute('stroke-dasharray');
+            }""")
     page.select_option("#pair","10")
     page.locator(".steps button").nth(3).click()
     assert page.evaluate("[s.x,s.y]")==[11,38]

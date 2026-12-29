@@ -38,13 +38,13 @@ nav button{flex:1 1 auto;padding:8px;font-weight:650}
 small,.sub{color:var(--muted);font-size:.93em}
 .box,.eq{background:#edf7f6;padding:10px;border-radius:6px;margin:8px 0;line-height:1.65}
 .eq{font-size:1.1em;background:#f2f4fa;color:#383d70;font-variant-numeric:tabular-nums}
-strong,.green{color:#007471}.purple{color:#7243b8}.orange{color:#a14c12}
+strong,.green{color:#007471}.purple{color:#184fc5}.orange{color:#a11836}
 .steps{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:10px}.steps button{text-align:left}
 #plot{width:100%;height:clamp(325px,calc(100dvh - 316px),575px);touch-action:pan-y}
 #plot[data-active=true]{cursor:crosshair}
 #plot *{vector-effect:non-scaling-stroke}
-#legend{display:flex;gap:5px 14px;flex-wrap:wrap;font-size:.95em}
-i{display:inline-block;vertical-align:middle;width:21px;margin-right:5px;border-top:1.6px solid}
+#legend{display:flex;gap:5px 12px;flex-wrap:wrap;font-size:.95em}
+i{display:inline-block;vertical-align:middle;width:24px;margin-right:5px;border-top:2px solid}
 #stats{display:flex;flex-wrap:wrap;gap:5px 18px;font-variant-numeric:tabular-nums;background:#f4f7f8;border-radius:5px;padding:8px;margin:6px 0}
 #stats b{font-size:1.15em}#result{line-height:1.56}
 summary{cursor:pointer;font-weight:600}#hint{margin:7px 0 0}
@@ -188,7 +188,7 @@ let holdX=0,holdY=0;
 let ax=5,bx=25,product=250,delta=5;
 function jump(t){
  holdX=holdY=0;show('compare',t===5);document.querySelector('.lab-grid').hidden=t===5;document.querySelector('.lab-details').hidden=t===5;
- $('same').checked=t===0;$('pair').value=5;$('stride').value=5;
+ $('same').checked=false;$('pair').value=5;$('stride').value=5;
  ax=5;bx=25;product=250;delta=5;
  if(t===5){tab=t;$('probe').value=4;render();return}
  tab=t;step=0;trial=false;reveal=false;line=t>=2;drag=false;
@@ -233,7 +233,7 @@ function control(host,id,label,min,max,inc){
  for(const f of [el,$(id+'N')]){Object.assign(f,{min,max,step:inc,value:+s[id].toFixed(6)});f.setAttribute('aria-label',label+(f===el?'':' 직접 입력'))}
 }
 
-const purple='#7145b6',teal='#007774',ink='#254959',orange='#b45719',gray='#81949d';
+const blue='#184fc5',moved='#b21369',teal='#008264',ink='#233342',orange='#d05000',gray='#8594a3',outside='#a11836';
 function plot({k,a,b,x,y,p,q,m},e,active,answer,tangent,X,Y){
  const svg=$('plot'),w=svg.clientWidth,h=svg.clientHeight,square=$('same').checked;
  const side=Math.min(w-60,h-57),L=square?38+(w-60-side)/2:38,R=square?L+side:w-22,T=square?24+(h-57-side)/2:24,B=square?T+side:h-33;
@@ -279,30 +279,30 @@ function plot({k,a,b,x,y,p,q,m},e,active,answer,tangent,X,Y){
  }
  path(pts.sort((i,j)=>i[0]-j[0]).map(v=>xy(...v)).join(' '),c,z,d)}
  if(tab>0){seg(0,m/q,m/p,0,ink,1.55);key('예산선',ink)}
- const u=utility(s,x,y),r=mrs(s,x,y),C=p*x+q*y>m+eps&&tab?orange:purple;
- if(!tab&&u>0){for(const v of [.65,1.35])curve(v*u,'#adbfcc','3 4',1);key('다른 효용 수준','#adbfcc',1)}
+ const u=utility(s,x,y),r=mrs(s,x,y),C=p*x+q*y>m+eps&&tab?outside:blue;
+ if(!tab&&u>0){for(const v of [.65,1.35])curve(v*u,'#8496aa','3 4',1);key('다른 효용 수준','#8496aa',1)}
  if(tab===2&&(step===3||step===6)&&x===atStep(step)){
  const t=x;
  seg(t,product/t,t,60-2*t,teal,1.9);
  out+='<circle cx="'+px(t)+'" cy="'+py(product/t)+'" r="2.8" fill="'+teal+'"/>';
  key('같은 효용과의 Y 차이',teal)
  }
- if(tab===2){curve(Math.sqrt(product),purple);key('U = '+fmt(Math.sqrt(product)),purple)}
- else if(active){curve(u,C,'5 3');key('T의 무차별곡선',C,1)}
+ if(tab===2){curve(Math.sqrt(product),blue);key('최초 U = '+fmt(Math.sqrt(product)),blue)}
+ else if(active){curve(u,C,answer?'4 3':'',1.75);key('T의 무차별곡선',C,answer)}
  if(answer){
  if(e.all){seg(0,m/q,m/p,0,teal,1.95,'7 3');key('최적해 전체',teal,1)}
  else{curve(utility(s,e.x,e.y),teal);key('최적 무차별곡선',teal)}}
- if(tab===2&&step!==0&&Math.abs(u-Math.sqrt(product))>eps&&!answer){curve(u,orange,'5 4');key('이동 후',orange,1)}
+ if(tab===2&&step!==0&&Math.abs(u-Math.sqrt(product))>eps&&!answer){curve(u,moved,'',1.8);key('이동 후 무차별곡선',moved)}
  if(active||answer&&!e.all){
  seg(x,0,x,y,gray,.95,'2 4');seg(0,y,x,y,gray,.95,'2 4')}
- if(tangent&&r!=null&&k!==3&&k!==4&&!(tab===2&&(step===3||step===6))){
- if(Number.isFinite(r))seg(0,y+r*x,X,y-r*(X-x),orange,1.15,'7 4');
- else seg(x,0,x,Y,orange,1.15,'7 4');
- key('접선',orange,1)}
+ if(tangent&&r!=null&&k!==3&&k!==4){
+ if(Number.isFinite(r))seg(0,y+r*x,X,y-r*(X-x),orange,1.5,'9 5');
+ else seg(x,0,x,Y,orange,1.5,'9 5');
+ key(tab===2&&step<7?(x===ax?'A':x===bx?'B':'T')+'의 접선':'접선',orange,1)}
  out+='</g>';
  if(tab===2){
- dot(ax,2*bx,'A',purple,-11);dot(bx,2*ax,'B',purple,18);
- if(step>0&&step<7&&x!==ax&&x!==bx)dot(x,y,'T',orange,x<15?19:-12)}
+ dot(ax,2*bx,'A',blue,-11);dot(bx,2*ax,'B',blue,18);
+ if(step>0&&step<7&&x!==ax&&x!==bx)dot(x,y,'T',moved,-12)}
  if(active&&tab!==2&&!(answer&&!e.all&&Math.hypot(x-e.x,y-e.y)<eps))dot(x,y,'T',C);
  if(answer&&!e.all)dot(e.x,e.y,active&&Math.hypot(x-e.x,y-e.y)<eps?'T = E':'E',teal,active&&y>e.y?18:-12);
  svg.innerHTML=out;$('legend').innerHTML=keys.join('');
@@ -327,10 +327,10 @@ function triangle(x,dx){
  // Mirrored axes for the reverse trade at B.
  const a=dx>0?23:225,b=dx>0?172:75,top=dx>0?24:110,dy=t=>top+dx*84*t/Math.max(r,2);
  const poly=(t,c,d)=>'<polyline points="'+a+','+top+' '+b+','+top+' '+b+','+dy(t)+' '+a+','+top+'" fill="none" stroke="'+c+'" stroke-width="1.35" stroke-dasharray="'+d+'"/>';
- return '<svg viewBox="0 0 256 135" width="256" aria-label="선택점 근처의 접선과 예산선 확대">'+poly(r,orange,'5 3')+poly(2,ink,'')+
+ return '<svg viewBox="0 0 256 135" width="256" aria-label="출발점의 접선과 예산선 확대">'+poly(r,orange,'5 3')+poly(2,ink,'')+
  '<text x="100" y="'+(dx>0?16:128)+'">ΔX = '+(dx>0?'+1':'−1')+'</text>'+
  [r,2].map((t,i)=>'<text x="'+(dx>0?181:1)+'" y="'+(dy(t)+4)+'" fill="'+(i?ink:orange)+'">'+(i?'시장 ':'접선 ')+fmt(-dx*t)+'</text>').join('')+'</svg>'+
- '<small>한계 교환비율을 1단위 폭으로 확대한 그림</small>'+
+ '<small>'+(dx>0?'A':'B')+'의 교환비율 · X 한 단위 기준</small>'+
  '<div class="box">실제로 X를 '+(x+dx*delta)+'개로 바꾸면<br>같은 효용에 필요한 Y = '+fmt(v)+'<br>시장에서 가능한 Y = '+market+'<br><strong>Y가 '+fmt(market-v)+'개 더 있어 효용이 증가합니다.</strong></div>'
 }
 
@@ -368,7 +368,7 @@ function render(){
  if(tab===5){[...nav.children].forEach((n,i)=>press(n,i===tab));compare();return}
  const {k,a,b,m,p,q}=s,e=solve(s),third=tab===2,active=tab<2||trial||third&&step>0&&step<7;
  const answer=third?step===7:tab>=3&&(!trial||reveal);
- let X=!tab?40:Math.ceil(m/p/9)*10,Y=!tab?80:Math.ceil(m/q/9)*10;
+ let X=!tab?80:Math.ceil(m/p/9)*10,Y=!tab?80:Math.ceil(m/q/9)*10;
  if(active&&!line){X=Math.max(X,holdX);Y=Math.max(Y,holdY)}
  if($('same').checked)X=Y=Math.max(X,Y);
  s.x=clamp(s.x,0,line?m/p:X);
