@@ -7,7 +7,7 @@
 | 효용곡면과 무차별곡선 | [실행](../utility-surface.html) | [PDF 2쪽](utility-surface-guide.pdf) · [인쇄용 HTML](utility-surface-guide.html) |
 | 소득소비곡선과 엥겔곡선의 도출 | [실행](../engel-curve.html) | [PDF 2쪽](engel-curve-guide.pdf) · [인쇄용 HTML](engel-curve-guide.html) |
 | 가격소비곡선과 수요곡선의 도출 | [실행](../price-consumption.html) | [PDF 2쪽](price-consumption-guide.pdf) · [인쇄용 HTML](price-consumption-guide.html) |
-| 보상변화와 등가변화 | [실행](../cv-ev.html) | [PDF 1쪽](cv-ev-guide.pdf) · [인쇄용 HTML](cv-ev-guide.html) |
+| 보상변화와 대등변화 | [실행](../cv-ev.html) | [PDF 1쪽](cv-ev-guide.pdf) · [인쇄용 HTML](cv-ev-guide.html) |
 | 힉스·슬러츠키 분해 | [실행](../hicks-slutsky.html) | [PDF 1쪽](hicks-slutsky-guide.pdf) · [인쇄용 HTML](hicks-slutsky-guide.html) |
 | 열등재의 가격효과 | [실행](../inferior-good.html) | [PDF 2쪽](inferior-good-guide.pdf) · [인쇄용 HTML](inferior-good-guide.html) |
 | 기펜재 | [실행](../giffen-good.html) | [PDF 2쪽](giffen-good-guide.pdf) · [인쇄용 HTML](giffen-good-guide.html) |

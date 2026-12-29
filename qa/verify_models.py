@@ -1152,6 +1152,62 @@ def welfare_case(page):
     assert page.input_value("#m")=="120" and tabs.first.get_attribute("aria-pressed")=="true"
     return "6 price pairs, expenditure minima, tangencies displayed, reversal and reset"
 
+def welfare_practice_case(page):
+    # Independent expected expenditure: first solve the tangency Y/X=price/2,
+    # then impose X*Y = target utility squared. Do not call the simulator model.
+    tabs=page.locator("nav button")
+    page.click("[data-ui=reset]")
+    pairs=[(4,2,120),(2,4,120),(1,4,60),(4,1,180),(2.5,2.5,100),(3.5,4,170)]
+    for p,q,m in pairs:
+        tabs.nth(0).click()
+        for k,val in zip("pqm",(p,q,m)):
+            page.fill("#"+k+"N",str(val))
+            page.press("#"+k+"N","Tab")
+        for i,r,old in [(1,q,p),(2,p,q)]:
+            tabs.nth(i).click()
+            if page.locator("#practice-toggle").get_attribute("aria-pressed")=="false":
+                assert page.inner_text("#next")=="조정 예산선 보기"
+                page.click("#practice-toggle")
+            assert page.input_value("#trialN")==str(m)
+            assert page.inner_text("#math")==""
+            assert page.locator("[data-point=trial]").count()==1
+            assert page.locator("#out .focus").count()==0
+            u2=m*m/(8*old)
+            x=math.sqrt(2*u2/r)
+            y=u2/x
+            target=r*x+2*y
+            near=round(target,1)
+            low=max(m/2,near-5)
+            high=min(2*m,near+5)
+            for w in [low,high,near]:
+                page.fill("#trialN",str(w))
+                page.press("#trialN","Tab")
+                close(float(page.inner_text("#trial-u")),w/math.sqrt(8*r),2,"trial utility")
+                status=page.inner_text("#trial-status")
+                assert ("매우 가까움" if abs(w-target)<=.1+1e-8 else "낮은 효용" if w<target else "높은 효용") in status
+            page.click("#next")
+            assert page.locator("[data-point=trial]").count()==0
+            assert ("CV" if i==1 else "EV") in page.inner_text("#out .focus")
+            assert ("EV =" if i==1 else "CV =") not in page.inner_text("#math")
+            shown=page.inner_text("#out .focus strong").split()[1]
+            close(float(shown),abs(target-m),2,"exact adjustment")
+            page.click("#trial-reset")
+            assert page.input_value("#trialN")==str(m)
+            assert page.inner_text("#next")=="정답 확인"
+            assert page.inner_text("#math")==""
+    page.locator("#trial").fill("160")
+    assert page.input_value("#trialN")=="160"
+    page.click("#reverse")
+    assert page.input_value("#trialN")=="170"
+    page.click("#practice-toggle")
+    assert page.locator("#practice-controls").is_hidden()
+    assert page.inner_text("#next")=="조정 예산선 보기"
+    page.click("#next")
+    assert "D (" in page.inner_text("#out")
+    page.click("[data-ui=reset]")
+    assert page.locator("#practice-toggle").is_hidden()
+    return "12 CV/EV trials: utility, limits, exact amounts, answer concealment, condition and mode resets"
+
 def engel_case(page):
     for k in range(4):
         page.select_option("#model",index=k)
@@ -1260,6 +1316,7 @@ try:
             page.on("pageerror",lambda e:errors.append(str(e)))
             page.goto(URL+"/"+file)
             check(file,"welfare measures",lambda:welfare_case(page))
+            check(file,"optional student exploration",lambda:welfare_practice_case(page))
             check(file,"browser errors",lambda:assert_no_errors(errors))
             page.close()
         file="engel-curve.html"

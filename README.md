@@ -12,7 +12,7 @@
   - [조작 매뉴얼(PDF · 2쪽)](guides/engel-curve-guide.pdf) · [인쇄용 HTML](guides/engel-curve-guide.html) · 강의 사례 재현과 자유 탐색 안내.
 - [가격소비곡선과 수요곡선의 도출](price-consumption.html) · 세 효용함수와 가격별 최적 소비량 비교. 공통 UI를 내장한 독립 HTML이다.
 
-- [보상변화와 등가변화](cv-ev.html) · 가격이 변할 때 두 기준 가격에서 후생 변화를 화폐 단위로 비교한다. 공통 UI를 내장한 독립 HTML이다.
+- [보상변화와 대등변화](cv-ev.html) · 가격이 변할 때 두 기준 가격에서 후생 변화를 화폐 단위로 비교한다. 대등변화(EV)는 등가변화라고도 한다. CV·EV에서 선택적으로 소득을 직접 조정해 목표 효용을 찾는다. 공통 UI를 내장한 독립 HTML이다.
 
 ## Interactive Lab 제작 및 게시
 
