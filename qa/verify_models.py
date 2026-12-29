@@ -985,6 +985,67 @@ def economy_convergence(page):
     assert abs(mrs-expected)<=.00051+expected*(.005/max(X-.005,.001)+.005/max(Y-.005,.001)),f"MRS {mrs}, exact midpoint {expected}"
     return {"initial_gap":initial,"final_gap":gap,"output":[X,Y],"MRT":mrt,"MRS":mrs,"exact_midpoint_MRS":expected}
 
+def utility_maximization(page):
+    # Independent budget-line enumeration, including both endpoints.
+    cases = [{"k":k,"p":p,"q":q,"m":m,"a":a,"b":b}
+             for k in range(6) for p,q in [(1,6),(4,2),(6,1)]
+             for m in (60,120,180)
+             for a in ((.2,.5,.8) if k<3 else (1,32,80) if k==5 else (1,2,5))
+             for b in ((1,5) if k in (3,4) else (1,))]
+    actual=page.evaluate("cs=>cs.map(c=>{const e=solve(c);return [e.x,e.y,utility(c,e.x,e.y)]})",cases)
+    for c,(x,y,u) in zip(cases,actual):
+        k,a,b,m,p,q=(c[j] for j in ("k","a","b","m","p","q"))
+        f=(lambda t,v:t**a*v**(1-a),lambda t,v:a*math.sqrt(t)+(1-a)*math.sqrt(v),
+           lambda t,v:1/(a/t+(1-a)/v) if t*v else 0,lambda t,v:a*t+b*v,
+           lambda t,v:min(a*t,b*v),lambda t,v:a*math.log1p(t)+v)[k]
+        assert min(x,y)>=0 and abs(p*x+q*y-m)<1e-7 and abs(f(x,y)-u)<1e-7,c
+        assert max(f(m*i/(2000*p),m*(2000-i)/(2000*q)) for i in range(2001))<=u+1e-7,c
+    tabs=page.locator("nav button")
+    assert page.evaluate("geo.X===80 && geo.Y===80 && geo.R-geo.L >= $('plot').clientWidth-61")
+    tabs.nth(2).click()
+    for i,(x,y) in enumerate([(5,50),(5,50),(5,50),(10,40),(25,10),(25,10),(20,20),(15,30)]):
+        page.locator(".steps button").nth(i).click()
+        assert page.evaluate("[s.x,s.y]")==[x,y]
+        assert page.evaluate("Array.from(document.querySelectorAll('svg [stroke]')).every(el=>parseFloat(getComputedStyle(el).strokeWidth)<=2)")
+        if i in (3,6):
+            assert page.evaluate("""() => {
+                const lines = [...document.querySelectorAll('#plot polyline')];
+                const ic = lines.find(el => el.getAttribute('stroke')===moved);
+                const tangent = lines.find(el => el.getAttribute('stroke')===orange);
+                return moved!==orange && moved!==blue && ic && tangent &&
+                    !ic.getAttribute('stroke-dasharray') && !!tangent.getAttribute('stroke-dasharray');
+            }""")
+    page.select_option("#pair","10")
+    page.locator(".steps button").nth(3).click()
+    assert page.evaluate("[s.x,s.y]")==[11,38]
+    page.check("#same")
+    assert page.evaluate("geo.X===geo.Y && Math.abs((geo.R-geo.L)-(geo.B-geo.T))<0.01")
+    tabs.nth(5).click()
+    assert page.locator("#traits tr").count()==6
+    assert page.evaluate("[1,0,2].map(k=>mrs(preset(k),10,40))")==[2,4,16]
+    page.select_option("#probe","1")
+    page.click('#traits button[data-k="4"]')
+    assert page.evaluate("[tab,s.k,s.x,s.y]")==[0,4,10,10]
+    assert "미정의" in page.inner_text("#result")
+    tabs.nth(3).click()
+    page.click("#try")
+    page.fill("#xN","13")
+    page.press("#xN","Tab")
+    assert "21.213" not in page.inner_text("body") and page.evaluate("s.y")==34
+    page.click("#answer")
+    assert "21.213" in page.inner_text("#result")
+    page.click("#area")
+    page.fill("#yN","60")
+    page.press("#yN","Tab")
+    assert "구입 불가능" in page.inner_text("#result") and "21.213" not in page.inner_text("#result")
+    tabs.nth(4).click()
+    page.fill("#aN","2")
+    page.press("#aN","Tab")
+    assert "예산선 전체" in page.inner_text("#result")
+    page.click('[data-ui="reset"]')
+    assert page.evaluate("[tab,s.k,s.x,s.y]")==[0,0,10,40]
+    return len(cases)
+
 def phase4(browser):
     for file,production in [("edgeworth-exchange.html",False),("edgeworth-production.html",True)]:
         if not wanted(file): continue
@@ -1317,6 +1378,15 @@ try:
                 for level in [4,8,12]:
                     check(file,f"h={h}, level={level}",lambda mode=mode,h=h,A=A,level=level:surface_case(page,file,mode,h,A,level))
             check(file,"browser errors",lambda: assert_no_errors(errors))
+            page.close()
+        file="utility-maximization.html"
+        if wanted(file):
+            page=browser.new_page(viewport={"width":1366,"height":768})
+            errors=[]
+            page.on("pageerror",lambda e:errors.append(str(e)))
+            page.goto(URL+"/"+file)
+            check(file,"six models and exploration",lambda:utility_maximization(page))
+            check(file,"browser errors",lambda:assert_no_errors(errors))
             page.close()
         file="cv-ev.html"
         if wanted(file):

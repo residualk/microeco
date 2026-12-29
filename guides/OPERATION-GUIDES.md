@@ -5,6 +5,7 @@
 | 주제 | 시뮬레이터 | 조작 매뉴얼 |
 |---|---|---|
 | 효용곡면과 무차별곡선 | [실행](../utility-surface.html) | [PDF 2쪽](utility-surface-guide.pdf) · [인쇄용 HTML](utility-surface-guide.html) |
+| 효용극대화와 소비자의 선택 | [실행](../utility-maximization.html) | [PDF 2쪽](utility-maximization-guide.pdf) · [인쇄용 HTML](utility-maximization-guide.html) |
 | 소득소비곡선과 엥겔곡선의 도출 | [실행](../engel-curve.html) | [PDF 2쪽](engel-curve-guide.pdf) · [인쇄용 HTML](engel-curve-guide.html) |
 | 가격소비곡선과 수요곡선의 도출 | [실행](../price-consumption.html) | [PDF 2쪽](price-consumption-guide.pdf) · [인쇄용 HTML](price-consumption-guide.html) |
 | 보상변화와 대등변화 | [실행](../cv-ev.html) | [PDF 1쪽](cv-ev-guide.pdf) · [인쇄용 HTML](cv-ev-guide.html) |
@@ -23,4 +24,4 @@
 | 경제 전체의 효율성: MRT와 MRS | [실행](../economy-wide-efficiency.html) | [PDF 2쪽](economy-wide-efficiency-guide.pdf) · [인쇄용 HTML](economy-wide-efficiency-guide.html) |
 | 보험시장의 경제학 | [실행](../insurance-market.html) | [기존 상세 PDF 12쪽](insurance-market-guide.pdf) |
 
-기존 보험시장 상세 설명서까지 포함하여 18개 시뮬레이터의 안내를 제공합니다.
+기존 보험시장 상세 설명서까지 포함하여 19개 시뮬레이터의 안내를 제공합니다.

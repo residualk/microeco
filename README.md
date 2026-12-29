@@ -8,6 +8,8 @@
 
 ## 소비자 선택
 
+- [효용극대화와 소비자의 선택](utility-maximization.html) · 여섯 효용함수의 특성 비교, 예산집합, MRS와 상대가격, 직접 탐색과 코너해를 다루는 독립 HTML이다. [조작 매뉴얼](guides/utility-maximization-guide.pdf)
+
 - [소득소비곡선과 엥겔곡선의 도출](engel-curve.html) · 소득별 최적점에서 두 엥겔곡선을 도출하고 네 가지 선호 모형을 비교한다.
   - [조작 매뉴얼(PDF · 2쪽)](guides/engel-curve-guide.pdf) · [인쇄용 HTML](guides/engel-curve-guide.html) · 강의 사례 재현과 자유 탐색 안내.
 - [가격소비곡선과 수요곡선의 도출](price-consumption.html) · 세 효용함수와 가격별 최적 소비량 비교. 공통 UI를 내장한 독립 HTML이다.
@@ -28,7 +30,7 @@
 
 ## 학생용 조작 매뉴얼
 
-[전체 조작 매뉴얼 목록](guides/OPERATION-GUIDES.md) · 17개 간단 매뉴얼(PDF 1~2쪽)과 기존 상세 설명서 1개. 강의 사례 재현, 조건 변경, 자유 탐색을 돕는다. 티스토리 게시물 제작기에서 해당 주제의 PDF와 버튼 안내가 함께 삽입된다.
+[전체 조작 매뉴얼 목록](guides/OPERATION-GUIDES.md) · 18개 간단 매뉴얼(PDF 1~2쪽)과 기존 상세 설명서 1개. 강의 사례 재현, 조건 변경, 자유 탐색을 돕는다. 티스토리 게시물 제작기에서 해당 주제의 PDF와 버튼 안내가 함께 삽입된다.
 
 ### 티스토리 게시 방법
 
