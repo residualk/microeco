@@ -40,7 +40,7 @@ small,.sub{color:var(--muted);font-size:.93em}
 .eq{font-size:1.1em;background:#f2f4fa;color:#383d70;font-variant-numeric:tabular-nums}
 strong,.green{color:#007471}.purple{color:#7243b8}.orange{color:#a14c12}
 .steps{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:10px}.steps button{text-align:left}
-#plot{width:100%;height:clamp(325px,calc(100dvh - 308px),575px);touch-action:pan-y}
+#plot{width:100%;height:clamp(325px,calc(100dvh - 316px),575px);touch-action:pan-y}
 #plot[data-active=true]{cursor:crosshair}
 #plot *{vector-effect:non-scaling-stroke}
 #legend{display:flex;gap:5px 14px;flex-wrap:wrap;font-size:.95em}
@@ -49,7 +49,7 @@ i{display:inline-block;vertical-align:middle;width:21px;margin-right:5px;border-
 #stats b{font-size:1.15em}#result{line-height:1.56}
 summary{cursor:pointer;font-weight:600}#hint{margin:7px 0 0}
 [hidden]{display:none!important}
-@media(min-width:1000px){html:not(.detail) .lab-panel{max-height:calc(100dvh - 190px)}}
+@media(min-width:1000px){html:not(.embed):not(.detail) .lab-panel{max-height:calc(100dvh - 166px)}.lab-controls .lab-input{margin:3px 0;gap:1px 6px}.lab-controls input[type=number]{padding:3px 6px}}
 @media(max-width:999px){.lab-grid{grid-template-columns:210px minmax(0,1fr)}.lab-results{grid-column:1/-1}.lab-panel{padding:9px}#plot{height:350px}nav button{padding:6px} }
 html.embed #plot{height:345px}
 @media(min-width:680px) and (max-width:999px){
@@ -61,18 +61,50 @@ html.embed:not(.detail) nav button{padding:4px}
 }html.embed .lab-panel{max-height:none}
 @media(max-width:679px){.lab-grid{grid-template-columns:1fr}nav{display:grid;grid-template-columns:1fr 1fr}nav button:last-child{grid-column:1/-1}
 .lab-input{grid-template-columns:90px minmax(0,1fr) 75px}.lab-input label{grid-column:auto;display:block}.lab-input small{display:block;font-size:11px}#plot,html.embed #plot{height:300px}}
+#compare{max-height:none;overflow:visible;padding:16px}
+#compare td,#compare th{text-align:left;padding:5px 10px}
+#compare th{background:#e8f3f2}
+#compare tbody tr:nth-child(even){background:#f6f9fa}
+#compare button{font-weight:bold;color:#06696c}
+#compare .row{justify-content:space-between;align-items:center}
+#compare .box{margin-bottom:0}
+#compare select{width:auto;margin:0}
+#compare td:nth-child(1){min-width:142px}
+#compare td:nth-child(3){max-width:340px}
+#compare td:nth-child(4){min-width:120px}
+#compare td:nth-child(5){min-width:155px}
+#sameLabel{display:block;margin-top:8px}
+.traits{margin:6px 0}.traits div{margin:5px 0}
+.traits b{color:#086d72;margin-right:6px}
+@media(max-width:999px){
+#compare table,#compare tbody,#compare tr,#compare td{display:block;max-width:none!important}
+#compare thead{display:none}#compare td{border:none;padding:3px 8px}
+#compare td[data-label]:before{content:attr(data-label) '  ';color:#086d72;font-weight:600}
+#compare tr{border-top:1px solid #c4d9db;padding:7px 0}
+#compare tbody{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+}
+@media(max-width:679px){#compare tbody{grid-template-columns:1fr}nav button:last-child{grid-column:auto}}
 </style></head>
 <body><header class="lab-header"><h1>효용극대화와 소비자의 선택</h1><div class="lab-actions"><button data-ui="detail" aria-pressed="false">상세 보기</button><button data-ui="large" aria-pressed="false">큰 글자</button><button data-ui="reset">초기화</button><button data-ui="full">전체 화면</button></div></header><main class="lab">
 <nav aria-label="학습 주제"></nav>
+<section id="compare" hidden class="lab-panel">
+<div class="row"><h2>여섯 효용함수의 특성</h2><label>비교할 소비묶음　<select id="probe"><option value="4">X = 10, Y = 40</option><option value="1">X = 10, Y = 10</option><option value="0.25">X = 10, Y = 2.5</option></select></label></div>
+<p>완전대체재부터 완전보완재까지 두 재화를 서로 대체하기가 점점 어려워집니다. 마지막 준선형은 X와 Y의 한계효용이 서로 다른 사례입니다.</p>
+<table><thead><tr><th>함수 · ①에서 열기</th><th>두 재화의 관계</th><th>모수의 의미</th><th>한계효용</th><th>한계대체율과 현재 값</th></tr></thead><tbody id="traits"></tbody></table>
+<div class="box"><strong>한계효용과 한계대체율은 어떻게 다를까?</strong><br>한계효용은 다른 재화의 양을 고정하고 한 재화를 더 소비할 때의 변화입니다. MRS는 효용을 유지하면서 X를 늘릴 때 포기할 Y의 양을 한계적으로 측정합니다. 위 표의 MRS 변화는 같은 무차별곡선을 따라 X가 증가할 때의 방향입니다.<br>예를 들어 √(XY)와 XY는 같은 선호를 나타냅니다. X의 한계효용은 각각 체감하거나 일정하지만 MRS는 모두 Y/X입니다. 표의 한계효용 특성은 표시된 함수식을 기준으로 합니다.</div>
+</section>
 <div class="lab-grid">
 <section class="lab-panel lab-controls"><h2 id="left">실험 조건</h2>
 <div id="params"><label for="model">효용함수</label><select id="model"></select><div id="inputs"></div></div>
 <div id="sequence"><div class="steps"></div><div class="row"><button id="prev">이전</button><button class="primary" id="next">다음 단계 →</button></div>
-<div class="box">고정 사례 · U = √(XY)<br>4X + 2Y = 120<br>A (10, 40)　 B (20, 20)</div></div>
+<label>두 교점의 위치<select id="pair"><option value="5">넓게 · A(5, 50) B(25, 10)</option><option value="10">기존 · A(10, 40) B(20, 20)</option></select></label>
+<label>실제 X 이동 폭<select id="stride"><option value="5">5개</option><option value="1">1개</option></select></label>
+<div>U = √(XY)　·　4X + 2Y = 120</div></div>
 <button class="wide primary" id="try"></button>
 <div id="pick"><div id="modes" class="row"><button id="area">예산집합 전체</button><button id="line">예산선 위</button></div>
 <div id="bundle"></div><div id="move" class="row"><button id="minus">X −1</button><button id="plus">X +1</button></div></div>
 <label id="tlabel"><input type="checkbox" id="tangent"> 접선과 한계대체율 표시</label>
+<label id="sameLabel"><input type="checkbox" id="same"> X·Y축 범위와 단위 길이 맞춤</label>
 <button id="answer" class="wide primary">정답 확인</button>
 </section>
 <section class="lab-panel lab-chart"><h2 id="question"></h2><div id="legend"></div>
@@ -130,15 +162,37 @@ function solve({k,a,b,m,p,q}){
  if(k===5)x=clamp(a/r-1,0,h);
  return {x,y:Math.max(0,(m-p*x)/q),all};
 }
-const topics=['① 선호와 효용','② 예산집합','③ 한계대체율과 조정','④ 효용극대화','⑤ 코너해와 특수 사례'];
+const topics=['① 선호와 효용','② 예산집합','③ 한계대체율과 조정','④ 효용극대화','⑤ 코너해와 특수 사례','⑥ 효용함수 비교'];
 const steps=['⓪ 두 교점','① A의 접선','② 교환비율','③ X 증가','④ B의 접선','⑤ 교환비율','⑥ X 감소','⑦ 최적점'];
 const questions=['같은 만족을 주는 소비묶음은 어떻게 달라질까?','소득으로 구입할 수 있는 소비묶음은 어디까지일까?','X를 더 살까, 덜 살까?','예산 안에서 가장 높은 무차별곡선은 어디일까?','접점이 없을 때는 어떤 소비묶음을 선택할까?'];
 let s,tab,step,trial,reveal,line,drag,geo;
 const defaults=()=>({k:0,a:.5,b:1,m:120,p:4,q:2,x:10,y:40});
 const show=(id,on)=>$(id).hidden=!on,press=(el,on)=>el.setAttribute('aria-pressed',String(on));
+const relation=['두 재화가 모두 있어야 양의 효용을 얻습니다.','각 재화가 따로 만족을 주며, 콥·더글러스보다 대체하기 쉽습니다.','한 재화가 부족할 때 다른 재화로 대체하기 더 어렵습니다.','일정한 비율로 서로 대체할 수 있습니다.','정해진 비율을 초과한 재화는 추가 만족을 주지 않습니다.','X의 추가 가치는 X가 늘수록 작아지고 Y의 추가 가치는 같습니다.'];
+const meaning=['α는 소득 중 X에 쓰는 비중입니다.','α가 커지면 X의 한계효용에 더 큰 가중치를 둡니다.','α가 클수록 X의 부족이 효용을 더 크게 제약합니다.','a와 b는 각 재화의 한계효용입니다. X 한 개는 Y의 a/b개와 같습니다.','필요한 소비 비율은 Y/X = a/b입니다.','a는 X가 0일 때 X의 한계효용입니다.'];
+const mu=['X·Y 모두 체감','X·Y 모두 체감','X·Y 모두 체감','X·Y 모두 일정','부족한 재화는 일정, 남는 재화는 0. 꺾인 점은 미정의','X 체감, Y 일정'];
+const trend=['체감','체감','체감','일정','구간별로 다름','체감'];
+function preset(k){return {...defaults(),k,a:k<3?.5:k===5?32:1}}
+function compare(){
+ const y=10*+$('probe').value;
+ $('traits').innerHTML=[3,1,0,2,4,5].map(k=>{
+ const c=preset(k),param=k<3?'α = 0.5':k===5?'a = 32':'a = b = 1';
+ return '<tr><td><button data-k="'+k+'">'+names[k]+'</button><br>U = '+forms[k]+'</td><td data-label="관계">'+relation[k]+'</td><td data-label="모수">'+meaning[k]+'<br><strong>'+param+'</strong></td><td data-label="한계효용">'+mu[k]+'</td><td data-label="MRS">'+rules[k]+'<br><strong>'+trend[k]+' · '+fmt(mrs(c,10,y))+'</strong></td></tr>'
+ }).join('')
+}
+$('probe').onchange=compare;
+$('traits').onclick=ev=>{if(!ev.target.matches('button'))return;
+ const k=+ev.target.dataset.k,y=10*+$('probe').value;
+ jump(0);s={...preset(k),y};$('model').value=k;render();nav.children[0].focus()};
+let holdX=0,holdY=0;
+let ax=5,bx=25,product=250,delta=5;
 function jump(t){
+ holdX=holdY=0;show('compare',t===5);document.querySelector('.lab-grid').hidden=t===5;document.querySelector('.lab-details').hidden=t===5;
+ $('same').checked=t===0;$('pair').value=5;$('stride').value=5;
+ ax=5;bx=25;product=250;delta=5;
+ if(t===5){tab=t;$('probe').value=4;render();return}
  tab=t;step=0;trial=false;reveal=false;line=t>=2;drag=false;
- s=defaults();if(t===1)s.y=20;if(t===4){s.k=3;s.a=3}
+ s=defaults();if(t===2){s.x=ax;s.y=50}if(t===1)s.y=20;if(t===4){s.k=3;s.a=3}
  $('tangent').checked=t===0||t>=3;
  $('model').innerHTML=names.map((n,i)=>t===4&&i<3?'':'<option value="'+i+'">'+n+'</option>').join('');
  $('model').value=s.k; render();
@@ -147,7 +201,14 @@ function buttons(node,arr,fn){arr.forEach((v,i)=>{let el=document.createElement(
 buttons(nav,topics,jump);
 const seq=document.querySelector('.steps');
 buttons(seq,steps,setStep);
-function setStep(i){step=i;s.x=i===7?15:i===3?11:i===6?19:i>=4?20:10;s.y=60-2*s.x;$('tangent').checked=i>0;render()}
+function atStep(i){return i===7?15:i===3?ax+delta:i===6?bx-delta:i>=4?bx:ax}
+$('pair').onchange=()=>{ax=+$('pair').value;bx=30-ax;product=2*ax*bx;$('stride').value=ax===5?5:1;delta=+$('stride').value;setStep(step)};
+$('stride').onchange=()=>{delta=+$('stride').value;setStep(step)};
+$('same').onchange=()=>{
+ if(!$('same').checked&&!line){holdX=Math.ceil(s.x/10)*10;holdY=Math.ceil(s.y/10)*10}
+ render()
+};
+function setStep(i){step=i;s.x=atStep(i);s.y=60-2*s.x;$('tangent').checked=i>0;render()}
 $('prev').onclick=()=>setStep(step-1);$('next').onclick=()=>setStep(step+1);
 $('model').onchange=()=>{s.k=+$('model').value;s.a=s.k<3?.5:s.k===5?32:s.k===3?3:1;s.b=1;change()};
 function change(){reveal=false;render()}
@@ -163,7 +224,7 @@ function control(host,id,label,min,max,inc){
  const d=document.createElement('div');d.className='lab-input';
  d.innerHTML='<label for="'+id+'"></label><input type="range" id="'+id+'"><input type="number" id="'+id+'N">';
  $(host).append(d);el=$(id);
- const update=e=>{if(e.target.value!==''){el.value=e.target.value;s[id]=+el.value}change()};
+ const update=e=>{if(['p','q','m'].includes(id))holdX=holdY=0;if(e.target.value!==''){el.value=e.target.value;s[id]=+el.value}change()};
  el.onkeydown=e=>{if(inc==='any'&&['ArrowLeft','ArrowRight','ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();s[id]=clamp(s[id]+(['ArrowLeft','ArrowDown'].includes(e.key)?-.1:.1),+el.min,+el.max);change()}};
  el.oninput=update;$(id+'N').onchange=update;
  }
@@ -174,7 +235,8 @@ function control(host,id,label,min,max,inc){
 
 const purple='#7145b6',teal='#007774',ink='#254959',orange='#b45719',gray='#81949d';
 function plot({k,a,b,x,y,p,q,m},e,active,answer,tangent,X,Y){
- const svg=$('plot'),w=svg.clientWidth,h=svg.clientHeight,L=38,R=w-22,T=24,B=h-33;
+ const svg=$('plot'),w=svg.clientWidth,h=svg.clientHeight,square=$('same').checked;
+ const side=Math.min(w-60,h-57),L=square?38+(w-60-side)/2:38,R=square?L+side:w-22,T=square?24+(h-57-side)/2:24,B=square?T+side:h-33;
  const px=v=>L+(R-L)*v/X,py=v=>B-(B-T)*v/Y,xy=(x,y)=>px(x)+','+py(y);
  geo={L,R,T,B,X,Y};svg.dataset.active=active;
  let out='<defs><clipPath id="frame"><rect x="'+L+'" y="'+T+'" width="'+(R-L)+'" height="'+(B-T)+'"/></clipPath></defs>',keys=[];
@@ -188,10 +250,9 @@ function plot({k,a,b,x,y,p,q,m},e,active,answer,tangent,X,Y){
  out+='<circle cx="'+px(u)+'" cy="'+py(v)+'" r="4.4" fill="'+c+'" stroke="white" stroke-width="1.2"/>';
  label(px(u)+(u>X*.88?-11:11),py(v)+(offset|| (v>Y*.9?18:-9)),t,c,u>X*.88?'end':'start')}
  if(tab===1||active&&tab>2)path([xy(0,0),xy(0,m/q),xy(m/p,0)].join(' '),'none',0,'','#eaf6f4');
- for(let i=0;i<=4;i++){
- const u=X*i/4,v=Y*i/4;
- seg(u,0,u,Y,i?'#dfe8ea':ink,i?.8:1.1);seg(0,v,X,v,i?'#dfe8ea':ink,i?.8:1.1);
- label(px(u),B+17,fmt(u));if(i)label(L-7,py(v)+4,fmt(v),ink,'end')}
+ const nx=X===70?7:4,ny=Y===70?7:4;
+ for(let i=0;i<=nx;i++){const u=X*i/nx;seg(u,0,u,Y,i?'#dfe8ea':ink,i?.8:1.1);label(px(u),B+17,fmt(u))}
+ for(let i=0;i<=ny;i++){const v=Y*i/ny;seg(0,v,X,v,i?'#dfe8ea':ink,i?.8:1.1);if(i)label(L-7,py(v)+4,fmt(v),ink,'end')}
  label(L,15,'Y재 (개)',ink,'start');label(R,B+32,'X재 (개)',ink,'end');
  out+='<g clip-path="url(#frame)">';
  function curve(u,c,d='',z=1.5){
@@ -220,34 +281,34 @@ function plot({k,a,b,x,y,p,q,m},e,active,answer,tangent,X,Y){
  if(tab>0){seg(0,m/q,m/p,0,ink,1.55);key('예산선',ink)}
  const u=utility(s,x,y),r=mrs(s,x,y),C=p*x+q*y>m+eps&&tab?orange:purple;
  if(!tab&&u>0){for(const v of [.65,1.35])curve(v*u,'#adbfcc','3 4',1);key('다른 효용 수준','#adbfcc',1)}
- if(tab===2&&(step===3&&x===11||step===6&&x===19)){
- const t=step===3?11:19;
- seg(t,400/t,t,60-2*t,teal,1.9);
- out+='<circle cx="'+px(t)+'" cy="'+py(400/t)+'" r="2.8" fill="'+teal+'"/>';
+ if(tab===2&&(step===3||step===6)&&x===atStep(step)){
+ const t=x;
+ seg(t,product/t,t,60-2*t,teal,1.9);
+ out+='<circle cx="'+px(t)+'" cy="'+py(product/t)+'" r="2.8" fill="'+teal+'"/>';
  key('같은 효용과의 Y 차이',teal)
  }
- if(tab===2){curve(20,purple);key('U = 20',purple)}
+ if(tab===2){curve(Math.sqrt(product),purple);key('U = '+fmt(Math.sqrt(product)),purple)}
  else if(active){curve(u,C,'5 3');key('T의 무차별곡선',C,1)}
  if(answer){
  if(e.all){seg(0,m/q,m/p,0,teal,1.95,'7 3');key('최적해 전체',teal,1)}
  else{curve(utility(s,e.x,e.y),teal);key('최적 무차별곡선',teal)}}
- if(tab===2&&step!==0&&Math.abs(u-20)>eps&&!answer){curve(u,orange,'5 4');key('이동 후',orange,1)}
+ if(tab===2&&step!==0&&Math.abs(u-Math.sqrt(product))>eps&&!answer){curve(u,orange,'5 4');key('이동 후',orange,1)}
  if(active||answer&&!e.all){
  seg(x,0,x,y,gray,.95,'2 4');seg(0,y,x,y,gray,.95,'2 4')}
- if(tangent&&r!=null&&k!==3&&k!==4){
+ if(tangent&&r!=null&&k!==3&&k!==4&&!(tab===2&&(step===3||step===6))){
  if(Number.isFinite(r))seg(0,y+r*x,X,y-r*(X-x),orange,1.15,'7 4');
  else seg(x,0,x,Y,orange,1.15,'7 4');
  key('접선',orange,1)}
  out+='</g>';
  if(tab===2){
- dot(10,40,'A',purple,-11);dot(20,20,'B',purple,18);
- if(step>0&&step<7&&x!==10&&x!==20)dot(x,y,'T',orange,x<15?19:-12)}
+ dot(ax,2*bx,'A',purple,-11);dot(bx,2*ax,'B',purple,18);
+ if(step>0&&step<7&&x!==ax&&x!==bx)dot(x,y,'T',orange,x<15?19:-12)}
  if(active&&tab!==2&&!(answer&&!e.all&&Math.hypot(x-e.x,y-e.y)<eps))dot(x,y,'T',C);
  if(answer&&!e.all)dot(e.x,e.y,active&&Math.hypot(x-e.x,y-e.y)<eps?'T = E':'E',teal,active&&y>e.y?18:-12);
  svg.innerHTML=out;$('legend').innerHTML=keys.join('');
 }
 function point(ev){
- if(!drag)return;
+ if(!drag||tab===5)return;
  const {L,R,T,B,X,Y}=geo,rect=$('plot').getBoundingClientRect();
  s.x=+clamp((ev.clientX-rect.left-L)*X/(R-L),0,X).toFixed(2);
  if(!line)s.y=+clamp((B-ev.clientY+rect.top)*Y/(B-T),0,Y).toFixed(2);
@@ -255,30 +316,32 @@ function point(ev){
 }
 $('plot').onpointerdown=ev=>{
  if($('plot').dataset.active!=='true')return;
+ const rect=$('plot').getBoundingClientRect(),u=ev.clientX-rect.left,v=ev.clientY-rect.top;
+ if(u<geo.L-4||u>geo.R+4||v<geo.T-4||v>geo.B+4)return;
  $('plot').setPointerCapture(ev.pointerId);drag=true;point(ev)};
 $('plot').onpointermove=point;
 $('plot').onlostpointercapture=()=>drag=false;
 function triangle(x,dx){
- const y=60-2*x,r=y/x,v=400/(x+dx),market=y-2*dx;
+ const y=60-2*x,r=y/x,v=product/(x+dx*delta),market=y-2*dx*delta;
  
  // Mirrored axes for the reverse trade at B.
- const a=dx>0?23:225,b=dx>0?172:75,top=dx>0?24:110,dy=t=>top+dx*21*t;
+ const a=dx>0?23:225,b=dx>0?172:75,top=dx>0?24:110,dy=t=>top+dx*84*t/Math.max(r,2);
  const poly=(t,c,d)=>'<polyline points="'+a+','+top+' '+b+','+top+' '+b+','+dy(t)+' '+a+','+top+'" fill="none" stroke="'+c+'" stroke-width="1.35" stroke-dasharray="'+d+'"/>';
  return '<svg viewBox="0 0 256 135" width="256" aria-label="선택점 근처의 접선과 예산선 확대">'+poly(r,orange,'5 3')+poly(2,ink,'')+
  '<text x="100" y="'+(dx>0?16:128)+'">ΔX = '+(dx>0?'+1':'−1')+'</text>'+
  [r,2].map((t,i)=>'<text x="'+(dx>0?181:1)+'" y="'+(dy(t)+4)+'" fill="'+(i?ink:orange)+'">'+(i?'시장 ':'접선 ')+fmt(-dx*t)+'</text>').join('')+'</svg>'+
  '<small>한계 교환비율을 1단위 폭으로 확대한 그림</small>'+
- '<div class="box">실제로 X를 '+(x+dx)+'개로 바꾸면<br>같은 효용에 필요한 Y = '+fmt(v)+'<br>시장에서 가능한 Y = '+market+'<br><strong>Y가 '+fmt(market-v)+'개 더 있어 효용이 증가합니다.</strong></div>'
+ '<div class="box">실제로 X를 '+(x+dx*delta)+'개로 바꾸면<br>같은 효용에 필요한 Y = '+fmt(v)+'<br>시장에서 가능한 Y = '+market+'<br><strong>Y가 '+fmt(market-v)+'개 더 있어 효용이 증가합니다.</strong></div>'
 }
 
 function lesson(){
- if(!step)return '<div class="eq">U = √(XY) = 20</div>A와 B는 소득을 모두 쓰며 같은 효용을 줍니다. 두 점에서 예산선은 같은 기울기인데 무차별곡선은 어떨까요?';
+ if(!step)return '<div class="eq">U = √(XY) ≈ '+fmt(Math.sqrt(product))+'</div>A와 B는 소득을 모두 쓰며 같은 효용을 줍니다. 두 점에서 예산선은 같은 기울기인데 무차별곡선은 어떨까요?';
  if(step===7)return '<div class="eq">E (15, 30) · U ≈ 21.213<br>MRS = 30/15 = 2 = Pₓ/Pᵧ</div>두 기울기가 −2로 같습니다. 여기서 어느 방향으로 옮겨도 효용이 감소합니다.';
- const A=step<4,t=A?10:20;
- return (s.x!==(step===3?11:step===6?19:t)?'<div class="box">직접 이동한 T와 아래 기준 사례를 비교하세요. 해당 단계 버튼으로 복원합니다.</div>':'')+'<b>'+(A?'A (10, 40)':'B (20, 20)')+'에서의 판단</b><div class="eq">MRS = MUₓ/MUᵧ = Y/X = '+(A?'4':'1')+'<br>Pₓ/Pᵧ = 4/2 = 2</div>'+
- (A?'X를 조금 더 얻기 위해 포기할 의사가 있는 Y는 X 한 단위당 4개입니다. 시장에서는 2개만 내면 되므로 X를 늘리면 유리합니다.':'X를 조금 줄일 때 같은 효용을 유지하려면 X 한 단위당 Y 1개가 필요합니다. 시장에서는 2개를 받으므로 X를 줄이면 유리합니다.')+
+ const A=step<4,t=A?ax:bx,ratio=fmt((60-2*t)/t);
+ return (s.x!==atStep(step)?'<div class="box">직접 이동한 T와 아래 기준 사례를 비교하세요. 해당 단계 버튼으로 복원합니다.</div>':'')+'<b>'+(A?'A':'B')+' ('+t+', '+(60-2*t)+')'+'에서의 판단</b><div class="eq">MRS = MUₓ/MUᵧ = Y/X = '+ratio+'<br>Pₓ/Pᵧ = 4/2 = 2</div>'+
+ (A?'X를 조금 더 얻기 위해 포기할 의사가 있는 Y는 X 한 단위당 '+ratio+'개입니다. 시장에서는 2개만 내면 되므로 X를 늘리면 유리합니다.':'X를 조금 줄일 때 같은 효용을 유지하려면 X 한 단위당 Y '+ratio+'개가 필요합니다. 시장에서는 2개를 받으므로 X를 줄이면 유리합니다.')+
  (step===1||step===4?'<div class="box">접선 기울기 = −MRS<br>예산선 기울기 = −Pₓ/Pᵧ</div>':triangle(t,A?1:-1))+
- (step%3===0?'<b>현재 효용 '+fmt(utility(s,s.x,s.y))+' · 최초 20과 비교</b>':'')
+ (step%3===0?'<b>현재 효용 '+fmt(utility(s,s.x,s.y))+' · 최초 '+fmt(Math.sqrt(product))+'과 비교</b>':'')
 }
 function explain(e){
  const {k,a,b,p,q,m}=s;
@@ -302,9 +365,12 @@ function feedback(e,r){
  return 'MRS '+fmt(r)+(r>p/q?' > ':' < ')+fmt(p/q)+'이므로 X를 조금 '+(r>p/q?'늘리면':'줄이면')+' 효용이 올라갑니다.'
 }
 function render(){
+ if(tab===5){[...nav.children].forEach((n,i)=>press(n,i===tab));compare();return}
  const {k,a,b,m,p,q}=s,e=solve(s),third=tab===2,active=tab<2||trial||third&&step>0&&step<7;
  const answer=third?step===7:tab>=3&&(!trial||reveal);
- const X=!tab?40:Math.ceil(m/p/9)*10,Y=!tab?80:Math.ceil(m/q/9)*10;
+ let X=!tab?40:Math.ceil(m/p/9)*10,Y=!tab?80:Math.ceil(m/q/9)*10;
+ if(active&&!line){X=Math.max(X,holdX);Y=Math.max(Y,holdY)}
+ if($('same').checked)X=Y=Math.max(X,Y);
  s.x=clamp(s.x,0,line?m/p:X);
  s.y=line?Math.max(0,(m-p*s.x)/q):clamp(s.y,0,Y);
  const {x,y}=active||third&&!step?s:e,u=utility(s,x,y),r=mrs(s,x,y),rem=m-p*x-q*y;
@@ -334,16 +400,16 @@ function render(){
  const price='Pₓ/Pᵧ = '+fmt(p/q);
  const ratio='MRS = '+fmt(r);
  const stat=(l,v)=>'<span>'+l+' <b>'+v+'</b></span>';
- $('stats').innerHTML=(answer&&e.all&&!active?stat('최적해','예산선 전체'):third&&!step?stat('A · B','같은 효용'):stat(third&&step!==7&&x===10?'A':third&&step!==7&&x===20?'B':active?'T':'E','('+fmt(x)+', '+fmt(y)+')'))+stat('효용',fmt(u))+
+ $('stats').innerHTML=(answer&&e.all&&!active?stat('최적해','예산선 전체'):third&&!step?stat('A · B','같은 효용'):stat(third&&step!==7&&x===ax?'A':third&&step!==7&&x===bx?'B':active?'T':'E','('+fmt(x)+', '+fmt(y)+')'))+stat('효용',fmt(u))+
  (tab?stat('지출',fmt(p*x+q*y))+stat(rem<-eps?'부족':'잔액',fmt(Math.abs(rem))):'')+
  (tan?stat('MRS',fmt(r)):'');
  $('hint').textContent=(tab?p+'X + '+q+'Y = '+m+'　·　'+price+'　':'')+
  (active?(line?'그래프에서 X 위치를 누르면 예산선 위로 이동합니다.':'그래프를 누르거나 소비량을 직접 입력하세요.'+(tab?' 옅은 청록색은 소비 가능 영역입니다.':'')):'');
  let html='<b>'+names[k]+'</b><div class="eq">U = '+forms[k]+'</div>';
- if(!tab)html+=meanings[k]+'<p>'+deriv[k]+'</p>'+(x*y>0&&r!=null?'<div class="box">MUₓ = '+fmt([a*u/x,a/(2*Math.sqrt(x)),a*(u/x)**2,a,a*x<b*y?a:0,a/(1+x)][k])+'　MUᵧ = '+fmt([(1-a)*u/y,(1-a)/(2*Math.sqrt(y)),(1-a)*(u/y)**2,b,a*x>b*y?b:0,1][k])+'</div>':'');
+ if(!tab)html+='<div class="traits"><div><b>관계</b>'+relation[k]+'</div><div><b>모수</b>'+meaning[k]+'</div><div><b>한계효용</b>'+mu[k]+'</div>'+deriv[k]+'</div>'+(x*y>0&&r!=null?'<div class="box">MUₓ = '+fmt([a*u/x,a/(2*Math.sqrt(x)),a*(u/x)**2,a,a*x<b*y?a:0,a/(1+x)][k])+'　MUᵧ = '+fmt([(1-a)*u/y,(1-a)/(2*Math.sqrt(y)),(1-a)*(u/y)**2,b,a*x>b*y?b:0,1][k])+'</div>':'');
  if(tab===1||trial)html+='<div class="box">'+(rem<-eps?'<b class="orange">구입 불가능</b> · 소득이 '+fmt(-rem)+'만큼 부족합니다.':rem>eps?'구입 가능 · 소득이 '+fmt(rem)+'만큼 남습니다.':'예산선 위 · 소득을 모두 사용합니다.')+'</div>';
  if(tan&&(k===3||k===4))html+='<p>'+(k===3?'접선은 직선인 무차별곡선과 겹칩니다.':r===null?'꺾인 점에는 하나의 접선이 없습니다.':'접선 방향은 해당 무차별곡선의 직선 구간과 같습니다.')+'</p>';
- if(tan)html+='<div class="eq">MRS<sub>XY</sub> = MUₓ/MUᵧ<br>'+rules[k]+'<br>'+ratio+(tab?'　·　'+price:'')+'</div>';
+ if(tan)html+='<div class="eq">MRS<sub>XY</sub> = MUₓ/MUᵧ · '+trend[k]+'<br>'+rules[k]+'<br>'+ratio+(tab?'　·　'+price:'')+'</div>';
  if(answer&&!third){
  const row=(l,t)=>'<tr><td>'+l+'</td><td>'+fmt(t.x)+'</td><td>'+fmt(t.y)+'</td><td>'+fmt(utility(s,t.x,t.y))+'</td></tr>';
  html+='<table><tr><th>선택</th><th>X</th><th>Y</th><th>효용</th></tr>'+(trial?row('T',s):'')+row(e.all?'예시': 'E',e)+'</table><div class="box">'+explain(e)+'</div>'+(trial?feedback(e,r):meanings[k])

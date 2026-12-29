@@ -8,7 +8,7 @@
 
 ## 소비자 선택
 
-- [효용극대화와 소비자의 선택](utility-maximization.html) · 여섯 효용함수, 예산집합, MRS와 상대가격, 직접 탐색과 코너해를 다루는 독립 HTML이다. [조작 매뉴얼](guides/utility-maximization-guide.pdf)
+- [효용극대화와 소비자의 선택](utility-maximization.html) · 여섯 효용함수의 특성 비교, 예산집합, MRS와 상대가격, 직접 탐색과 코너해를 다루는 독립 HTML이다. [조작 매뉴얼](guides/utility-maximization-guide.pdf)
 
 - [소득소비곡선과 엥겔곡선의 도출](engel-curve.html) · 소득별 최적점에서 두 엥겔곡선을 도출하고 네 가지 선호 모형을 비교한다.
   - [조작 매뉴얼(PDF · 2쪽)](guides/engel-curve-guide.pdf) · [인쇄용 HTML](guides/engel-curve-guide.html) · 강의 사례 재현과 자유 탐색 안내.

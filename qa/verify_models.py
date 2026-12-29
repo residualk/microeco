@@ -1002,10 +1002,22 @@ def utility_maximization(page):
         assert max(f(m*i/(2000*p),m*(2000-i)/(2000*q)) for i in range(2001))<=u+1e-7,c
     tabs=page.locator("nav button")
     tabs.nth(2).click()
-    for i,(x,y) in enumerate([(10,40),(10,40),(10,40),(11,38),(20,20),(20,20),(19,22),(15,30)]):
+    for i,(x,y) in enumerate([(5,50),(5,50),(5,50),(10,40),(25,10),(25,10),(20,20),(15,30)]):
         page.locator(".steps button").nth(i).click()
         assert page.evaluate("[s.x,s.y]")==[x,y]
         assert page.evaluate("Array.from(document.querySelectorAll('svg [stroke]')).every(el=>parseFloat(getComputedStyle(el).strokeWidth)<=2)")
+    page.select_option("#pair","10")
+    page.locator(".steps button").nth(3).click()
+    assert page.evaluate("[s.x,s.y]")==[11,38]
+    page.check("#same")
+    assert page.evaluate("geo.X===geo.Y && Math.abs((geo.R-geo.L)-(geo.B-geo.T))<0.01")
+    tabs.nth(5).click()
+    assert page.locator("#traits tr").count()==6
+    assert page.evaluate("[1,0,2].map(k=>mrs(preset(k),10,40))")==[2,4,16]
+    page.select_option("#probe","1")
+    page.click('#traits button[data-k="4"]')
+    assert page.evaluate("[tab,s.k,s.x,s.y]")==[0,4,10,10]
+    assert "미정의" in page.inner_text("#result")
     tabs.nth(3).click()
     page.click("#try")
     page.fill("#xN","13")
