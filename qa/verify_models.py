@@ -1132,6 +1132,9 @@ def welfare_case(page):
             if cost(a)<cost(b): hi=b
             else: lo=a
         return cost((lo+hi)/2)
+    assert page.locator("label[for=pN]").inner_text().startswith("X재 최초 가격")
+    assert page.locator("label[for=qN]").inner_text().startswith("X재 변경 가격")
+    assert page.locator("#fixed-y-price").inner_text()=="Y재 가격 Pᵧ = 2 (고정)"
     tabs=page.locator("nav button")
     for i,label in [(1,"C ("),(2,"D (")]:
         tabs.nth(i).click()
