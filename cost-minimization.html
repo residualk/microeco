@@ -1,5 +1,8 @@
-<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>비용최소화와 생산요소 선택</title><style>/* Interactive Lab UI v1.0 — standalone responsive starter */
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>비용최소화와 생산요소 선택</title>
+<style>
+/* Interactive Lab UI v1.0 — standalone responsive starter */
 :root{color-scheme:light;--bg:#f2f5f5;--card:#fff;--ink:#153b45;--muted:#52666d;--line:#d2dcdc;--accent:#087d80;--secondary:#b76849;font:13px/1.45 system-ui,"Malgun Gothic",sans-serif}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink)}button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .lab-header{background:#153b45;color:white;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;flex-wrap:wrap}.lab-header h1{font-size:19px;margin:0}.lab-actions{display:flex;gap:6px;flex-wrap:wrap}.lab-actions button{background:#28515a;color:#fff;border:1px solid #78969d;border-radius:4px;padding:5px 9px}
@@ -23,41 +26,112 @@ html.embed .lab-panel{max-height:none;overflow:visible}html.embed .lab-chart svg
   html.embed.detail .lab-chart svg{max-height:none}
 }
 
-body{word-break:keep-all}button,select{border:1px solid #bdced2;border-radius:6px;padding:7px;background:white;color:inherit;font-weight:600}button:hover{background:#e4f3f1}button[aria-pressed=true],.primary{background:#076e71;color:white}.primary:hover{background:#09565b}
-nav,.row{display:flex;gap:5px;flex-wrap:wrap}nav button,.row button{flex:auto}nav{margin-bottom:8px}
-#prompt{font-size:1.18rem;font-weight:700;margin:9px 2px}
-.layout{display:grid;grid-template-columns:232px minmax(0,1fr);gap:8px;align-items:start}
-.lab-panel{padding:12px}aside>*{margin-bottom:10px}aside button,select{width:100%}.row button{width:auto}
+body{word-break:keep-all;overflow-wrap:anywhere}
+button,select,input[type=number]{border:1px solid #b9cccf;color:inherit;background:white;border-radius:5px;padding:5px 7px}
+button:hover{border-color:var(--accent)}button:disabled{opacity:.45;cursor:default}
+button[aria-pressed=true],.primary{background:#086e71;color:white;border-color:#086e71}
+nav,.row{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}
+nav button{flex:1 1 auto;padding:8px;font-weight:650}
+.lab-grid{grid-template-columns:238px minmax(0,1fr) 295px}
+.lab-panel{padding:12px}select,.wide{width:100%;margin:5px 0 9px}
+.lab-input{margin:6px 0;gap:2px 8px}.lab-input label{display:flex;justify-content:space-between}
+small,.sub{color:var(--muted);font-size:.93em}
+.box,.eq{background:#edf7f6;padding:10px;border-radius:6px;margin:8px 0;line-height:1.65}
+.eq{font-size:1.1em;background:#f2f4fa;color:#383d70;font-variant-numeric:tabular-nums}
+strong,.green{color:#007471}.purple{color:#184fc5}.orange{color:#a11836}
+.steps{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:10px}.steps button{text-align:left}
+#plot{width:100%;height:clamp(325px,calc(100dvh - 316px),575px);touch-action:pan-y}
+#plot[data-active=true]{cursor:crosshair}
+#plot *{vector-effect:non-scaling-stroke}
+#legend{display:flex;gap:5px 12px;flex-wrap:wrap;font-size:.95em}
+i{display:inline-block;vertical-align:middle;width:24px;margin-right:5px;border-top:2px solid}
+#stats{display:flex;flex-wrap:wrap;gap:5px 18px;font-variant-numeric:tabular-nums;background:#f4f7f8;border-radius:5px;padding:8px;margin:6px 0}
+#stats b{font-size:1.15em}#result{line-height:1.56}
+summary{cursor:pointer;font-weight:600}#hint{margin:7px 0 0}
 [hidden]{display:none!important}
-.lab-input label{font-weight:650}input[type=number]{border:1px solid #b9cdd1;padding:4px;border-radius:4px}
-#formula,.note{background:#eff7f6;padding:9px;border-radius:5px}#formula{font-size:1.08rem;font-weight:650}
-#plots{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}#plots.pair{grid-template-columns:repeat(2,minmax(0,1fr))}
-.plot{min-width:0}svg{width:100%}svg.pick{cursor:crosshair;touch-action:pan-y}
-#key{display:flex;justify-content:center;gap:4px 16px;flex-wrap:wrap;font-weight:600}
-#key i{display:inline-block;width:21px;vertical-align:middle;border-top:2px solid;margin-right:5px}
-.lab-kpis{grid-template-columns:repeat(4,1fr)}.lab-kpis>div{padding:6px 12px}.lab-kpis output{font-size:1.32rem}
-#feedback{margin-top:8px;border-left:3px solid #148382;line-height:1.6}
-details{background:white;border:1px solid var(--line);padding:8px 12px;border-radius:6px}summary{cursor:pointer;font-weight:bold}
-html:not(.embed):not(.detail) .lab-panel{max-height:none}
-@media(max-width:999px){.layout{grid-template-columns:200px minmax(0,1fr)}#plots.pair{grid-template-columns:1fr}.lab-panel{padding:8px}nav button{padding:6px;font-size:.95rem}}
-@media(max-width:679px){.layout{grid-template-columns:1fr}.lab-kpis{grid-template-columns:1fr 1fr}aside.lab-panel{display:grid;grid-template-columns:1fr 1fr;gap:7px;align-items:center}aside>*{margin:0;grid-column:1/-1}aside .lab-input{grid-column:auto;grid-template-columns:1fr 60px;margin:0}nav button{flex:1 1 30%}.lab-kpis>div{padding:4px 8px}}
-</style>
-<header class="lab-header"><h1>비용최소화와 생산요소 선택</h1><div class="lab-actions"><button data-ui="detail">상세 보기</button><button data-ui="large">큰 글자</button><button data-ui="reset">초기화</button><button data-ui="full">전체 화면</button></div></header>
-<main class="lab"><nav aria-label="실험 선택"></nav><div id="prompt"></div><div class="lab-kpis" id="stats"></div>
-<div class="layout"><aside class="lab-panel">
-<div id="mode" class="row"><button id="demo">설명 보기</button><button id="try">직접 탐색</button></div>
-<select id="tech" aria-label="생산기술"><option>콥-더글라스</option><option>완전대체</option><option>완전보완</option></select>
-<div id="dual" class="row"><button id="min">비용 최소</button><button id="max">생산량 최대</button></div>
-<div id="formula"></div><div id="fixed"></div>
-<div id="controls" style="display:contents"></div>
-<div id="starts" class="row"><button id="a">A에서 출발</button><button id="d">D에서 출발</button></div>
-<label id="shade"><input type="checkbox" id="fill" checked> 두 제약의 공통 영역</label>
-<div id="tip" class="lab-note"></div>
-<button id="answer" class="primary">정답 확인</button>
-</aside>
-<section class="lab-panel"><div id="plots"><div class="plot"><h2 id="title"></h2><svg id="left" role="img" aria-label="노동과 자본 평면"></svg></div><div class="plot" id="second"><h2>노동투입량에 따른 총비용 · Q = 8</h2><svg id="right" class="pick" role="img" aria-label="생산량 8을 유지하는 비용"></svg></div></div><div id="key"></div>
-<div id="feedback" class="note" aria-live="polite"></div></section></div>
-<details class="lab-details"><summary>계산 과정과 해석</summary><div id="math"></div></details></main>
+@media(min-width:1000px){html:not(.embed):not(.detail) .lab-panel{max-height:calc(100dvh - 166px)}.lab-controls .lab-input{margin:3px 0;gap:1px 6px}.lab-controls input[type=number]{padding:3px 6px}}
+@media(max-width:999px){.lab-grid{grid-template-columns:210px minmax(0,1fr)}.lab-results{grid-column:1/-1}.lab-panel{padding:9px}#plot{height:350px}nav button{padding:6px} }
+html.embed #plot{height:345px}
+@media(min-width:680px) and (max-width:999px){
+html.embed:not(.detail) #result{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 16px;align-items:center}
+html.embed:not(.detail) #result>*{margin:0}
+html.embed:not(.detail) .lab-input{margin:3px 0}
+html.embed:not(.detail) .lab-panel{padding:7px}
+html.embed:not(.detail) nav button{padding:4px}
+}html.embed .lab-panel{max-height:none}
+@media(max-width:679px){.lab-grid{grid-template-columns:1fr}nav{display:grid;grid-template-columns:1fr 1fr}nav button:last-child{grid-column:1/-1}
+.lab-input{grid-template-columns:90px minmax(0,1fr) 75px}.lab-input label{grid-column:auto;display:block}.lab-input small{display:block;font-size:11px}#plot,html.embed #plot{height:300px}}
+#compare{max-height:none;overflow:visible;padding:16px}
+#compare td,#compare th{text-align:left;padding:5px 10px}
+#compare th{background:#e8f3f2}
+#compare tbody tr:nth-child(even){background:#f6f9fa}
+#compare button{font-weight:bold;color:#06696c}
+#compare .row{justify-content:space-between;align-items:center}
+#compare .box{margin-bottom:0}
+#compare select{width:auto;margin:0}
+#compare td:nth-child(1){min-width:142px}
+#compare td:nth-child(3){max-width:340px}
+#compare td:nth-child(4){min-width:120px}
+#compare td:nth-child(5){min-width:155px}
+#sameLabel{display:block;margin-top:8px}
+.traits{margin:6px 0}.traits div{margin:5px 0}
+.traits b{color:#086d72;margin-right:6px}
+@media(max-width:999px){
+#compare table,#compare tbody,#compare tr,#compare td{display:block;max-width:none!important}
+#compare thead{display:none}#compare td{border:none;padding:3px 8px}
+#compare td[data-label]:before{content:attr(data-label) '  ';color:#086d72;font-weight:600}
+#compare tr{border-top:1px solid #c4d9db;padding:7px 0}
+#compare tbody{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+}
+@media(max-width:679px){#compare tbody{grid-template-columns:1fr}nav button:last-child{grid-column:auto}}
+#costPanel .row button{flex:1;padding:6px 2px}
+#costPanel label{display:block}#costChart{vertical-align:middle}
+#costExtra svg{width:100%;height:auto;max-height:none}
+#costExtra{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
+#plot text{paint-order:stroke;stroke:#fff;stroke-width:2.2px;stroke-linejoin:round}
+@media(min-width:680px) and (max-width:999px){nav button{flex:1 1 23%}}
+@media(min-width:1000px) and (max-width:1160px){.lab-grid{grid-template-columns:213px minmax(0,1fr) 250px}nav button{padding:6px 3px}}
+@media(max-width:679px){nav button:last-child{grid-column:1/-1}}
+</style></head>
+<body><header class="lab-header"><h1>비용최소화와 생산요소 선택</h1><div class="lab-actions"><button data-ui="detail" aria-pressed="false">상세 보기</button><button data-ui="large" aria-pressed="false">큰 글자</button><button data-ui="reset">초기화</button><button data-ui="full">전체 화면</button></div></header><main class="lab">
+<nav aria-label="학습 주제"></nav>
+<section id="compare" hidden class="lab-panel">
+<div class="row"><h2>다섯 생산함수의 특성</h2><label>비교할 투입조합　<select id="probe"><option value="4">L = 10, K = 40</option><option value="1">L = 10, K = 10</option><option value="0.25">L = 10, K = 2.5</option></select></label></div>
+<p>같은 투입조합에서 기술에 따라 자본을 노동으로 대체할 수 있는 정도를 비교하세요. 위에서 아래로 갈수록 대체가 어려워집니다.</p>
+<table><thead><tr><th>함수 · ①에서 열기</th><th>두 요소의 관계</th><th>모수의 의미</th><th>한계생산물</th><th>한계기술대체율과 현재 값</th></tr></thead><tbody id="traits"></tbody></table>
+<div class="box"><strong>한계생산물 체감과 규모수익불변은 함께 나타날 수 있을까?</strong><br>한계생산물은 다른 요소를 고정하고 한 요소를 늘릴 때의 생산량 변화입니다. 규모수익은 모든 요소를 같은 비율로 늘렸을 때의 변화입니다. 다섯 기술 모두 노동과 자본을 두 배로 투입하면 생산량도 두 배가 됩니다. 표의 MRTS 변화는 등량곡선을 따라 노동을 늘리는 경우입니다.</div>
+</section>
+<div class="lab-grid">
+<section class="lab-panel lab-controls"><h2 id="left">실험 조건</h2>
+<div id="params"><label for="model">생산함수</label><select id="model"></select><div id="inputs"></div></div>
+<div id="sequence"><div class="steps"></div><div class="row"><button id="prev">이전</button><button class="primary" id="next">다음 단계 →</button></div>
+<label>두 교점의 위치<select id="pair"><option value="5">넓게 · A(5, 50) B(25, 10)</option><option value="10">기존 · A(10, 40) B(20, 20)</option></select></label>
+<label>실제 노동 이동 폭<select id="stride"><option value="5">5단위</option><option value="1">1단위</option></select></label>
+<div>Q = 4√(LK)　·　4L + 2K = 120</div></div>
+<button class="wide primary" id="try"></button>
+<div id="costPanel" hidden>
+<div id="given"></div><div id="fixedInputs"></div>
+<div class="row"><button id="shift">등비용선 이동</button><button id="along">조합 선택</button></div>
+<div id="costInputs"></div>
+<div class="row" id="anchors"><button id="startA">A에서 출발</button><button id="startB">B에서 출발</button></div>
+<label id="showCost"><input id="costChart" type="checkbox"> 노동량별 총비용 그래프</label>
+<label id="fillLabel"><input id="shade" type="checkbox" checked> 두 제약의 공통 영역</label>
+<button id="restore" class="wide">기본 사례로 돌아가기</button></div>
+<div id="pick"><div id="modes" class="row"><button id="area">전체 영역</button><button id="line">등비용선 위</button></div>
+<div id="bundle"></div><div id="move" class="row"><button id="minus">L −1</button><button id="plus">L +1</button></div></div>
+<label id="tlabel"><input type="checkbox" id="tangent"> 접선과 한계기술대체율 표시</label>
+<label id="sameLabel"><input type="checkbox" id="same"> L·K축 범위와 단위 길이 맞춤</label>
+<button id="answer" class="wide primary">정답 확인</button>
+</section>
+<section class="lab-panel lab-chart"><h2 id="question"></h2><div id="legend"></div>
+<svg id="plot" role="img" aria-label="노동과 자본 투입량 그래프"></svg>
+<div id="stats"></div><p class="sub" id="hint"></p></section>
+<section class="lab-panel lab-results"><h2>관찰과 해석</h2><div id="result" aria-live="polite"></div>
+<button id="bridge" class="primary wide" hidden>이 생산량으로 ⑤ 비용최소화 →</button>
+<div id="costExtra" hidden></div></section>
+</div>
+<details class="lab-details lab-panel"><summary>계산 근거와 읽는 법</summary><div id="notes"></div></details>
+</main>
 <script>/* UI only; model is supplied by the individual page. */
 (()=>{const root=document.documentElement,bar=document.querySelector('.lab-actions');let last=0;
 if(parent!==window)root.classList.add('embed');
@@ -69,142 +143,440 @@ window.bindLabNumber=(range,number,render)=>{const a=document.getElementById(ran
 })();</script>
 <script>
 'use strict';
-const $=id=>document.getElementById(id), fmt=x=>String(+x.toFixed(4)), press=(id,v)=>$(id).setAttribute('aria-pressed',v), show=(id,v)=>$(id).hidden=!v;
-const names=['① 등량곡선과 등비용선','② 최소비용 찾기','③ MRTS와 요소상대가격','④ 생산기술과 최적해','⑤ 비용최소화와 생산량 극대화'];
-const questions=['생산량과 비용 조건을 동시에 만족하는 조합은 어디에 있을까?','목표 생산량을 유지하며 비용을 어디까지 낮출 수 있을까?','노동을 더 쓰면 같은 생산량을 더 적은 비용으로 만들 수 있을까?','생산기술이 달라져도 두 선이 접하는 곳에서 비용이 최소가 될까?','생산량을 고정할 때와 비용을 고정할 때 무엇이 달라질까?'];
-const specs={q:['목표 생산량 Q',4,8,4,8],w:['임금 w',1,4,1,4],r:['자본임대료 r',1,4,1,1],c:['총비용 C',0,16,.01,10],l:['노동 L',.5,4,.01,.5],u:['비교 생산량 Q',4,16,.1,12]};
-let tab=0,s,states;
-function reset(){
- states=names.map(()=>({q:8,w:4,r:1,c:10,l:.5,u:12,trial:false,reveal:false,tech:0,max:false,fill:true}));
- switchTab(0);
+const $=id=>document.getElementById(id),nav=document.querySelector('nav');
+const names=['콥-더글라스','제곱근 합의 제곱','조화평균형','완전대체','완전보완'];
+const forms=['4L<sup>α</sup>K<sup>1−α</sup>','4[α√L + (1−α)√K]²','4LK / [αK + (1−α)L]','aL + bK','min(aL, bK)'];
+const meanings=[
+ '노동의 산출탄력성 α는 최적점에서 노동비용이 총비용에서 차지하는 비중과 같습니다.',
+ '가중합 전체를 제곱하므로 두 투입량을 두 배로 늘리면 생산량도 두 배가 됩니다.',
+ '가격비가 달라져도 최적 투입비율은 콥-더글라스보다 적게 변합니다.',
+ '노동 한 단위는 자본 a/b 단위를 대체합니다. 가격에 따라 한 요소만 쓰는 것이 유리할 수 있습니다.',
+ '필요한 투입비율 K/L은 a/b입니다. 이미 충분한 요소만 추가해도 생산량은 늘지 않습니다.'];
+const rules=['α/(1−α) · K/L','α/(1−α) · √(K/L)','α/(1−α) · (K/L)²','a/b','aL < bK이면 ∞, aL > bK이면 0, 꺾인 점에서는 미정의'];
+const deriv=['MPₗ = αQ/L, MPₖ = (1−α)Q/K','S = α√L + (1−α)√K, MPₗ = 4αS/√L, MPₖ = 4(1−α)S/√K','D = αK + (1−α)L, MPₗ = 4αK²/D², MPₖ = 4(1−α)L²/D²','MPₗ = a, MPₖ = b','노동이 부족하면 (MPₗ, MPₖ) = (a, 0), 자본이 부족하면 (0, b)'];
+const eps=1e-8,clamp=(v,l,h)=>Math.min(h,Math.max(l,v)),fmt=v=>v==null||Number.isNaN(v)?'미정의':v===Infinity?'∞':String(+v.toFixed(3));
+function output({k,a,b},x,y){
+ switch(k){
+ case 0:return 4*x**a*y**(1-a);
+ case 1:return 4*(a*Math.sqrt(x)+(1-a)*Math.sqrt(y))**2;
+ case 2:return 4*x*y/(a*y+(1-a)*x||1);
+ case 3:return a*x+b*y;
+ case 4:return Math.min(a*x,b*y);
+
+ }}
+function mrts({k,a,b},x,y){
+ if(k===3)return a/b;
+ if(k===4)return Math.abs(a*x-b*y)<eps?null:a*x<b*y?Infinity:0;
+
+ return x+y===0?null:a/(1-a)*(y/x)**[1,.5,2][k];
 }
-function switchTab(i){
- tab=i;s=states[i];$('tech').selectedIndex=s.tech;$('fill').checked=s.fill;
- document.querySelectorAll('nav button').forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
- for(const id in specs)$(id).value=$(id+'N').value=s[id];
- render();
+function solve({k,a,b,m,p,q}){
+ const r=p/q,h=m/p;
+ let x,all=false;
+ if(k<3)x=m/(p+q*(r*(1-a)/a)**[1,2,.5][k]);
+ if(k===3){all=Math.abs(a/b-r)<eps;x=all?h/2:a/b>r?h:0}
+ if(k===4)x=m/(p+q*a/b);
+
+ return {x,y:Math.max(0,(m-p*x)/q),all};
 }
-names.forEach((name,i)=>{const b=document.createElement('button');b.textContent=name;b.onclick=()=>switchTab(i);document.querySelector('nav').append(b)});
-for(const [id,[label,min,max,step,val]] of Object.entries(specs)){
- $('controls').insertAdjacentHTML('beforeend','<div class="lab-input" id="'+id+'Box"><label for="'+id+'">'+label+' <small>('+min+'–'+max+')</small></label><input type="range" id="'+id+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+val+'"><input type="number" id="'+id+'N" aria-label="'+label+' 입력" min="'+min+'" max="'+max+'" step="'+step+'"></div>');
- bindLabNumber(id,id+'N',()=>{s[id]=+$(id).value;s.reveal=false;render()});
+const topics=['① 생산기술과 생산량','② 등비용선과 요소 선택','③ 한계기술대체율과 조정','④ 생산량 극대화','⑤ 비용최소화','⑥ 코너해와 특수 사례','⑦ 생산함수 비교'];
+const steps=['⓪ 두 교점','① A의 접선','② 대체비율','③ 노동 증가','④ B의 접선','⑤ 대체비율','⑥ 노동 감소','⑦ 최적점'];
+const questions=['같은 생산량을 얻는 노동과 자본의 조합은?','주어진 비용으로 어떤 조합을 선택할 수 있을까?','노동을 더 쓸까, 덜 쓸까?','같은 비용으로 도달할 수 있는 가장 높은 등량곡선은?','생산량을 유지하며 비용을 어디까지 낮출 수 있을까?','두 선이 접하지 않을 때는 어떤 조합을 선택할까?'];
+let s,tab,step,trial,reveal,line,drag,geo;
+const defaults=()=>({k:0,a:.5,b:1,m:120,p:4,q:2,x:10,y:40});
+const show=(id,on)=>$(id).hidden=!on,press=(el,on)=>el.setAttribute('aria-pressed',String(on));
+const relation=['두 요소가 모두 필요하며 서로 대체할 수 있습니다.','한 요소만으로도 생산할 수 있습니다. 콥-더글라스보다 대체가 쉽습니다.','한 요소가 부족하면 다른 요소로 대체하기 어렵습니다.','일정한 비율로 서로 대체할 수 있습니다.','필요한 투입비율을 넘는 요소는 생산량을 늘리지 않습니다.'];
+const meaning=['α는 노동의 산출탄력성입니다.','α는 노동의 제곱근에 붙는 가중치입니다.','α가 클수록 노동 부족의 영향이 큽니다.','a와 b는 각각 노동과 자본의 한계생산물입니다.','필요한 투입비율은 K/L = a/b입니다.'];
+const mu=['두 요소 모두 체감','두 요소 모두 체감','두 요소 모두 체감','두 요소 모두 일정','부족한 요소는 일정, 남는 요소는 0. 꺾인 점은 미정의'];
+const trend=['체감','체감','체감','일정','구간별로 다름'];
+function preset(k){return {...defaults(),k,a:k<3?.5:1}}
+function compare(){
+ const y=10*+$('probe').value;
+ $('traits').innerHTML=[3,1,0,2,4].map(k=>{
+ const c=preset(k),param=k<3?'α = 0.5':'a = b = 1';
+ return '<tr><td><button data-k="'+k+'">'+names[k]+'</button><br>Q = '+forms[k]+'</td><td data-label="관계">'+relation[k]+'</td><td data-label="모수">'+meaning[k]+'<br><strong>'+param+'</strong></td><td data-label="한계생산물">'+mu[k]+'</td><td data-label="MRTS">'+rules[k]+'<br><strong>'+trend[k]+' · '+fmt(mrts(c,10,y))+'</strong></td></tr>'
+ }).join('')
 }
-function change(v){Object.assign(s,v);switchTab(tab)}
-$('try').onclick=()=>change({trial:true,reveal:false});$('demo').onclick=()=>change({trial:false,reveal:false});
-$('answer').onclick=()=>change({reveal:!s.reveal});
-$('a').onclick=()=>change({l:.5,reveal:false});$('d').onclick=()=>change({l:2,reveal:false});
-$('min').onclick=()=>change({max:false});$('max').onclick=()=>change({max:true});
-$('tech').onchange=()=>change({tech:$('tech').selectedIndex});$('fill').onchange=()=>change({fill:$('fill').checked});
-document.addEventListener('lab-reset',reset);
-function optimum(q,w,r,t){
- const h=q/4;
- let l=h*Math.sqrt(r/w),k=h*Math.sqrt(w/r);
- if(t===1){l=w<=r?2*h:0;k=w<=r?0:2*h}
- if(t===2)l=k=h;
- return {l,k,c:w*l+r*k,many:t===1&&w===r};
+$('probe').onchange=compare;
+$('traits').onclick=ev=>{if(!ev.target.matches('button'))return;
+ const k=+ev.target.dataset.k,y=10*+$('probe').value;
+ jump(0);s={...preset(k),y};$('model').value=k;render();nav.children[0].focus()};
+let holdX=0,holdY=0;
+let ax=5,bx=25,product=250,delta=5;
+function jump(t,transfer=null){
+ show('costPanel',t===4);show('bridge',false);show('costExtra',false);$('costChart').checked=false;
+ holdX=holdY=0;show('compare',t===6);document.querySelector('.lab-grid').hidden=t===6;document.querySelector('.lab-details').hidden=t===6;
+ $('same').checked=false;$('pair').value=5;$('stride').value=5;
+ ax=5;bx=25;product=250;delta=5;
+ document.querySelectorAll('.lab-panel').forEach(el=>el.scrollTop=0);
+ if(t===6){tab=t;$('probe').value=4;render();return}
+ tab=t;step=0;trial=false;reveal=false;line=t>=2;drag=false;
+ s=defaults();if(t===2){s.x=ax;s.y=50}if(t===1)s.y=20;if(t===5){s.k=3;s.a=3}
+ $('tangent').checked=t===0||t>=3;
+ $('model').innerHTML=names.map((n,i)=>t===5&&i<3?'':'<option value="'+i+'">'+n+'</option>').join('');
+ $('model').value=s.k;if(t===4)startCost(transfer);render();
 }
-const blue='#245ac5',ink='#193450',purple='#9d318a',green='#087947',orange='#bf530b',grey='#82909f';
-function chart(id,xm,ym,yname){
- const svg=$(id),W=Math.max(265,Math.floor(svg.parentElement.clientWidth)),H=W>680?Math.min(430,Math.max(305,(parent===window?innerHeight:760)-398)):Math.min(375,W*.82+34);
- const X=x=>43+(W-64)*x/xm,Y=y=>H-34-(H-57)*y/ym;
- svg.setAttribute('viewBox',[0,0,W,H].join(' '));svg.scaleX=xm/(W-64);
- let g='<defs><clipPath id="clip'+id+'"><rect x="43" y="23" width="'+(W-64)+'" height="'+(H-57)+'"/></clipPath></defs>',dots='';
- const path=(pts,col,width=1.6,dash='',fill='none')=>{
- g+='<path clip-path="url(#clip'+id+')" d="M'+pts.map(([x,y])=>X(x).toFixed(2)+' '+Y(y).toFixed(2)).join('L')+'" stroke="'+col+'" stroke-width="'+width+'" stroke-dasharray="'+dash+'" fill="'+fill+'"/>'};
- function label(x,y,str,col,anchor='middle'){return '<text x="'+x+'" y="'+y+'" fill="'+col+'" text-anchor="'+anchor+'" style="font-size:1rem;paint-order:stroke;stroke:white;stroke-width:3px">'+str+'</text>'}
- for(let i=0;i<=4;i++){
- const x=i*xm/4,y=i*ym/4;
- path([[x,0],[x,ym]],i?'#dbe3e8':ink,i?1:2);path([[0,y],[xm,y]],i?'#dbe3e8':ink,i?1:2);
- g+=label(X(x),H-15,fmt(x),grey);if(i)g+=label(35,Y(y)+4,fmt(y),grey,'end')
- }
- g+=label(9,14,yname,ink,'start')+label(W-3,H-2,'노동 L',ink,'end');
- function dot(x,y,c,name,offset=1){
- if(x>xm+1e-7||y>ym+1e-7)return;
- const a=X(x),b=Y(y),dx=a>W-60?-10:10;
- dots+='<circle cx="'+a+'" cy="'+b+'" r="'+(c===green?6:4.6)+'" fill="'+(c===green?'white':c)+'" stroke="'+(c===green?c:'white')+'" stroke-width="2"/>'+label(a+dx,b+(offset<0?18:b<38?8:-9),name,c,dx<0?'end':'start')
- }
- return {path,dot,end:()=>svg.innerHTML=g+dots};
-}
-function sample(a,b,fn){return Array.from({length:401},(_,i)=>{const x=a+(b-a)*i/400;return [x,fn(x)]})}
-function render(){
- const {w,r,l,tech:t,max}=s,third=tab===2,four=tab===3,last=tab===4,trial=s.trial,sol=!trial||s.reveal;
- const q=max?s.u:s.q,h=q/4,z=h*h,k=z/l,c=third?w*l+r*k:four?optimum(q,w,r,t).c:max?8:s.c;
- const best=optimum(max?8:q,w,r,t),m=k/l,ratio=w/r,delta=c-(max?optimum(q,w,r,t).c:best.c);
- const eq=Math.abs(delta)<1e-8,low=delta< -1e-8,xy=(a,b)=>'('+fmt(a)+', '+fmt(b)+')';
- const target=best.many?'선분 전체':'E '+xy(best.l,best.k);
- const result='최소비용 '+fmt(best.c)+' · '+target;
- $('prompt').textContent=questions[tab];
- const inputs=[['q','w','r','c'],['q','w','r','c'],['l'],['w','r'],[max?'u':'c']][tab];
- for(const id in specs)show(id+'Box',inputs.includes(id));
- show('mode',tab===1||third);show('answer',trial);show('starts',third);show('shade',!tab);show('dual',last);show('tech',four);show('second',third);
- press('try',trial);press('demo',!trial);press('min',!max);press('max',max);
- $('answer').textContent=s.reveal?'다시 탐색':'정답 확인';
- $('plots').classList.toggle('pair',third);$('left').classList.toggle('pick',third);
- $('formula').innerHTML=['Q = 4√(LK)','Q = 2L + 2K','Q = min{4L, 4K}'][t]+'<br>C = '+w+'L + '+r+'K';
- $('fixed').textContent=third?'Q = 8 고정 · w = 4, r = 1':four?'Q = 8 고정':last?(max?'C = 8':'Q = 8')+' 고정 · w = 4, r = 1':'';
- $('tip').textContent=['Q는 생산량의 하한, C는 비용의 상한입니다. 색칠한 영역에서 두 조건을 확인하세요.','Q, w, r을 정한 뒤 C만 낮추세요. 숫자는 Enter로 적용합니다. 최소비용이 0.01 단위 사이에 있으면 달성 가능한 가장 가까운 값을 찾으세요.','양쪽 그래프에서 원하는 노동량을 클릭하거나 슬라이더를 움직이세요. A와 D에서는 모두 C = 10입니다.','임금과 자본임대료를 같게 한 뒤 생산기술을 바꿔 보세요.',max?'등비용선을 고정하고 생산량을 높여 보세요.':'등량곡선을 고정하고 비용을 낮춰 보세요.'][tab];
- const stats=third?[['선택 T (L, K)',xy(l,k)],['노동비용 + 자본비용',fmt(w*l)+' + '+fmt(r*k)],['총비용 C',fmt(c)],['MRTS · w/r',fmt(m)+' · '+fmt(ratio)]]:[['생산량 Q',q],['요소가격비 w/r',fmt(ratio)],[four?'최소비용':'총비용 C',fmt(c)],[four?'최적 조합':'목표 달성',four?target:low?'불가능':'가능']];
- $('stats').innerHTML=stats.map(([a,b])=>'<div>'+a+'<output>'+b+'</output></div>').join('');
- $('title').textContent=third?'등량곡선 위의 선택 · LK = 4':four?'생산기술별 비용최소화':max?'비용 8로 달성 가능한 생산량':'생산량 Q ≥ '+q+' · 비용 C ≤ '+fmt(c);
- const xm=third?4:8,ym=8,plot=chart('left',xm,ym,'자본 K'),{path,dot}=plot;
- const iso=t===1?[[0,2*h],[2*h,0]]:t===2?[[h,ym],[h,h],[xm,h]]:sample(z/ym,xm,x=>z/x);
- const line=C=>[[0,C/r],[xm,(C-w*xm)/r]];
- let roots=[],key=[],msg='',math='';
- const legend=(name,col,dash=false)=>key.push('<span style="color:'+col+'"><i style="border-top-style:'+(dash?'dashed':'solid')+'"></i>'+name+'</span>');
- if(!t&&!low){
- const b=(c+Math.sqrt(Math.max(0,c*c-4*w*r*z)))/(2*w),a=z*r/(w*b);
- roots=eq?[a]:[a,b];
- if(!tab&&s.fill&&!eq){const left=Math.max(z/ym,a),right=Math.min(xm,b);
- if(left<right)path([...sample(left,right,x=>z/x),...sample(left,right,x=>Math.min(ym,(c-w*x)/r)).reverse()],'none',0,'','#c4eee5')}
- }
- if(third){path(line(10),grey,1.2,'4 4');legend('최초 비용 10',grey,true)}
- if(last&&max){path(sample(4/ym,xm,x=>4/x),green,1.5,'5 4');legend('최대 Q = 8',green,true)}
- if((tab===1||third||last&&!max)&&sol){path(line(best.c),green,1.5,'6 4');legend('최소비용선',green,true)}
- path(iso,blue,1.9);legend('등량곡선',blue);
- path(line(c),ink,1.7);legend('등비용선',ink);
- if((!tab||tab===1)&&!(eq&&tab&&sol))roots.forEach((x,i)=>dot(x,z/x,purple,eq?'':i?'B':'A'));
- if(third){
- const b=chart('right',xm,20,'총비용 C');
- b.path(sample(.21,xm,x=>4*x+4/x),blue,1.9);
- b.path([[0,10],[xm,10]],grey,1.1,'4 4');
- for(const [x,n] of [[.5,'A'],[2,'D']]){if(Math.abs(l-x)>.14){dot(x,4/x,grey,n);b.dot(x,10,grey,n)}}
- path([[Math.max(0,l-1.3),k+m*Math.min(l,1.3)],[l+1.3,k-m*1.3]],orange,1.8,'6 4');legend('T의 접선',orange,true);
- if(sol){b.path([[0,8],[1,8],[1,0]],green,1.1,'3 4');b.dot(1,8,green,'E')}
- path([[0,k],[l,k],[l,0]],grey,1,'3 4');b.path([[0,c],[l,c],[l,0]],grey,1,'3 4');
- const tn=l===.5?'A = T':l===2?'D = T':'T';b.dot(l,c,purple,tn,-1);dot(l,k,purple,tn,-1);b.end();
- }
- if(tab&&sol){
- if(best.many){path(iso,green,2,'6 3');dot(0,4,green,'');dot(4,0,green,'');legend('선분 전체 최적',green,true)}
- else dot(best.l,best.k,green,'E')
- }
- plot.end();$('key').innerHTML=key.join('');
- const compare=tab===1&&!eq&&!low&&delta<.01?'입력 단위에서 가능한 최저 비용입니다.':low?'목표 달성에 '+fmt(-delta)+'만큼 부족합니다.':eq?'최소비용과 일치합니다.':fmt(delta)+'만큼 더 줄일 수 있습니다.';
- if(!tab||tab===1){
- msg=low?'현재 비용으로 목표 생산량을 달성할 수 없습니다.':eq?'한 점에서 만납니다.':'두 교점 '+roots.map((x,i)=>(i?'B ':'A ')+xy(x,z/x)).join(' · ')+'. 같은 생산량을 더 낮은 비용으로 만들 수 있습니다.';
- if(roots.some(x=>x>xm||z/x>ym))msg+=' 축 범위 밖 교점은 좌표로만 표시합니다.';
- if(tab&&sol)msg+='<br><b>'+result+'</b> · '+compare;
- math='등량곡선 K = '+z+'/L 위에서는 Q = '+q+'입니다. 그 위쪽은 더 많이 생산할 수 있습니다. 등비용선 K = '+fmt(c/r)+' − '+fmt(ratio)+'L 아래쪽에서는 비용이 예산보다 작습니다.';
- if(tab&&sol)math+=' 접점에서는 K/L = w/r이므로 L* = (Q/4)√(r/w), K* = (Q/4)√(w/r), C* = (Q/2)√(wr)입니다.';
- }else if(third){
- msg='T에서 노동을 조금 늘릴 때 노동 한 단위당 추가 지출은 '+w+', 절약되는 자본비용은 '+fmt(r*m)+'입니다. ';
- msg+=eq?'두 값이 같습니다.':m>ratio?'노동을 조금 늘리고 자본을 줄이면 비용이 감소합니다.':'노동을 조금 줄이고 자본을 늘리면 비용이 감소합니다.';
- if(sol)msg+='<br><b>'+result+'</b> · '+compare;
- math='MRTS = MP<sub>L</sub>/MP<sub>K</sub> = K/L은 등량곡선 기울기의 절댓값입니다. 등비용선 기울기는 −w/r입니다. Q = 8에서 C(L) = 4L + 4/L이므로 dC/dL = w − r·MRTS = '+fmt(w-r*m)+'입니다. 오른쪽 가로축은 생산량이 아니라 노동량입니다.';
- }else if(four){
- msg=['MRTS = w/r인 접점에서 두 요소를 모두 사용합니다.',best.many?'단위생산비가 같아 두 선이 겹칩니다. 양 끝점을 포함한 선분 전체가 최적입니다.':'단위생산비가 낮은 '+(w<r?'노동':'자본')+'만 사용하는 코너해입니다.','두 요소가 모두 필요한 꺾인 점입니다. 미분 가능한 접점도, 한 요소만 쓰는 코너해도 아닙니다.'][t];
- math='콥-더글라스에서는 K/L = w/r, LK = 4입니다. 완전대체에서는 노동과 자본의 단위생산비 w/2 = '+fmt(w/2)+', r/2 = '+fmt(r/2)+'를 비교합니다. 완전보완에서는 L ≥ 2, K ≥ 2가 필요하므로 양의 가격에서 각각 2만 투입합니다.';
- }else{
- msg=(max?'비용 8에서 최대 생산량은 8입니다. ':'생산량 8에서 최소비용은 8입니다. ')+(low?'현재 두 조건을 함께 만족할 수 없습니다.':eq?'두 선이 E에서 접합니다.':max?'생산량을 더 높일 수 있습니다.':'비용을 더 낮출 수 있습니다.')+' 대응하는 두 문제의 해는 모두 E (1, 4)입니다.';
- math='예산을 고정하는 효용극대화처럼 생산량 극대화에서는 비용을 고정합니다. 지출최소화처럼 비용최소화에서는 목표 수준을 고정합니다. 여기서는 C*(Q) = Q입니다. 목표 생산량별로 E를 연결하면 어떤 경로가 될까요? <a target="_blank" rel="noopener" href="https://residualk.github.io/microeco/expansion-path-cobb-douglas.html">확장경로 실험 열기 ↗</a>';
- }
- $('feedback').innerHTML=msg;$('math').innerHTML=math;
-}
-for(const id of ['left','right'])$(id).onclick=e=>{
- if(tab!==2)return;
- const svg=$(id),x=(e.clientX-svg.getBoundingClientRect().left)*svg.viewBox.baseVal.width/svg.getBoundingClientRect().width;
- change({l:Math.max(.5,Math.min(4,Math.round((x-43)*svg.scaleX*100)/100)),reveal:false});
+function buttons(node,arr,fn){arr.forEach((v,i)=>{let el=document.createElement('button');el.textContent=v;el.onclick=()=>fn(i);node.append(el)})}
+buttons(nav,topics,jump);
+const seq=document.querySelector('.steps');
+buttons(seq,steps,setStep);
+function atStep(i){return i===7?15:i===3?ax+delta:i===6?bx-delta:i>=4?bx:ax}
+$('pair').onchange=()=>{ax=+$('pair').value;bx=30-ax;product=2*ax*bx;$('stride').value=ax===5?5:1;delta=+$('stride').value;setStep(step)};
+$('stride').onchange=()=>{delta=+$('stride').value;setStep(step)};
+$('same').onchange=()=>{
+ if(!$('same').checked&&!line){holdX=Math.ceil(s.x/10)*10;holdY=Math.ceil(s.y/10)*10}
+ render()
 };
-reset();window.addEventListener('resize',render);
-new ResizeObserver(()=>render()).observe($('plots').parentElement);
+function setStep(i){step=i;s.x=atStep(i);s.y=60-2*s.x;$('tangent').checked=i>0;render()}
+$('prev').onclick=()=>setStep(step-1);$('next').onclick=()=>setStep(step+1);
+$('model').onchange=()=>{s.k=+$('model').value;s.a=s.k<3?.5:s.k===3?3:1;s.b=1;change()};
+function change(){reveal=false;render()}
+$('try').onclick=()=>{trial=!trial;if(tab===4){change();return}line=tab>=3;s.x=10;s.y=20;$('tangent').checked=!trial;change()};
+$('answer').onclick=()=>{reveal=!reveal;render()};
+$('tangent').onchange=render;
+$('area').onclick=()=>{line=false;change()};$('line').onclick=()=>{line=true;change()};
+$('minus').onclick=()=>{s.x--;change()};$('plus').onclick=()=>{s.x++;change()};
+document.addEventListener('lab-reset',()=>jump(0));
+function control(host,id,label,min,max,inc){
+ let el=$(id);
+ if(!el){
+ const d=document.createElement('div');d.className='lab-input';
+ d.innerHTML='<label for="'+id+'"></label><input type="range" id="'+id+'"><input type="number" id="'+id+'N">';
+ $(host).append(d);el=$(id);
+ const update=e=>{if(['p','q','m'].includes(id))holdX=holdY=0;if(e.target.value!==''){el.value=e.target.value;s[id]=+el.value;if(id==='pCost')s.p=s[id];if(id==='qCost')s.q=s[id]}change()};
+ el.onkeydown=e=>{if(el.step==='any'&&['ArrowLeft','ArrowRight','ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();s[id]=clamp(s[id]+(['ArrowLeft','ArrowDown'].includes(e.key)?-.1:.1),+el.min,+el.max);change()}};
+ el.oninput=update;$(id+'N').onchange=update;
+ }
+ el.parentElement.hidden=false;
+ el.previousSibling.innerHTML=label+' <small>'+fmt(min)+' – '+fmt(max)+'</small>';
+ for(const f of [el,$(id+'N')]){Object.assign(f,{min,max,step:inc,value:+s[id].toFixed(6)});f.setAttribute('aria-label',label+(f===el?'':' 직접 입력'))}
+}
+
+const blue='#184fc5',moved='#b21369',teal='#008264',ink='#233342',orange='#d05000',gray='#8594a3',outside='#a11836';
+function plot({k,a,b,x,y,p,q,m},e,active,answer,tangent,X,Y){
+ const svg=$('plot'),w=svg.clientWidth,h=svg.clientHeight,square=$('same').checked;
+ const side=Math.min(w-60,h-57),L=square?38+(w-60-side)/2:38,R=square?L+side:w-22,T=square?24+(h-57-side)/2:24,B=square?T+side:h-33;
+ const px=v=>L+(R-L)*v/X,py=v=>B-(B-T)*v/Y,xy=(x,y)=>px(x)+','+py(y);
+ geo={L,R,T,B,X,Y};svg.dataset.active=active;
+ let out='<defs><clipPath id="frame"><rect x="'+L+'" y="'+T+'" width="'+(R-L)+'" height="'+(B-T)+'"/></clipPath></defs>',keys=[];
+ const key=(v,c,d)=>keys.push('<span><i style="border-color:'+c+';border-top-style:'+(d?'dashed':'solid')+'"></i>'+v+'</span>');
+ function path(points,c,width=1.35,dash='',fill='none'){
+ out+='<polyline points="'+points+'" stroke="'+c+'" stroke-width="'+width+'" stroke-dasharray="'+dash+'" fill="'+fill+'"/>'}
+ function seg(x,y,u,v,c,z,d){path(xy(x,y)+' '+xy(u,v),c,z,d)}
+ function label(u,v,t,c=ink,anchor='middle'){
+ out+='<text x="'+u+'" y="'+v+'" fill="'+c+'" text-anchor="'+anchor+'" font-size="'+(document.documentElement.classList.contains('lab-large')?15:13)+'">'+t+'</text>'}
+ function dot(u,v,t,c,offset=0){
+ out+='<circle cx="'+px(u)+'" cy="'+py(v)+'" r="4.4" fill="'+c+'" stroke="white" stroke-width="1.2"/>';
+ label(px(u)+(u>X*.88?-11:11),py(v)+(offset|| (v>Y*.9?18:-9)),t,c,u>X*.88?'end':'start')}
+ if(tab===1||active&&tab>2&&tab!==4)path([xy(0,0),xy(0,m/q),xy(m/p,0)].join(' '),'none',0,'','#eaf6f4');
+ const nx=X===5?5:X===9?3:X===70?7:4,ny=Y===9?3:Y===70?7:4;
+ for(let i=0;i<=nx;i++){const u=X*i/nx;seg(u,0,u,Y,i?'#dfe8ea':ink,i?.8:1.1);label(px(u),B+17,fmt(u))}
+ for(let i=0;i<=ny;i++){const v=Y*i/ny;seg(0,v,X,v,i?'#dfe8ea':ink,i?.8:1.1);if(i)label(L-7,py(v)+4,fmt(v),ink,'end')}
+ label(L,15,'자본 K',ink,'start');label(R,B+32,'노동 L',ink,'end');
+ out+='<g clip-path="url(#frame)">';
+ function curve(u,c,d='',z=1.5){
+ if(k<3)u=k===1?Math.sqrt(u/4):u/4;
+ if(k===4||(!u&&(k===0||k===2))){
+ const v=k===4?u/b:0,t=k===4?u/a:0;
+ path([xy(t,Y),xy(t,v),xy(X,v)].join(' '),c,z,d);return}
+ // Sample in both directions so steep branches remain smooth near the axes.
+ const pts=[];
+ for(let i=0;i<=600;i++){
+ let t=X*i/600,v;
+ if(k===0)v=t?(u/t**a)**(1/(1-a)):Infinity;
+ if(k===1)v=u>=a*Math.sqrt(t)?((u-a*Math.sqrt(t))/(1-a))**2:-1;
+ if(k===2)v=t>a*u?u*(1-a)*t/(t-a*u):Infinity;
+ if(k===3)v=(u-a*t)/b;
+
+ if(v>=0&&v<=Y)pts.push([t,v]);
+ v=Y*i/600;
+ if(k===0)t=v?(u/v**(1-a))**(1/a):Infinity;
+ if(k===1)t=u>=(1-a)*Math.sqrt(v)?((u-(1-a)*Math.sqrt(v))/a)**2:-1;
+ if(k===2)t=v>(1-a)*u?u*a*v/(v-(1-a)*u):Infinity;
+ if(k===3)t=(u-b*v)/a;
+
+ if(t>=0&&t<=X)pts.push([t,v])
+ }
+ path(pts.sort((i,j)=>i[0]-j[0]).map(v=>xy(...v)).join(' '),c,z,d)}
+ if(tab===4){drawCost({curve,key,seg,dot,path,xy,X,Y,close:()=>{out+='</g>'},finish:()=>{svg.innerHTML=out;$('legend').innerHTML=keys.join('')}});return}
+ if(tab>0){seg(0,m/q,m/p,0,ink,1.55);key('등비용선',ink)}
+ const u=output(s,x,y),r=mrts(s,x,y),C=p*x+q*y>m+eps&&tab?outside:trial?moved:blue;
+ if(!tab&&u>0){for(const v of [.65,1.35])curve(v*u,'#8496aa','3 4',1);key('다른 생산량','#8496aa',1)}
+ if(tab===2&&(step===3||step===6)&&x===atStep(step)){
+ const t=x;
+ seg(t,product/t,t,60-2*t,teal,1.9);
+ out+='<circle cx="'+px(t)+'" cy="'+py(product/t)+'" r="2.8" fill="'+teal+'"/>';
+ key('추가로 쓸 수 있는 자본',teal)
+ }
+ if(tab===2){curve(4*Math.sqrt(product),blue);key('최초 Q = '+fmt(4*Math.sqrt(product)),blue)}
+ else if(active){curve(u,C,answer?'4 3':'',1.75);key('T의 등량곡선',C,answer)}
+ if(answer){
+ if(e.all){seg(0,m/q,m/p,0,teal,1.95,'7 3');key('최적해 전체',teal,1)}
+ else{curve(output(s,e.x,e.y),teal);key('최적 등량곡선',teal)}}
+ if(tab===2&&step!==0&&Math.abs(u-4*Math.sqrt(product))>eps&&!answer){curve(u,moved,'',1.8);key('이동 후 등량곡선',moved)}
+ if(active||answer&&!e.all){
+ seg(x,0,x,y,gray,.95,'2 4');seg(0,y,x,y,gray,.95,'2 4')}
+ if(tangent&&r!=null&&k!==3&&k!==4){
+ if(Number.isFinite(r))seg(0,y+r*x,X,y-r*(X-x),orange,1.5,'9 5');
+ else seg(x,0,x,Y,orange,1.5,'9 5');
+ key(tab===2&&step<7?(x===ax?'A':x===bx?'B':'T')+'의 접선':'접선',orange,1)}
+ out+='</g>';
+ if(tab===2){
+ dot(ax,2*bx,'A',blue,-11);dot(bx,2*ax,'B',blue,18);
+ if(step>0&&step<7&&x!==ax&&x!==bx)dot(x,y,'T',moved,-12)}
+ if(active&&tab!==2&&!(answer&&!e.all&&Math.hypot(x-e.x,y-e.y)<eps))dot(x,y,'T',C);
+ if(answer&&!e.all)dot(e.x,e.y,active&&Math.hypot(x-e.x,y-e.y)<eps?'T = E':'E',teal,active&&y>e.y?18:-12);
+ svg.innerHTML=out;$('legend').innerHTML=keys.join('');
+}
+function point(ev){
+ if(!drag||tab===6)return;
+ const {L,R,T,B,X,Y}=geo,rect=$('plot').getBoundingClientRect();
+ s.x=+clamp((ev.clientX-rect.left-L)*X/(R-L),0,X).toFixed(2);
+ if(tab===4){costPoint((B-ev.clientY+rect.top)*Y/(B-T));return}
+ if(!line)s.y=+clamp((B-ev.clientY+rect.top)*Y/(B-T),0,Y).toFixed(2);
+ change()
+}
+$('plot').onpointerdown=ev=>{
+ if($('plot').dataset.active!=='true')return;
+ const rect=$('plot').getBoundingClientRect(),u=ev.clientX-rect.left,v=ev.clientY-rect.top;
+ if(u<geo.L-4||u>geo.R+4||v<geo.T-4||v>geo.B+4)return;
+ $('plot').setPointerCapture(ev.pointerId);drag=true;point(ev)};
+$('plot').onpointermove=point;
+$('plot').onlostpointercapture=()=>drag=false;
+function triangle(x,dx){
+ const y=60-2*x,r=y/x,v=product/(x+dx*delta),market=y-2*dx*delta;
+ 
+ // Mirrored axes for the reverse trade at B.
+ const a=dx>0?23:225,b=dx>0?172:75,top=dx>0?24:110,dy=t=>top+dx*84*t/Math.max(r,2);
+ const poly=(t,c,d)=>'<polyline points="'+a+','+top+' '+b+','+top+' '+b+','+dy(t)+' '+a+','+top+'" fill="none" stroke="'+c+'" stroke-width="1.35" stroke-dasharray="'+d+'"/>';
+ return '<svg viewBox="0 0 256 135" width="256" aria-label="출발점의 접선과 등비용선 확대">'+poly(r,orange,'5 3')+poly(2,ink,'')+
+ '<text x="100" y="'+(dx>0?16:128)+'">ΔL = '+(dx>0?'+1':'−1')+'</text>'+
+ [r,2].map((t,i)=>'<text x="'+(dx>0?181:1)+'" y="'+(dy(t)+4)+'" fill="'+(i?ink:orange)+'">'+(i?'시장 ':'접선 ')+fmt(-dx*t)+'</text>').join('')+'</svg>'+
+ '<small>'+(dx>0?'A':'B')+'의 대체비율 · 노동 한 단위 기준</small>'+
+ '<div class="box">노동을 '+(x+dx*delta)+'로 바꾸면<br>같은 생산량에 필요한 K = '+fmt(v)+'<br>같은 비용으로 가능한 K = '+market+'<br><strong>자본을 '+fmt(market-v)+'만큼 더 쓸 수 있어 생산량이 증가합니다.</strong></div>'
+}
+function lesson(){
+ if(!step)return '<div class="eq">Q = 4√(LK) ≈ '+fmt(4*Math.sqrt(product))+'</div>A와 B에서는 비용도, 생산량도 같습니다. 등비용선의 기울기는 일정합니다. 두 점에서 등량곡선의 기울기는 어떨까요?';
+ if(step===7)return '<div class="eq">E (15, 30) · Q ≈ 84.853<br>MRTS = 30/15 = 2 = w/r</div>두 기울기가 −2로 같습니다. 같은 비용으로 여기서 어느 방향으로 옮겨도 생산량이 줄어듭니다.';
+ const A=step<4,t=A?ax:bx,ratio=fmt((60-2*t)/t);
+ return (s.x!==atStep(step)?'<div class="box">직접 이동한 T와 아래 기준 사례를 비교하세요. 단계 버튼을 누르면 기준점으로 돌아갑니다.</div>':'')+'<b>'+(A?'A':'B')+' ('+t+', '+(60-2*t)+')에서의 판단</b><div class="eq">MRTS = MPₗ/MPₖ = K/L = '+ratio+'<br>w/r = 4/2 = 2</div>'+
+ (A?'노동을 조금 늘리면 같은 생산량에 필요한 자본은 노동 한 단위당 '+ratio+'만큼 줄어듭니다. 비용을 유지하려면 자본을 2만 줄이면 되므로 노동을 늘리는 편이 유리합니다.':'노동을 조금 줄이면 같은 생산량을 유지하려고 노동 한 단위당 자본 '+ratio+'를 추가해야 합니다. 절약한 임금으로 자본 2를 더 쓸 수 있어 노동을 줄이는 편이 유리합니다.')+
+ (step===1||step===4?'<div class="box">등량곡선 기울기 = −MRTS<br>등비용선 기울기 = −w/r</div>':triangle(t,A?1:-1))+
+ (step%3===0?'<b>현재 생산량 '+fmt(output(s,s.x,s.y))+' · 최초 '+fmt(4*Math.sqrt(product))+'</b>':'')
+}
+function explain(e){
+ const {k,a,b,p,q}=s;
+ if(e.all)return '한 원당 한계생산물이 같습니다. 등비용선의 두 끝점을 포함한 선분 전체가 최적입니다.';
+ const type=e.x<eps?'자본만 쓰는 코너해':e.y<eps?'노동만 쓰는 코너해':k===4?'꺾인 점에서의 내부해':'내부 접점';
+ return '<strong>'+type+'</strong><p>'+[
+ '노동비용이 총비용의 α만큼입니다. L* = αC/w입니다.',
+ 'MRTS = w/r에서 K/L = [(w/r)(1−α)/α]²입니다.',
+ 'MRTS = w/r에서 K/L = √[(w/r)(1−α)/α]입니다.',
+ 'a/w = '+fmt(a/p)+', b/r = '+fmt(b/q)+'. 한 원당 한계생산물이 더 큰 요소만 씁니다.',
+ 'aL = bK를 만족합니다. 이 점에서 단일 접선은 없습니다.'
+ ][k]+'</p>'
+}
+function feedback(e,r){
+ const {x,y,m,p,q,k,a,b}=s,rem=m-p*x-q*y;
+ if(rem < -eps)return '주어진 비용을 초과하여 선택할 수 없습니다.';
+ if(rem>eps)return '남은 비용으로 두 요소를 모두 조금씩 늘릴 수 있습니다.';
+ if(e.all||Math.abs(x-e.x)<eps)return '이 조합에서 생산량이 최대입니다.';
+ if(k===4)return (a*x<b*y?'노동':'자본')+'이 부족합니다. aL과 bK를 맞춰 보세요.';
+ return 'MRTS '+fmt(r)+(r>p/q?' > ':' < ')+fmt(p/q)+'이므로 노동을 조금 '+(r>p/q?'늘리면':'줄이면')+' 생산량이 증가합니다.'
+}
+// The five technologies are homogeneous of degree one. Scale the unit-cost solution.
+function minimize(d){
+ const unit=solve({...d,m:1}),c=d.target/output(d,unit.x,unit.y);
+ return {x:unit.x*c,y:unit.y*c,c,all:unit.all};
+}
+function startCost(from){
+ const basic={...defaults(),p:4,q:1,target:8};
+ s={...(from||basic),linked:!!from,along:false,pos:from?0:.5,cash:from?from.m*1.2:10};
+ $('shade').checked=true;$('tangent').checked=false;
+}
+$('bridge').onclick=()=>{const e=solve(s);jump(4,{...s,target:output(s,e.x,e.y)});nav.children[4].focus()};
+$('restore').onclick=()=>jump(4);
+$('shift').onclick=()=>{s.along=false;change()};
+$('along').onclick=()=>{s.along=true;change()};
+$('startA').onclick=()=>{s.pos=.5;change()};$('startB').onclick=()=>{s.pos=2;change()};
+$('costChart').onchange=render;$('shade').onchange=render;
+function costPoint(y){
+ s.pos=s.k===4?s.x-s.target/s.a-Math.max(0,y-s.target/s.b):s.x;
+ change()
+}
+function isoPosition(v){
+ const {k,a,b,target:u}=s;
+ if(k===4)return {x:u/a+Math.max(0,v),y:u/b+Math.max(0,-v)};
+ const y=[()=>((u/4)/v**a)**(1/(1-a)),()=>((Math.sqrt(u/4)-a*Math.sqrt(v))/(1-a))**2,()=>u*(1-a)*v/(4*v-a*u),()=>(u-a*v)/b][k]();
+ return {x:v,y:Math.max(0,y)}
+}
+function domain(X,Y){
+ const {k,a,b,target:u}=s;
+ if(k===4)return [u/b-Y,X-u/a];
+ if(k===3)return [Math.max(0,(u-b*Y)/a),Math.min(X,u/a)];
+ if(k===1)return [(Math.max(0,Math.sqrt(u/4)-(1-a)*Math.sqrt(Y))/a)**2,Math.min(X,u/(4*a*a))];
+ if(k===2)return [a*u*Y/(4*Y-(1-a)*u),X];
+ return [(u/4/Y**(1-a))**(1/a),X]
+}
+function expense(v){const t=isoPosition(v);return s.p*t.x+s.q*t.y}
+function costGraph(lo,hi,answer,e){
+ const vals=Array.from({length:201},(_,i)=>lo+(hi-lo)*i/200);
+ vals.push(e.x,s.pos);vals.sort((a,b)=>a-b);
+ const top=Math.max(expense(lo),expense(hi))*1.06;
+ const px=x=>35+206*(x-lo)/(hi-lo),py=y=>134-113*y/top;
+ const dot=(x,y,c,n)=>'<circle cx="'+px(x)+'" cy="'+py(y)+'" r="4" fill="'+c+'"/><text x="'+(px(x)+(x>(hi+lo)/2?-15:6))+'" y="'+(py(y)+(n==='T'?-6:15))+'" fill="'+c+'">'+n+'</text>';
+ $('costExtra').innerHTML='<b>노동량별 총비용 · Q = '+fmt(s.target)+'</b><svg viewBox="0 0 264 165" role="img" aria-label="목표 생산량을 유지할 때 노동량별 비용"><path d="M35 12V134H247" fill="none" stroke="'+ink+'"/><text x="8" y="14">C</text><text x="249" y="148">L</text><text x="35" y="158" text-anchor="middle">'+fmt(lo)+'</text><text x="239" y="158" text-anchor="middle">'+fmt(hi)+'</text><polyline fill="none" stroke="'+blue+'" stroke-width="1.6" points="'+vals.map(v=>px(v)+','+py(expense(v))).join(' ')+'"/>'+dot(s.pos,expense(s.pos),moved,'T')+(answer&&!e.all?dot(e.x,e.c,teal,'E'):'')+'</svg><small>가로축은 노동투입량입니다. 생산량은 고정됩니다.</small>'
+}
+function renderCost(){
+ const {k,a,b,p,q,target,along,linked}=s,e=minimize(s),answer=!trial||reveal;
+ const base=!linked&&target===8&&p===4&&q===1;
+ let X=linked?Math.ceil(s.m/p/9)*10:5,Y=linked?Math.ceil(s.m/q/9)*10:9;
+ if($('same').checked)X=Y=Math.max(X,Y);
+ const [lo,hi]=domain(X,Y);
+ s.pos=clamp(s.pos,lo,hi);Object.assign(s,isoPosition(s.pos));
+ const limit=linked?2*s.m:16;
+ s.cash=clamp(s.cash,0,limit);
+ const c=along?expense(s.pos):s.cash,ok=c+eps>=e.c,at=Math.abs(c-e.c)<eps;
+ [...nav.children].forEach((n,i)=>press(n,i===4));
+ $('question').textContent=questions[4];$('left').textContent='실험 조건';
+ for(const id of ['params','sequence','pick','bridge'])show(id,false);
+ show('try',true);show('answer',trial);show('fixedInputs',!linked);show('restore',linked);
+ show('anchors',base&&along);show('showCost',along&&k!==4);show('fillLabel',!along);show('tlabel',along);
+ $('try').textContent=trial?'강의용 보기':'직접 찾아보기';$('answer').textContent=reveal?'다시 탐색':'정답 확인';
+ $('given').innerHTML=linked?'<div class="box">④에서 가져온 조건<br>'+names[k]+' · '+(k<3?'α = '+a:'a = '+a+', b = '+b)+'<br>Q = '+fmt(target)+'<br>w = '+p+'　r = '+q+'</div>':'<b>Q = 4√(LK)</b>';
+ if(!linked){
+ s.pCost=p;s.qCost=q;control('fixedInputs','target','목표 생산량 Q',4,8,1);
+ control('fixedInputs','pCost','임금 w',1,4,1);
+ control('fixedInputs','qCost','자본임대료 r',1,4,1)
+ }
+ press($('shift'),!along);press($('along'),along);
+ control('costInputs','cash','총비용 C',0,limit,'any');
+ control('costInputs','pos',k===4?'여분 (−K / +L)':'노동 L',lo,hi,'any');
+ $('cash').parentElement.hidden=along;$('pos').parentElement.hidden=!along;
+ const coords=t=>'('+fmt(t.x)+', '+fmt(t.y)+')';
+ $('stats').innerHTML='<span>목표 Q <b>'+fmt(target)+'</b></span>'+(along?'<span>T <b>'+coords(s)+'</b></span>':'')+'<span>총비용 <b>'+fmt(c)+'</b></span><b class="'+(ok?'green':'orange')+'">'+(ok?'목표 달성 가능':'목표 달성 불가')+'</b>';
+ $('hint').textContent=p+'L + '+q+'K = '+fmt(c)+'　·　w/r = '+fmt(p/q)+'　'+(along?k===4?'꺾인 점 기준으로 남는 자본(−) 또는 노동(+)을 선택하세요.':'그래프의 가로 위치를 누르면 등량곡선을 따라 이동합니다.':'총비용을 조정하면 등비용선이 평행이동합니다.');
+ let r=mrts(s,s.x,s.y);
+ let html='<b>'+names[k]+'</b><div class="eq">Q = '+forms[k]+'<br>Q ≥ '+fmt(target)+'　·　w/r = '+fmt(p/q)+'</div>';
+ if(along){
+ html+='노동비용 '+fmt(p*s.x)+' + 자본비용 '+fmt(q*s.y)+'<br><b>총비용 '+fmt(c)+'</b>';
+ if($('tangent').checked)html+='<div class="eq">MRTS = '+fmt(r)+'　·　w/r = '+fmt(p/q)+'</div>';
+ html+='<p>'+(k===4?'필요한 양을 넘는 요소를 줄여 보세요.':at?'이 점에서 더 줄일 수 있는 비용이 있는지 확인하세요.':r>p/q?'노동을 조금 늘리면 절약되는 자본비용이 추가 임금보다 큽니다.':'노동을 조금 줄이면 절약되는 임금이 추가 자본비용보다 큽니다.')+'</p>';
+ }else html+=!ok?'이 비용으로 목표 생산량을 달성할 수 없습니다.':at?'두 조건이 맞닿습니다.':'목표를 달성할 수 있습니다. 비용을 더 낮춰 보세요.';
+ if(answer)html+='<div class="box"><strong>최소비용 '+fmt(e.c)+'</strong><br>'+(e.all?'등량곡선의 선분 전체가 최적입니다.':'E '+coords(e))+'<br>'+(at?'최소비용과 일치합니다.':ok?'절감 가능액 '+fmt(c-e.c):'부족액 '+fmt(e.c-c))+'</div>'+(linked?'④에서 비용 '+fmt(s.m)+'으로 얻은 최대 생산량을 목표로 삼았습니다. 두 문제에서 최적 조합이 일치합니다.':'MRTS = K/L = w/r과 LK = '+fmt((target/4)**2)+'를 함께 만족하는 점을 찾습니다.');
+ else html+='<p>정답을 확인해도 현재 선택은 유지됩니다.</p>';
+ $('result').innerHTML=html;
+ $('notes').innerHTML='<p>목표 생산량을 고정하고 wL + rK를 최소화합니다. 매끄러운 등량곡선을 따라 이동할 때 dC/dL = w − r·MRTS입니다. 완전대체에서는 단위생산비를 비교하고 완전보완에서는 필요한 최소 투입량을 맞춥니다.</p><p>표시는 소수 셋째 자리까지 반올림합니다. 축 밖의 교점은 생략합니다. 목표 생산량별 비용최소화 조합을 연결하면 어떤 경로가 될까요? <a href="https://residualk.github.io/microeco/expansion-path-cobb-douglas.html" target="_blank" rel="noopener">확장경로 실험 ↗</a></p>';
+ const extra=along&&$('costChart').checked&&k!==4;
+ show('costExtra',extra);if(extra)costGraph(lo,hi,answer,e);
+ plot({...s,m:c},e,along,answer,along&&$('tangent').checked,X,Y)
+}
+function drawCost({curve,key,seg,dot,path,xy,X,Y,close,finish}){
+ const {target,p,q,along,k,a,b,x,y}=s,e=minimize(s),answer=!trial||reveal,c=along?expense(s.pos):s.cash;
+ const [lo,hi]=domain(X,Y),on=Math.abs(c-e.c)<eps;
+ const at=t=>(c-p*t)/q;
+ let dots=[];
+ if(!along&&c>e.c+eps){
+ // On the isocost line the output superlevel set is a single interval.
+ const top=solve({...s,m:c}).x;
+ function edge(x0){
+ let l=x0,h=top;
+ for(let i=0;i<55;i++){const mid=(l+h)/2;if(output(s,mid,Math.max(0,at(mid)))>=target)h=mid;else l=mid}
+ return h
+ }
+ const left=edge(0),right=edge(c/p);
+ const bottom=t=>k===4?target/b:t>=hi&&hi<X?0:isoPosition(t).y;
+ if($('shade').checked){
+ const l=Math.max(left,k===4?target/a:lo),r=Math.min(X,right);
+ if(l<r){
+ const pts=Array.from({length:301},(_,i)=>l+(r-l)*i/300);
+ path([...pts.map(t=>xy(t,bottom(t))),...pts.reverse().map(t=>xy(t,at(t)))].join(' '),'none',0,'','#d7f2ee');
+ key('공통 영역','#57b6a6')
+ }}
+ for(const t of [left,right])if(t<=X+eps&&at(t)<=Y+eps&&Math.abs(output(s,t,Math.max(0,at(t)))-target)<eps)dots.push([t,at(t)])
+ }
+ curve(target,blue,'',1.8);key('목표 등량곡선',blue);
+ seg(0,c/q,c/p,0,ink,1.6);key('현재 등비용선',ink);
+ if(along){
+ seg(x,0,x,y,gray,1,'2 4');seg(0,y,x,y,gray,1,'2 4');
+ const r=mrts(s,x,y);
+ if($('tangent').checked&&r!=null&&k<3){
+ if(isFinite(r))seg(0,y+r*x,X,y-r*(X-x),orange,1.5,'7 4');else seg(x,0,x,Y,orange,1.5,'7 4');key('T의 접선',orange,true)}
+ }
+ if(answer){
+ seg(0,e.c/q,e.c/p,0,teal,1.8,'6 4');key(e.all?'최적 선분 전체':'최소비용선',teal,true)
+ }
+ close();
+ dots.forEach(([u,v],i)=>dot(u,v,i?'B':'A',blue,i?18:-9));
+ if(along)dot(x,y,on&&answer&&!e.all?'T = E':'T',moved,y<Y*.1?-12:18);
+ if(answer&&!e.all&&!(along&&on))dot(e.x,e.y,'E',teal);
+ finish()
+}
+function render(){
+ if(tab===6){[...nav.children].forEach((n,i)=>press(n,i===tab));compare();return}
+ if(tab===4){renderCost();return}
+ const {k,a,b,m,p,q}=s,e=solve(s),third=tab===2,active=tab<2||trial||third&&step>0&&step<7;
+ const answer=third?step===7:tab>=3&&(!trial||reveal);
+ let X=!tab?80:Math.ceil(m/p/9)*10,Y=!tab?80:Math.ceil(m/q/9)*10;
+ if(active&&!line){X=Math.max(X,holdX);Y=Math.max(Y,holdY)}
+ if($('same').checked)X=Y=Math.max(X,Y);
+ s.x=clamp(s.x,0,line?m/p:X);
+ s.y=line?Math.max(0,(m-p*s.x)/q):clamp(s.y,0,Y);
+ const {x,y}=active||third&&!step?s:e,u=output(s,x,y),r=mrts(s,x,y),rem=m-p*x-q*y;
+ const tan=$('tangent').checked&&(!third||step>0)&&!(answer&&e.all&&!trial);
+ [...nav.children].forEach((n,i)=>press(n,i===tab));[...seq.children].forEach((n,i)=>press(n,i===step));
+ $('left').textContent=third?'강의 단계':'실험 조건';
+ $('question').textContent=questions[tab];
+ show('params',!third);show('sequence',third);$('prev').disabled=!step;$('next').disabled=step===7;
+ show('try',tab>=3);$('try').textContent=trial?'강의용 보기':'직접 찾아보기';
+ show('answer',trial);$('answer').textContent=reveal?'다시 탐색':'정답 확인';
+ show('tlabel',!third);show('pick',active);show('modes',tab===1||trial);
+ press($('area'),!line);press($('line'),line);
+ for(const el of document.querySelectorAll('.lab-input')){
+ const key=el.querySelector('input').id;
+ if(el.closest('#costPanel'))continue;
+ el.hidden=key==='b'?k<3:key==='y'?line:['m','p','q'].includes(key)?!tab:false;
+ }
+ if(!third){
+ if(k<3)control('inputs','a','가중치 α',.2,.8,.05);
+ else{control('inputs','a','계수 a',1,5,1);control('inputs','b','계수 b',1,5,1)}
+ if(tab){control('inputs','m','총비용 C',60,180,10);control('inputs','p','임금 w',1,6,1);control('inputs','q','자본임대료 r',1,6,1)}
+ }
+ if(active){
+ control('bundle','x','노동 L',0,line?m/p:X,'any');
+ if(!line)control('bundle','y','자본 K',0,Y,'any');
+ show('move',line);$('minus').disabled=x<1-eps;$('plus').disabled=x+1>m/p+eps;
+ }
+ const price='w/r = '+fmt(p/q);
+ const ratio='MRTS = '+fmt(r);
+ const stat=(l,v)=>'<span>'+l+' <b>'+v+'</b></span>';
+ $('stats').innerHTML=(answer&&e.all&&!active?stat('최적해','등비용선 전체'):third&&!step?stat('A · B','같은 생산량'):stat(third&&step!==7&&x===ax?'A':third&&step!==7&&x===bx?'B':active?'T':'E','('+fmt(x)+', '+fmt(y)+')'))+stat('생산량',fmt(u))+
+ (tab?stat('비용',fmt(p*x+q*y))+stat(rem<-eps?'부족':'잔액',fmt(Math.abs(rem))):'')+
+ (tan?stat('MRTS',fmt(r)):'');
+ $('hint').textContent=(tab?p+'L + '+q+'K = '+m+'　·　'+price+'　':'')+
+ (active?(line?'그래프에서 L 위치를 누르면 등비용선 위로 이동합니다.':'그래프를 누르거나 투입량을 직접 입력하세요.'+(tab?' 옅은 청록색은 비용 한도 안의 조합입니다.':'')):'');
+ let html='<b>'+names[k]+'</b><div class="eq">Q = '+forms[k]+'</div>';
+ if(!tab){
+ const ml=[a*u/x,2*a*Math.sqrt(u/x),a*(u/x)**2/4,a,a*x<b*y?a:0][k];
+ const mk=[(1-a)*u/y,2*(1-a)*Math.sqrt(u/y),(1-a)*(u/y)**2/4,b,a*x>b*y?b:0][k];
+ html+='<div class="traits"><div><b>관계</b>'+relation[k]+'</div><div><b>모수</b>'+meaning[k]+'</div><div><b>한계생산물</b>'+mu[k]+'</div>'+deriv[k]+'</div>'+(x*y>0&&r!=null?'<div class="box">MPₗ = '+fmt(ml)+'　MPₖ = '+fmt(mk)+'</div>':'');
+ }
+ if(tab===1||trial)html+='<div class="box">'+(rem<-eps?'<b class="orange">한도 초과</b> · 비용이 '+fmt(-rem)+'만큼 부족합니다.':rem>eps?'선택 가능 · 비용이 '+fmt(rem)+'만큼 남습니다.':'등비용선 위 · 비용을 모두 사용합니다.')+'</div>';
+ if(tan&&(k===3||k===4))html+='<p>'+(k===3?'접선은 직선인 등량곡선과 겹칩니다.':r===null?'꺾인 점에는 하나의 접선이 없습니다.':'접선 방향은 해당 등량곡선의 직선 구간과 같습니다.')+'</p>';
+ if(tan)html+='<div class="eq">MRTS = MPₗ/MPₖ · '+trend[k]+'<br>'+rules[k]+'<br>'+ratio+(tab?'　·　'+price:'')+'</div>';
+ if(answer&&!third){
+ const row=(l,t)=>'<tr><td>'+l+'</td><td>'+fmt(t.x)+'</td><td>'+fmt(t.y)+'</td><td>'+fmt(output(s,t.x,t.y))+'</td></tr>';
+ html+='<table><tr><th>선택</th><th>L</th><th>K</th><th>생산량</th></tr>'+(trial?row('T',s):'')+row(e.all?'예시': 'E',e)+'</table><div class="box">'+explain(e)+'</div>'+(trial?feedback(e,r):meanings[k])
+ }
+ if(trial&&!reveal)html+='투입량을 바꾸며 생산량을 비교하세요. 정답 확인 후에도 선택점은 유지됩니다.';
+ if(tab===1)html+='노동을 1단위 늘릴 때 자본을 '+fmt(p/q)+'만큼 줄여야 같은 금액을 지출합니다.';
+ $('result').innerHTML=third?lesson():html;
+ $('notes').innerHTML='<p>'+meanings[k]+' '+deriv[k]+'. 양의 투입량에서 미분할 수 있을 때 MRTS = −dK/dL |<sub>Q 일정</sub> = MPₗ/MPₖ입니다. 축 위의 0과 ∞는 한쪽 극한 또는 수평·수직 방향입니다.</p>'+
+ '<p>등비용선을 따라 노동을 늘릴 때 dQ/dL = MPₗ − MPₖ(w/r)입니다. MPₖ가 양수이면 MRTS가 요소가격비보다 클 때 노동을 늘리고 작을 때 줄이면 생산량이 증가합니다. 실제 이동량과 접선의 근사는 다를 수 있습니다. 표시는 소수 셋째 자리까지 반올림합니다.</p>';
+ show('bridge',tab===3&&answer);
+ plot({...s,x,y},e,active,answer,tan,X,Y);
+}
+jump(0);
+new ResizeObserver(()=>{if($('plot'))render()}).observe($('plot'));
 document.querySelector('.lab-actions').addEventListener('click',()=>requestAnimationFrame(render));
-</script></html>
+</script></body></html>

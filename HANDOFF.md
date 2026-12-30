@@ -1,3 +1,9 @@
+## 2026-12-30 · PR #30 효용극대화 원형 기반 7개 탭으로 개편
+- main 3909ec46, 기존 작업 14d5adcf 기준. 아래 5개 탭 사양을 대체한다. 사용자와 합의한 대로 utility-maximization.html의 3개 패널과 ③ 두 교점·이동 폭·8단계·확대 삼각형, 직접 탐색, 비교표를 계승했다. 소비자 실험과 기존 확장경로는 변경하지 않았다.
+- ① 생산기술과 생산량 ② 등비용선과 요소 선택 ③ 한계기술대체율과 조정 ④ 생산량 극대화 ⑤ 비용최소화 ⑥ 코너해와 특수 사례 ⑦ 생산함수 비교. 함수는 규모수익불변인 콥-더글라스, 제곱근 가중합의 제곱, 조화평균, 완전대체, 완전보완을 채택했다. ④에서 최대 생산량의 원래 값을 ⑤ 목표로 전달한다. ⑤ 직접 진입은 Q=8, w=4, r=1, C=10이다. 조합 선택 시 우측 총비용 그래프를 선택할 수 있다. 완전보완은 같은 노동량에서 여러 자본량이 가능해 보조 그래프를 생략한다. 고정 조건에서 탐색 중 축을 유지하고 ②④⑥에서 외생적 비용·가격 변경 시 절편에 맞춘다.
+- cost-minimization.html, README.md, index.html, templates/tistory-posts.html의 DATA와 PILOT_V12, guides/cost-minimization-guide.html 및 PDF, qa/verify_models.py 수정. guides/build-operation-guides.py로 인쇄용 HTML 생성, Chrome으로 PDF 2쪽 출력·확인. 기존 20개 게시물 생성 결과 동일.
+- Chrome PC 1366×768·1440×900, 모바일 390, iframe 760 조작 및 높이 메시지 확인. 독립 산식과 비용선 격자 대조 2,916조건, 등량곡선 32,076점, ④→⑤ 연계 60건 검산. PR 최신 CI에서 전체 검사 결과 확인. 실제 티스토리 게시·강의 검수와 main 병합·공개는 별도이며 승인 대기.
+
 ## 2026-12-30 · 비용최소화와 생산요소 선택
 - main 3909ec46에서 feature/cost-minimization 분기. 합의된 5탭을 독립 cost-minimization.html에 구현했다. 생산곡면의 Q = 4√(LK), 초기 Q = 8, w = 4, r = 1, C = 10을 사용한다. ② 등비용선 이동과 ③ 등량곡선 위 선택은 선택형 실험이며 정답 확인 시 학생의 선택을 유지한다. ③의 그래프는 목표 생산량 8에서 노동량에 따른 비용이다. ④는 Q = 2L + 2K와 Q = min{4L,4K}를 추가해 코너해·최적 선분·꺾인 점을 구분한다. ⑤는 비용 8과 생산량 8에 대응하는 두 문제를 비교한다.
 - index.html, README.md, templates/tistory-posts.html DATA·PILOT_V12, guides/cost-minimization-guide.html 및 2쪽 PDF, qa/verify_models.py 등록. qa/scope.py의 루트 HTML 자동 인식을 사용한다. 기존 실험과 공통 UI 파일은 유지했다.

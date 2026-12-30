@@ -1084,63 +1084,80 @@ def cost_minimization(page):
         field.fill(str(value))
         field.press("Enter")
 
-    def stats():
-        return page.locator("#stats output").all_text_contents()
+    def outputs():
+        return page.locator("#stats b").all_text_contents()
 
-    tab(2)
-    page.click("#try")
-    for cost, possible in [(7.99, "불가능"), (8, "가능"), (10, "가능")]:
-        set_num("c", cost)
-        assert stats()[-1] == possible
-        assert "최소비용" not in page.inner_text("#feedback")
-        page.click("#answer")
-        assert "E (1, 4)" in page.inner_text("#feedback")
-        assert float(stats()[2]) == cost
-
+    assert page.locator("nav button").count() == 7
     tab(3)
-    page.click("#try")
-    for x in [.5, .8, 1, 1.6, 2, 4]:
-        set_num("l", x)
-        coords, _, cost, slopes = stats()
-        L, K = map(float, coords.strip("()").split(","))
-        close(L, x, 4, "labor")
-        close(K, 4/x, 4, "isoquant")
-        close(float(cost), 4*x+4/x, 4, "cost")
-        close(float(slopes.split("·")[0]), 4/x**2, 4, "MRTS")
-        page.click("#answer")
-        assert coords == stats()[0]
+    for i, x in enumerate([5, 5, 5, 10, 25, 25, 20, 15]):
+        page.locator(".steps button").nth(i).click()
+        close(float(outputs()[1]), 4*math.sqrt(x*(60-2*x)), 3, f"stage {i}")
+    page.select_option("#pair", "10")
+    page.locator(".steps button").nth(3).click()
+    close(float(outputs()[1]), 4*math.sqrt(11*38), 3, "narrow pair")
     tab(4)
-    for t in range(3):
-        page.select_option("#tech", index=t)
-        for w in range(1,5):
-            set_num("w", w)
-            for r in range(1,5):
-                set_num("r", r)
-                _, _, cost, point = stats()
-                expected = [4*math.sqrt(w*r),4*min(w,r),2*(w+r)][t]
-                close(float(cost), expected, 4, "cost envelope")
-                if t == 1 and w == r:
-                    assert "전체" in point
-                    continue
-                L, K = map(float, point.split("(")[1].strip(")").split(","))
-                assert abs(w*L+r*K-expected) < .0005
-                output = [4*math.sqrt(L*K),2*(L+K),4*min(L,K)][t]
-                assert abs(output-8) < .001
-                if t == 0:
-                    assert abs(K/L-w/r) < .001
-                if t == 1:
-                    assert L*K == 0
+    page.click("#try")
+    page.click("#area")
+    set_num("x", 3)
+    set_num("y", 7)
+    before = outputs()[0]
+    page.click("#answer")
+    assert outputs()[0] == before and "(3, 7)" in before
+    for k in range(5):
+        tab(4)
+        page.select_option("#model", str(k))
+        for w,r in [(4,2),(1,6),(6,1),(1,1)]:
+            set_num("p",w)
+            set_num("q",r)
+            L,K,Q = map(float,page.locator("#result tr").last.locator("td").all_text_contents()[1:])
+            assert abs(w*L+r*K-120) < .006, (k,w,r,L,K)
+            def production(labor):
+                capital = max(0,(120-w*labor)/r)
+                return [4*math.sqrt(labor*capital), (math.sqrt(labor)+math.sqrt(capital))**2,
+                        8*labor*capital/(labor+capital), 3*labor+capital, min(labor,capital)][k]
+            assert max(production(120*i/(1000*w)) for i in range(1001)) <= Q+.00051, (k,w,r,Q)
+            if k < 3:
+                ratio = (w/r)**[1,2,.5][k]
+                close(L,120/(w+r*ratio),3,"interior labor")
+            if k == 4:
+                close(K,120/(w+r),3,"kink")
+        page.click("#bridge")
+        assert "최소비용 120" in page.inner_text("#result")
+        page.click("#along")
+        assert "NaN" not in page.inner_html("#plot")
     tab(5)
-    page.click("#max")
-    set_num("u", 7.9)
-    assert "더 높일" in page.inner_text("#feedback")
-    set_num("u", 8)
-    assert "접합니다" in page.inner_text("#feedback")
-    set_num("u", 8.1)
-    assert stats()[-1] == "불가능"
+    page.click("#try")
+    for cash, possible in [(7.99, False), (8, True), (10, True)]:
+        set_num("cash",cash)
+        assert ("목표 달성 가능" in outputs()[-1]) == possible, outputs()
+        assert "최소비용 8" not in page.inner_text("#result")
+        page.click("#answer")
+        assert "E (1, 4)" in page.inner_text("#result")
+        assert float(outputs()[1]) == cash
+    page.click("#along")
+    page.check("#costChart")
+    for x in [.5,.8,1,1.6,2,4]:
+        set_num("pos",x)
+        vals = outputs()
+        close(float(vals[2]),4*x+4/x,3,"isoquant cost")
+        page.click("#answer")
+        assert outputs() == vals and page.locator("#costExtra svg").is_visible()
+    tab(6)
+    set_num("p",3)
+    set_num("q",1)
+    assert "선분 전체" in page.inner_text("#result")
+    set_num("p",4)
+    assert "자본만" in page.inner_text("#result")
+    set_num("p",2)
+    assert "노동만" in page.inner_text("#result")
+    tab(7)
+    assert page.locator("#traits tr").count() == 5
+    page.select_option("#probe","0.25")
+    page.click('#traits button[data-k="2"]')
+    assert page.input_value("#model") == "2" and float(page.input_value("#y")) == 2.5
     page.click("[data-ui=reset]")
-    assert stats()[2] == "10"
-    return {"price_technology_cases":48, "isoquant_points":6}
+    assert page.input_value("#model") == "0"
+    return {"models":5,"price_cases":20,"isoquant_points":6,"stages":8}
 
 
 def utility_maximization(page):
