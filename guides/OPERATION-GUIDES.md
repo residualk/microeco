@@ -22,6 +22,7 @@
 | 에지워스 상자: 교환과 파레토 최적 | [실행](../edgeworth-exchange.html) | [PDF 2쪽](edgeworth-exchange-guide.pdf) · [인쇄용 HTML](edgeworth-exchange-guide.html) |
 | 에지워스 상자: 생산요소 재배분 | [실행](../edgeworth-production.html) | [PDF 2쪽](edgeworth-production-guide.pdf) · [인쇄용 HTML](edgeworth-production-guide.html) |
 | 경제 전체의 효율성: MRT와 MRS | [실행](../economy-wide-efficiency.html) | [PDF 2쪽](economy-wide-efficiency-guide.pdf) · [인쇄용 HTML](economy-wide-efficiency-guide.html) |
+| 보험계약의 탐색과 선택 | [실행](../insurance-contract-exploration.html) | [PDF 2쪽](insurance-contract-exploration-guide.pdf) · [인쇄용 HTML](insurance-contract-exploration-guide.html) |
 | 보험시장의 경제학 | [실행](../insurance-market.html) | [기존 상세 PDF 12쪽](insurance-market-guide.pdf) |
 
-기존 보험시장 상세 설명서까지 포함하여 19개 시뮬레이터의 안내를 제공합니다.
+기존 보험시장 상세 설명서까지 포함하여 20개 시뮬레이터의 안내를 제공합니다.

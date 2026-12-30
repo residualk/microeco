@@ -1,3 +1,11 @@
+## 2026-12-30 · 보험계약의 탐색과 선택
+
+- main c770cdd5에서 feature/insurance-contract-exploration 분기. insurance-contract-exploration.html은 독립 실행형이다. √소득, 만 원, 단일 위험유형, 6,400·6,000·50% 기본값. 실험 ① 보험금 조정 후 CE 곡선과 정답을 각각 공개한다. ② 보험료와 보험금을 직접 설계하고 양측 수용 영역 및 보험료 구간을 선택 표시한다. 제출·채점 없음.
+- 사용자 결정 A안. 보험시장 본체·기존 URL·상세 설명서는 유지한다. index.html의 불확실성과 보험에 두 항목을 함께 제공하고 templates/tistory-posts.html의 두 게시물에서 상호 안내한다. 기존 게시물은 사용자가 재생성해야 새 안내가 적용된다.
+- README.md, guides/OPERATION-GUIDES.md, guides/insurance-contract-exploration-guide.html 및 PDF 2쪽, qa/verify_models.py 갱신. 루트 HTML은 scope·UI·게시물 검사에서 자동 편입된다. 별도 모형 검사 75조합과 경계·조작을 등록했다.
+- 로컬 Chrome 1366×768, 1440×900, 760×850, 390×844 두 탭 조작과 화면 크기 확인. 760 iframe 첫 높이 804px. 독립 120조합 × 보험금 10,001점 대조 및 수용 구간 360건, 기본 완전보장 보험료 2,999~3,901 중 경계 포함 5건 통과. 목차·게시물 링크, PDF 쪽 수 확인. Python Playwright는 로컬 미설치로 저장소 전체 회귀 검사와 최종 HEAD는 PR의 Actions에서 확인한다.
+- 후속 작업은 시각 검토 의견 반영과 별도 승인 후 병합·Pages 검증이다. 실제 티스토리 게시 미실시.
+
 ## 2026-12-29 · PR #28 그래프 가독성 추가 수정
 - df6c8d09(CI #184 성공) 기준. utility-maximization.html에서 ①은 X·Y 0~80 유지, 동일 단위 길이 맞춤은 선택으로 전환해 기본 그래프가 패널 폭을 사용한다. ③은 최초 곡선 파랑, 이동한 T와 무차별곡선 자주색 실선, T의 접선 주황 파선. 오른쪽 삼각형에 출발점 A/B를 명시. 예산선은 짙은 남색, 최적해는 녹색, 선 굵기는 2px 이하. 기존 수리모형과 조작 범위를 유지한다.
 - templates/tistory-posts.html과 guides/utility-maximization-guide.html·pdf(2쪽), qa/verify_models.py 갱신. Chrome 4개 폭과 iframe, 6개 탭, 경계 360건, 독립 수치 1,458개 조합 통과. 기존 18개 게시물 출력 동일. 최종 CI는 해당 커밋의 Actions 참조. 승인 전 병합·배포 보류.

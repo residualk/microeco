@@ -985,6 +985,46 @@ def economy_convergence(page):
     assert abs(mrs-expected)<=.00051+expected*(.005/max(X-.005,.001)+.005/max(Y-.005,.001)),f"MRS {mrs}, exact midpoint {expected}"
     return {"initial_gap":initial,"final_gap":gap,"output":[X,Y],"MRT":mrt,"MRS":mrs,"exact_midpoint_MRS":expected}
 
+def insurance_contract_exploration(page):
+    cases = [(w,d,p,r) for w,d in [(6400,6000),(4000,4000),(10000,1000)]
+             for p in (.05,.3,.5,.7,.95) for r in (.01,p,2/3,.9,.99)]
+    rows=page.evaluate("""cases=>cases.map(([w,d,p,r])=>{
+        const i=optimum(w,d,p,r)
+        return [i,evaluateContract(w,d,p,i,r*i),bounds(w,d,p,d/2)]
+    })""",cases)
+    for (w,d,p,r),(i,a,(lo,hi)) in zip(cases,rows):
+        def utility(j,m):
+            return (1-p)*math.sqrt(w-m)+p*math.sqrt(w-d+j-m)
+        assert 0<=i<=d
+        eu=utility(i,r*i)
+        assert abs(a['eu']-eu)<1e-8 and abs(a['ce']-eu**2)<1e-7
+        assert abs(a['E']-(w-p*d+(p-r)*i))<1e-7
+        assert abs(a['profit']-(r-p)*i)<1e-7
+        assert eu+1e-9>=max(utility(d*k/2000,r*d*k/2000) for k in range(2001))
+        assert abs(lo-p*d/2)<1e-7 and abs(utility(d/2,hi)-utility(0,0))<1e-7
+    assert not page.locator('#compare table').count()
+    for button,amount in [('fair',6000),('third',2400),('high',0)]:
+        page.click('#'+button)
+        if button=='fair':
+            page.click('#answer')
+        assert page.locator('#compare tr').nth(1).locator('td').last.inner_text()==f'{amount:,}'
+    page.click('#showCurve')
+    page.click('#zoom')
+    page.click('#two')
+    page.click('#full')
+    page.click('#area')
+    page.click('#reveal')
+    assert '3,000' in page.inner_text('#limits') and '3,900' in page.inner_text('#limits')
+    for m,status in [(2999,'보험회사'),(3000,'양측'),(3300,'양측'),(3900,'양측'),(3901,'가입자')]:
+        page.fill('#M',str(m))
+        page.press('#M','Tab')
+        assert status in page.inner_text('#verdict')
+    page.click('#none')
+    assert '거래 없음' in page.inner_text('#verdict')
+    page.click('[data-ui="reset"]')
+    assert page.input_value('#I')=='3000' and page.input_value('#r')=='50'
+
+
 def utility_maximization(page):
     # Independent budget-line enumeration, including both endpoints.
     cases = [{"k":k,"p":p,"q":q,"m":m,"a":a,"b":b}
@@ -1378,6 +1418,15 @@ try:
                 for level in [4,8,12]:
                     check(file,f"h={h}, level={level}",lambda mode=mode,h=h,A=A,level=level:surface_case(page,file,mode,h,A,level))
             check(file,"browser errors",lambda: assert_no_errors(errors))
+            page.close()
+        file="insurance-contract-exploration.html"
+        if wanted(file):
+            page=browser.new_page(viewport={"width":1366,"height":768})
+            errors=[]
+            page.on("pageerror",lambda e:errors.append(str(e)))
+            page.goto(URL+"/"+file)
+            check(file,"insurance choices and acceptance",lambda:insurance_contract_exploration(page))
+            check(file,"browser errors",lambda:assert_no_errors(errors))
             page.close()
         file="utility-maximization.html"
         if wanted(file):

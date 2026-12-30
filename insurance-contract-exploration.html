@@ -1,0 +1,315 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>보험계약의 탐색과 선택</title><style>/* Interactive Lab UI v1.0 — standalone responsive starter */
+:root{color-scheme:light;--bg:#f2f5f5;--card:#fff;--ink:#153b45;--muted:#52666d;--line:#d2dcdc;--accent:#087d80;--secondary:#b76849;font:13px/1.45 system-ui,"Malgun Gothic",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink)}button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.lab-header{background:#153b45;color:white;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;flex-wrap:wrap}.lab-header h1{font-size:19px;margin:0}.lab-actions{display:flex;gap:6px;flex-wrap:wrap}.lab-actions button{background:#28515a;color:#fff;border:1px solid #78969d;border-radius:4px;padding:5px 9px}
+.lab{max-width:1600px;margin:auto;padding:8px 12px}.lab-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:8px}.lab-kpis>div,.lab-panel{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px;min-width:0}.lab-kpis output{display:block;font-size:21px;font-weight:700;color:var(--accent)}.lab-grid{display:grid;grid-template-columns:240px minmax(0,1fr) 280px;gap:8px;align-items:start}.lab-panel h2{font-size:15px;margin:0 0 8px}.lab-panel p{margin:5px 0}.lab-input{display:grid;grid-template-columns:minmax(0,1fr) 72px;gap:5px;align-items:center;margin-bottom:9px}.lab-input label{grid-column:1/-1}.lab-input input{width:100%;min-width:0;accent-color:var(--accent)}.lab-panel svg,.lab-panel canvas{display:block;max-width:100%;height:auto;margin:auto}.lab-chart svg{width:100%;max-height:calc(100vh - 195px);min-height:150px}.lab-chart-pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}.lab-panel table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}.lab-panel td,.lab-panel th{padding:4px;border-bottom:1px solid var(--line);text-align:right}.lab-panel td:first-child,.lab-panel th:first-child{text-align:left}.lab-note{color:var(--muted);font-size:12px}.lab-details{margin-top:8px}.lab-large{font-size:15px}.lab-large .lab-panel h2{font-size:17px}
+@media(min-width:1000px){html:not(.embed):not(.detail) .lab-panel{max-height:calc(100dvh - 145px);overflow:auto}html:not(.detail) .lab-details:not([open]){display:block}}
+html.detail .lab-grid{grid-template-columns:240px minmax(0,1fr)}html.detail .lab-results{grid-column:2}html.detail .lab-chart svg{max-height:none}
+@media(max-width:999px){.lab-grid,html.detail .lab-grid{grid-template-columns:minmax(0,1fr)}html.detail .lab-results{grid-column:auto}.lab-chart svg{max-height:420px}.lab-panel{max-height:none;overflow:visible}}
+@media(max-width:599px){.lab-chart-pair{grid-template-columns:1fr}.lab-header h1{font-size:16px}.lab{padding:6px}.lab-input{grid-template-columns:minmax(0,1fr) 80px}}
+html.embed .lab-panel{max-height:none;overflow:visible}html.embed .lab-chart svg{max-height:440px}
+@media print{.lab-actions,.lab-controls{display:none}.lab-grid,html.detail .lab-grid{display:block}.lab-panel{break-inside:avoid;max-height:none!important;overflow:visible!important}}
+
+/* Embedded tablet: preserve readable charts and controls without stacking all panels. */
+@media screen and (min-width:680px) and (max-width:999px){
+  html.embed .lab-header{padding:6px 10px}
+  html.embed .lab-header h1{font-size:17px}
+  html.embed .lab{padding:8px 10px}
+  html.embed:not(.detail) .lab-grid{grid-template-columns:220px minmax(0,1fr)}
+  html.embed:not(.detail) .lab-results{grid-column:1/-1}
+  html.embed:not(.detail) .lab-chart svg{max-height:385px}
+  html.embed.detail .lab-grid{grid-template-columns:minmax(0,1fr)}
+  html.embed.detail .lab-chart svg{max-height:none}
+}
+
+body{font-variant-numeric:tabular-nums;word-break:keep-all}
+nav,.buttons,.toggles,.key{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+nav{margin-bottom:9px}nav span{margin-left:auto;color:#536873}
+main button{background:white;color:#21434e;border:1px solid #b9ccce;border-radius:6px;padding:5px 9px}
+nav button{font-weight:700;font-size:1.1rem;padding:8px 15px}
+main button:hover{border-color:#087d80}
+main button[aria-pressed=true]{background:#096c70;color:white;border-color:#096c70}
+.lab-kpis{grid-template-columns:repeat(6,1fr)}.lab-kpis>div{padding:7px 12px}
+.lab-kpis output{font-size:1.38rem}
+.layout{display:grid;grid-template-columns:245px minmax(0,1.16fr) minmax(0,1fr);gap:9px}
+.layout .lab-panel{padding:12px;max-height:none!important}
+.lab-input{grid-template-columns:minmax(0,1fr) 83px;gap:2px;margin:7px 0}
+input[type=number]{border:1px solid #bfced1;border-radius:4px;padding:3px;text-align:right}
+input{accent-color:#087d80}label{cursor:pointer}.buttons button{padding:4px 7px}
+hr{border:0;border-top:1px solid #dbe6e6;margin:12px 0}
+.hint{background:#edf6f5;color:#194b4e;padding:9px 10px;border-radius:5px;margin-top:10px}
+.key{justify-content:center;font-size:.94rem;min-height:20px}
+.key i{display:inline-block;vertical-align:middle;width:17px;border-top:2px solid;margin-right:4px}
+.toggles{gap:6px 12px;margin-top:7px}.toggles label{display:flex;align-items:center}
+#plane,#curve{width:100%;height:clamp(300px,46vh,460px)}#plane{cursor:crosshair}
+.embed #plane,.embed #curve{height:340px}
+svg text{font:14px system-ui;fill:#48626b}
+.lab-details{background:white;padding:8px 12px;border-radius:5px}summary{cursor:pointer}
+#verdict{font-weight:bold;font-size:1.12rem;color:#086473}
+#trade section{border-bottom:1px solid #dfebed;padding:14px 0}
+#trade strong{display:block;font-size:1.29rem;margin:5px 0}
+#band{width:100%}.bad{color:#b14323}.good{color:#007460}
+[hidden]{display:none!important}
+@media(max-width:999px){.layout{grid-template-columns:210px minmax(0,1fr)}.layout aside{grid-column:1/-1}.lab-kpis>div{padding:5px}.lab-kpis output{font-size:1.18rem}nav span{width:100%}.layout aside:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:9px}#curve,.embed #curve{height:245px}#trade section{padding:6px 0}}
+@media(max-width:680px){.layout,.layout aside:not([hidden]){display:block}.layout .lab-panel{margin-bottom:8px}.lab-kpis{grid-template-columns:repeat(3,1fr)}nav button{font-size:1rem;padding:7px}#plane,.embed #plane{height:auto}.lab-input{margin:4px 0}.lab-input label{grid-column:auto}.lab-input{grid-template-columns:105px 1fr 75px}}
+@media(min-width:1000px) and (max-height:810px){
+.layout .lab-panel{padding:9px}.lab-input{margin:4px 0;gap:0}hr{margin:7px 0}
+.lab-panel td,.lab-panel th{padding:2px}#curve{height:41vh}
+.lab-kpis>div{padding:4px 10px}.hint{padding:6px 8px;margin-top:6px}
+#trade section{padding:9px 0}
+}
+@media(min-width:681px) and (max-width:999px){
+nav span{width:auto;font-size:12px}nav button{padding:5px;font-size:13px}
+.layout .lab-panel{padding:7px}.lab-input{margin:3px 0;gap:0}.buttons button{padding:3px 5px}
+hr{margin:5px 0}.hint{margin-top:5px;padding:5px}.lab-input input{padding:1px}
+#curve,.embed #curve{height:200px}#plane,.embed #plane{height:300px}
+#trade section{padding:3px}#trade strong{margin:0}.lab-panel td,.lab-panel th{padding:2px}
+}
+@media(min-width:681px) and (max-width:999px){
+.lab-input{grid-template-columns:1fr 72px;gap:0;margin:2px 0}
+.lab-input label{grid-column:1;grid-row:1}.lab-input input[type=range]{grid-column:1/-1;grid-row:2;margin:0}
+.lab-input input[type=number]{grid-column:2;grid-row:1}
+.lab-panel h2{margin:0 0 3px}.lab-controls .hint{font-size:12px}
+#plane,.embed #plane{height:264px}#help{margin:0}.lab-panel .toggles{margin-top:1px}
+#curve text{font-size:19px}
+.lab-details{margin-top:3px;padding:4px 8px}.layout{gap:5px}
+}
+@media(min-width:681px) and (max-width:999px){
+.lab-kpis>div{padding:2px 5px}nav{margin-bottom:4px}
+.lab-controls .hint{line-height:1.3}.lab-input{margin:0}.lab-input input[type=range]{height:13px}
+.lab-controls hr{margin:3px 0}.lab-controls .buttons button{padding:1px 5px}
+.lab-panel #compare{font-size:12px}.lab-controls h2{font-size:14px}
+.lab-header h1{font-size:16px}.lab-header{padding:5px 10px}
+.lab-actions button{padding:3px 7px}.lab-kpis{margin-bottom:4px}
+.lab-controls .lab-note:empty{display:none}
+#curve,.embed #curve{height:192px}
+}
+</style></head><body><header class="lab-header"><h1>미시경제학 · 보험계약의 탐색과 선택</h1><div class="lab-actions"><button data-ui="detail" aria-pressed="false">상세 보기</button><button data-ui="large" aria-pressed="false">큰 글자</button><button data-ui="reset">초기화</button><button data-ui="full">전체 화면</button></div></header><main class="lab">
+<nav><button id="one">① 최적 보험계약</button><button id="two">② 계약의 성립 조건</button><span id="question"></span></nav>
+<section class="lab-kpis" id="kpis"></section>
+<div class="layout">
+<section class="lab-panel lab-controls"><h2>실험 조건 <small>· 금액은 만 원</small></h2>
+<div id="risk"></div><div class="buttons"><button data-p="30">30%</button><button data-p="50">50%</button><button data-p="70">70%</button></div>
+<hr><h2 id="product"></h2><div id="price"></div>
+<div class="buttons" id="rates"><button id="fair">공정가격</button><button id="third">66⅔%</button><button id="high">90%</button></div>
+<div id="amount"></div><div class="buttons"><button id="none">무보험</button><button id="full">완전보장</button></div>
+<div class="hint" id="cost"></div><p id="notice" role="status" class="lab-note"></p>
+</section>
+<section class="lab-panel lab-chart"><h2>상태별 소득 <small>· B 무보험　A 내 선택</small></h2>
+<svg id="plane" viewBox="0 0 440 376" role="img" aria-label="건강 시 소득과 사고 시 소득"></svg>
+<div class="key" id="legend"></div><div class="toggles" id="options"></div>
+<p id="help" class="lab-note"></p></section>
+<aside class="lab-panel" id="opt"><div><h2>보험금에 따른 확실성등가</h2>
+<svg id="curve" viewBox="0 0 440 376" role="img" aria-label="보험금과 확실성등가"></svg></div>
+<div><div class="buttons"><button id="showCurve">전체 곡선 보기</button><button id="zoom">CE축 확대</button><button id="answer">정답 확인</button></div>
+<div id="compare" class="hint"></div></div></aside>
+<aside class="lab-panel" id="trade" hidden><div><h2>양측의 수용 여부</h2><div id="conditions"></div></div>
+<div><p id="verdict" class="hint" aria-live="polite"></p><button id="reveal">보험료 범위 보기</button>
+<div id="rangeBox" hidden><svg id="band" viewBox="0 0 400 94" role="img" aria-label="최소보험료에서 최대보험료까지"></svg><div id="limits"></div></div>
+<p class="lab-note">양측 모두 손해가 없으면 수용 가능합니다. 이 조건만으로 유일한 최적 계약이나 경쟁균형이 정해지지는 않습니다.</p></div></aside>
+</div>
+<details class="lab-details"><summary>계산 방법과 그래프 읽기</summary>
+<p>초기소득 W에서 두 상태 모두 보험료 M을 냅니다. 사고가 나면 손실 D가 생기고 보험금 I를 받습니다. 건강 시 x = W − M, 사고 시 y = W − D − M + I입니다. 0 ≤ I ≤ D이고 두 소득 모두 0 이상입니다.</p>
+<p>사고확률 p에서 기대소득은 (1−p)x + py입니다. 기대효용 EU = (1−p)√x + p√y이고, 이 효용을 확실하게 얻는 소득 CE는 EU²입니다. 무차별곡선의 기울기는 −(1−p)√(y/x) / p입니다(x &gt; 0).</p>
+<p>① 보험료율 r은 보험금 1원당 가격입니다. M = rI이고 기대소득은 W − pD + (p−r)I입니다. 보험예산선 위에서 CE가 가장 큰 점을 찾습니다. 내부해에서 y/x = [p(1−r)/((1−p)r)]²입니다. 양 끝점도 비교합니다.</p>
+<p>② 보험회사는 위험중립적이며 운영비용이 없습니다. M = pI인 손익분기선은 B를 지나는 등기대소득선입니다. 그 아래에서는 회사가 이익을 얻습니다. B의 무차별곡선보다 위에서는 가입자가 이득을 얻습니다. 대각선 위의 과잉보장은 제외합니다. 경계에서는 해당 당사자가 무차별합니다.</p>
+<p>숫자는 반올림하여 표시하며 판정은 반올림 전 값을 따릅니다. 조건과 보험금은 탭 간 공유하며 각 탭의 보험료율 또는 보험료는 별도로 유지합니다. 초기화는 첫 실험의 기본값으로 돌아갑니다.</p></details></main>
+<script>/* UI only; model is supplied by the individual page. */
+(()=>{const root=document.documentElement,bar=document.querySelector('.lab-actions');let last=0;
+if(parent!==window)root.classList.add('embed');
+function report(force=false){if(parent===window)return;const h=Math.ceil(document.body.getBoundingClientRect().height);if(force||Math.abs(h-last)>2){last=h;parent.postMessage({type:'econviz-height',h},'*');}}
+bar?.addEventListener('click',e=>{const b=e.target.closest('button[data-ui]');if(!b)return;switch(b.dataset.ui){case 'detail':{const on=root.classList.toggle('detail');b.textContent=on?'한 화면 보기':'상세 보기';b.setAttribute('aria-pressed',String(on));document.querySelectorAll('.lab-details').forEach(d=>{if(on){d.dataset.wasOpen=String(d.open);d.open=true;}else{d.open=d.dataset.wasOpen==='true';delete d.dataset.wasOpen;}});break;}case 'large':{const on=root.classList.toggle('lab-large');b.setAttribute('aria-pressed',String(on));break;}case 'reset':document.dispatchEvent(new Event('lab-reset'));break;case 'full':if(document.fullscreenElement)document.exitFullscreen?.();else root.requestFullscreen?.().catch(()=>{});break;}requestAnimationFrame(()=>report());});
+if(window.ResizeObserver)new ResizeObserver(()=>report()).observe(document.body);
+window.addEventListener('resize',()=>report());window.addEventListener('message',e=>{if(e.source===parent&&e.data?.type==='econviz-ping')report(true);});document.fonts?.ready.then(()=>report());report(true);
+window.bindLabNumber=(range,number,render)=>{const a=document.getElementById(range),b=document.getElementById(number);function sync(source){let v=Number(source.value);if(!Number.isFinite(v)||source.value===''){b.value=a.value;return;}v=Math.max(+a.min,Math.min(+a.max,v));a.value=String(v);b.value=a.value;render();}a.addEventListener('input',()=>sync(a));b.addEventListener('change',()=>sync(b));return ()=>sync(a);};
+})();</script>
+<script>
+const $=id=>document.getElementById(id), fmt=(v,d=2)=>v.toLocaleString('ko-KR',{maximumFractionDigits:d}), clamp=(x,m,M)=>Math.max(m,Math.min(x,M))
+const teal='#00776e',blue='#2367ac',purple='#743caf',orange='#bf5523',grey='#81929b'
+function evaluateContract(W,D,p,I,M){
+ const x=W-M,y=W-D+I-M,eu=(1-p)*Math.sqrt(x)+p*Math.sqrt(y)
+ const base=((1-p)*Math.sqrt(W)+p*Math.sqrt(W-D))**2,ce=eu**2,profit=M-p*I
+ return {x,y,eu,ce,base,E:x+p*(I-D),profit,buyer:ce>=base-1e-8,seller:profit>=-1e-8}
+}
+function optimum(W,D,p,r){
+ const k=(p*(1-r)/((1-p)*r))**2
+ return clamp((D-W+k*W)/(1-r+k*r),0,D)
+}
+function bounds(W,D,p,I){
+ let lo=p*I,hi=W-D+I
+ for(let j=0;j<56;j++){
+  const mid=(lo+hi)/2,a=evaluateContract(W,D,p,I,mid)
+  if(a.ce>=a.base)lo=mid;else hi=mid
+ }
+ return [p*I,lo]
+}
+let s,trade,flags,axis
+function reset(){
+ s={W:6400,D:6000,p:50,r:50,I:3000,M:1500}
+ select(false)
+}
+function field(id,k,label,min,max,step=1){
+ $(id).insertAdjacentHTML('beforeend','<div class="lab-input"><label for="'+k+'">'+label+'</label><input type="range" id="'+k+'Bar" aria-label="'+label+' 조정"><input type="number" id="'+k+'"></div>')
+ const bar=$(k+'Bar'),num=$(k)
+ for(let el of [bar,num])Object.assign(el,{min,max,step})
+ bar.oninput=()=>change(k,+bar.value)
+ num.onchange=()=>{if(num.value===''||!Number.isFinite(num.valueAsNumber))draw();else change(k,+num.value)}
+}
+function change(k,v){
+ const e=$(k),t=clamp(v,+e.min,+e.max)
+ s[k]=k==='r'?Math.round(t*100)/100:Math.round(t)
+ draw(t!==v?'허용 범위의 끝값으로 조정했습니다.':'')
+}
+function select(mode){
+ trade=mode
+ flags={coord:true,current:!mode,tangent:false,consumer:false,company:false,area:false,zoom:false,curve:false,answer:false,range:false}
+ for(const id of ['risk','price','amount','options'])$(id).replaceChildren()
+ field('risk','W','초기소득 W',4000,10000)
+ field('risk','D','손실액 D',1000,s.W)
+ field('risk','p','사고확률 p (%)',5,95)
+ if(mode)field('price','M','보험료 M',0,s.W-s.D+s.I)
+ else field('price','r','보험료율 r (%)',1,99,.01)
+ field('amount','I','보험금 I',0,s.D)
+ $('one').setAttribute('aria-pressed',!mode);$('two').setAttribute('aria-pressed',mode)
+ $('trade').hidden=!mode;$('opt').hidden=$('rates').hidden=mode
+ $('question').textContent=mode?'어떤 보험료라면 양측이 모두 동의할까요?':'보험금을 늘릴 때 확실성등가는 어디까지 커질까요?'
+ $('product').textContent=mode?'보험상품 직접 설계':'보험료율과 보장 선택'
+ $('help').textContent=mode?'평면을 눌러 계약을 정하세요. 대각선은 완전보장입니다.':'평면을 누르면 보험예산선에서 가장 가까운 점을 선택합니다. F는 완전보장입니다.'
+ for(const [k,name] of Object.entries({...mode?{consumer:'가입자 수용',company:'회사 수용',area:'양측 수용 영역'}:{},current:'A 무차별곡선',tangent:'A 접선',coord:'좌표'})){
+  const l=document.createElement('label'),c=document.createElement('input')
+  c.type='checkbox';c.id=k;c.checked=flags[k];c.onchange=()=>{flags[k]=c.checked;draw()}
+  l.append(c,name);$('options').append(l)
+ }
+ draw()
+}
+function draw(msg=''){
+ s.D=Math.min(s.W,s.D);s.I=Math.min(s.I,s.D)
+ if(s.M>s.W-s.D+s.I){s.M=s.W-s.D+s.I;if(trade)msg='사고 시 소득이 0이 되도록 보험료를 낮췄습니다.'}
+ const {W,D,I}=s,p=s.p/100,r=s.r/100,M=trade?s.M:r*I,a=evaluateContract(W,D,p,I,M)
+ for(const k of ['W','D','p','I',trade?'M':'r']){
+  for(const el of [$(k),$(k+'Bar')]){
+   if(k==='D')el.max=W
+   if(k==='I')el.max=D
+   if(k==='M')el.max=W-D+I
+   el.value=k==='r'?+s.r.toFixed(2):s[k]
+  }
+ }
+ $('notice').textContent=msg
+ $('kpis').innerHTML=[['건강 시 x',a.x],['사고 시 y',a.y],['기대소득',a.E],['기대효용',a.eu],['확실성등가 CE',a.ce],['무보험 CE',a.base]].map(([l,v])=>'<div>'+l+'<output>'+fmt(v,l==='기대효용'?4:2)+'</output></div>').join('')
+ $('cost').innerHTML=trade?'<b>보험료율 M / I　'+(I?fmt(M/I*100)+'%':'—')+'</b><br>보험료는 두 상태 모두 내고 보험금은 사고 때만 받습니다.':'<b>보험료 M = '+(s.r===200/3?'⅔':fmt(s.r)+'%')+' × '+fmt(I)+' = '+fmt(M)+'</b><br>p는 사고확률, r은 보험금 1원당 가격입니다.'
+ const best=optimum(W,D,p,r),b=evaluateContract(W,D,p,best,r*best)
+ plane(W,D,p,r,a,b)
+ if(trade){
+  const delta=a.ce-a.base
+  const row=(label,v,ok,sub)=>'<section>'+label+'<strong class="'+(ok?'good':'bad')+'">'+(Math.abs(v)<1e-8?'무차별':ok?'수용':'거부')+'　'+(v>1e-8?'+':'')+fmt(Math.abs(v)<1e-8?0:v,4)+'</strong>'+sub+'</section>'
+  $('conditions').innerHTML=row('가입자 · 확실성등가 변화',delta,a.buyer,'계약 CE '+fmt(a.ce)+' − 무보험 CE '+fmt(a.base))+row('보험회사 · 기대이윤',a.profit,a.seller,'보험료 '+fmt(M)+' − 기대보험금 '+fmt(p*I))
+  $('verdict').textContent=!I&&!M?'무보험 B · 거래 없음':a.buyer&&a.seller?'양측 수용 가능':!a.buyer?'가입자가 거부합니다':'보험회사가 거부합니다'
+  $('rangeBox').hidden=!flags.range
+  if(flags.range){
+   const [lo,hi]=bounds(W,D,p,I),X=v=>18+364*v/(W-D+I||1)
+   $('band').innerHTML=line(18,46,382,46,'#dce6e6',9)+line(X(lo),46,X(hi),46,teal,10)+dot(X(M),46,purple)+label(clamp(X(M),56,344),24,'M '+fmt(M),purple)+label(18,78,'0',grey,'start')+label(382,78,fmt(W-D+I),grey,'end')
+   $('limits').innerHTML='<b>회사 최소 '+fmt(lo)+' ≤ M ≤ 가입자 최대 '+fmt(hi)+'</b><p>보험금 '+fmt(I)+'에서 수용 구간의 폭은 '+fmt(hi-lo)+'만 원입니다.</p>'
+  }
+ }else{
+  ceGraph(W,D,p,r,a,b,best)
+  const kind=i=>i<1e-7?'미가입':i>D-1e-7?'완전보험':'부분보험'
+  $('compare').innerHTML=flags.answer?'<table><tr><th>비교</th><th>내 선택 A</th><th>최적 ★</th></tr>'+[['보험금',fmt(I),fmt(best)],['보험료',fmt(M),fmt(best*r)],['CE',fmt(a.ce),fmt(b.ce)],['유형',kind(I),kind(best)]].map(row=>'<tr>'+row.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</table>':'<b>'+kind(I)+' · CE '+fmt(a.ce)+'</b><br>보험금을 조금씩 바꾸며 더 높은 CE를 찾아보세요.'
+ }
+ for(const [id,k] of [['zoom','zoom'],['answer','answer'],['showCurve','curve'],['reveal','range']])$(id).setAttribute('aria-pressed',flags[k])
+}
+const line=(x,y,u,v,c,w=1,d='')=>'<line x1="'+x+'" y1="'+y+'" x2="'+u+'" y2="'+v+'" stroke="'+c+'" stroke-width="'+w+'" stroke-dasharray="'+d+'"/>'
+const label=(x,y,v,c=grey,anchor='middle')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'" style="fill:'+c+';paint-order:stroke;stroke:white;stroke-width:3">'+v+'</text>'
+const dot=(x,y,c)=>'<circle cx="'+x+'" cy="'+y+'" r="5" fill="'+c+'" stroke="white" stroke-width="1.5"/>'
+const series=(n,f)=>Array.from({length:n+1},(_,j)=>f(j/n))
+function chart(maxX,maxY,xTitle,yTitle,id,xmarks=[],ymarks=[],minY=0){
+ const X=x=>64+350*x/maxX,Y=y=>326-294*(y-minY)/(maxY-minY)
+ let grid='',ticks='',layers='',points=''
+ if(id==='income'){
+  const spacing=maxX>8500?2500:maxX<5400?1000:2000
+  for(let v=spacing;v<maxX;v+=spacing)grid+=line(X(v),32,X(v),326,'#e2e9eb')+line(64,Y(v),414,Y(v),'#e2e9eb')
+ }else for(let j=1;j<=4;j++)grid+=line(X(j*maxX/5),32,X(j*maxX/5),326,'#e2e9eb')+line(64,Y(minY+j*(maxY-minY)/5),414,Y(minY+j*(maxY-minY)/5),'#e2e9eb')
+ function marks(list,hor,max,step){
+  const f=hor?X:Y,seen=[]
+  const ticksAt=[]
+  for(let v=hor?0:Math.ceil(minY/step)*step;v<=max;v+=step)ticksAt.push([v,grey])
+  for(const [v,c] of [...list,...ticksAt]){
+   if(seen.some(z=>Math.abs(z-f(v))<(hor?39:17)))continue
+   seen.push(f(v))
+   ticks+=hor?label(X(v),346,fmt(v,0),c):label(57,Y(v)+5,fmt(v,0),c,'end')
+   if(c!==grey)grid+=hor?line(X(v),326,X(v),32,'#afbbc0',.85,'3 4'):line(64,Y(v),414,Y(v),'#afbbc0',.85,'3 4')
+  }
+ }
+ marks(xmarks,true,maxX,maxX<3000?500:1000);marks(ymarks,false,maxY,minY?Math.ceil((maxY-minY)/500)*100:maxY>10000?2000:1000)
+ const path=(pairs,c,w=1.5,d='',fill='none')=>{layers+='<path d="M'+pairs.map(([x,y])=>X(x).toFixed(2)+','+Y(y).toFixed(2)).join('L')+(fill==='none'?'':'Z')+'" stroke="'+c+'" stroke-width="'+w+'" stroke-dasharray="'+d+'" fill="'+fill+'"/>'}
+ const point=(x,y,name,c,dy=-9)=>{points+=dot(X(x),Y(y),c)+label(X(x)+(X(x)>385?-13:13),Y(y)+dy,name,c)}
+ const output=()=>'<defs><clipPath id="'+id+'"><rect x="64" y="32" width="350" height="294"/></clipPath></defs>'+grid+line(64,326,414,326,grey)+line(64,32,64,326,grey)+'<g clip-path="url(#'+id+')">'+layers+'</g>'+ticks+points+label(64,18,yTitle,'#234850','start')+label(414,370,xTitle,'#234850','end')
+ return {path,point,output,X,Y}
+}
+function plane(W,D,p,r,a,b){
+ const max=W*1.06,F=W-r*D,C=flags.coord
+ axis=max
+ const {path,point,output}=chart(max,max,'건강 시 소득 x','사고 시 소득 y','income',C?[[a.x,purple],[W,blue]]:[],C?[[a.y,purple],[W-D,blue],...trade?[]:[[F,teal]]]:[])
+ let keys=[]
+ const key=(v,c,d=false)=>keys.push('<span><i style="color:'+c+';border-top-style:'+(d?'dashed':'solid')+'"></i>'+v+'</span>')
+ const loc=(i,m)=>[W-m,W-D+i-m]
+ if(trade&&(flags.consumer||flags.company||flags.area)){
+  const rows=series(180,t=>{const i=D*t,[l,h]=bounds(W,D,p,i);return [loc(i,0),loc(i,l),loc(i,h),loc(i,W-D+i)]})
+  const shade=(j,k,color)=>path(rows.map(z=>z[j]).concat(rows.map(z=>z[k]).reverse()),'none',0,'',color)
+  if(flags.consumer)shade(0,2,'#ed98262a')
+  if(flags.company)shade(1,3,'#277eb71c')
+  if(flags.area){shade(1,2,'#68bf758c');key('양측 수용','#509c58')}
+ }
+ path([[0,0],[max,max]],grey,1);key('완전보장',grey)
+ const ic=(eu,c)=>{
+  const l=Math.max(0,(eu-p*Math.sqrt(max))/(1-p)),h=Math.min(Math.sqrt(max),eu/(1-p))
+  path(series(240,t=>{let u=l+(h-l)*t;return [u*u,((eu-(1-p)*u)/p)**2]}),c,1.35,'4 3')
+ }
+ if(!trade||flags.company||flags.area){
+  path([[0,(W-p*D)/p],[max,(W-p*D-(1-p)*max)/p]],teal,1.85);key(trade?'손익분기선':'등기대소득선',teal)
+ }
+ if(trade&&(flags.consumer||flags.area)){ic(Math.sqrt(a.base),orange);key('B 무차별곡선',orange,true)}
+ if(!trade){
+  path([[W,W-D],[F,F]],blue,1.8,r===p?'6 4':'');key('보험예산선',blue)
+  point(F,F,'F',teal,18)
+ }
+ if(flags.current){ic(a.eu,purple);key('A 무차별곡선',purple,true)}
+ if(flags.tangent){
+  const dx=p*Math.sqrt(a.x),dy=(1-p)*Math.sqrt(a.y)
+  if(dx+dy>0)path([[a.x-8000*dx,a.y+8000*dy],[a.x+8000*dx,a.y-8000*dy]],'#bf8c7c',1.1)
+ }
+ point(W,W-D,'B',blue,a.y<W-D+W*.06&&a.x>W*.94?-25:-9)
+ if(!trade&&flags.answer)point(b.x,b.y,'★',teal,b.y>W*.91?19:b.x>W*.94&&b.y<W-D+W*.06?-42:-25)
+ point(a.x,a.y,'A',purple)
+ $('plane').innerHTML=output();$('legend').innerHTML=keys.join('')
+}
+function ceGraph(W,D,p,r,a,b,best){
+ const low=Math.min(a.base,W-r*D),pad=Math.max(40,(b.ce-low)*.14)
+ const {path,point,output}=chart(D*1.06,flags.zoom?b.ce+pad:W*1.06,'보험금 I',flags.zoom?'CE 확대 · 조건별 축':'확실성등가 CE','ce',[[s.I,purple]],[[a.ce,purple],[a.base,grey]],flags.zoom?Math.max(0,low-pad):0)
+ path([[0,a.base],[D,a.base]],grey,1,'3 4')
+ if(flags.curve)path(series(300,t=>[D*t,evaluateContract(W,D,p,D*t,r*D*t).ce]),teal,1.8)
+ if(flags.answer)point(best,b.ce,'★',teal,b.ce>W*.94&&!flags.zoom?18:-26)
+ point(s.I,a.ce,'A',purple)
+ $('curve').innerHTML=output()
+}
+$('plane').onclick=e=>{
+ const pt=new DOMPoint(e.clientX,e.clientY).matrixTransform($('plane').getScreenCTM().inverse())
+ const x=(pt.x-64)*axis/350,y=(326-pt.y)*axis/294,{W,D}=s,r=s.r/100
+ if(x<0||y<0||x>axis||y>axis)return
+ if(trade){
+  const m=Math.round(W-x),i=Math.abs(y-x)<axis*.009?D:Math.round(D+y-x)
+  if(m<0||i<0||i>D||m>W-D+i){$('notice').textContent='계약 범위 밖입니다. 대각선 아래에서 보험금 0~손실액을 선택하세요.';return}
+  s.M=m;s.I=i
+ }else s.I=clamp(Math.round(((W-x)*r+(y-W+D)*(1-r))/(r*r+(1-r)**2)),0,D)
+ draw()
+}
+$('one').onclick=()=>select(false);$('two').onclick=()=>select(true)
+$('none').onclick=()=>{s.I=0;if(trade)s.M=0;draw()}
+$('full').onclick=()=>{s.I=s.D;draw()}
+$('fair').onclick=()=>{s.r=s.p;draw()}
+$('third').onclick=()=>{s.r=200/3;draw()}
+$('high').onclick=()=>{s.r=90;draw()}
+document.querySelectorAll('[data-p]').forEach(el=>el.onclick=()=>change('p',+el.dataset.p))
+for(const [id,k] of [['zoom','zoom'],['answer','answer'],['showCurve','curve'],['reveal','range']])$(id).onclick=()=>{flags[k]=!flags[k];draw()}
+document.addEventListener('lab-reset',reset)
+reset()
+</script></body></html>
