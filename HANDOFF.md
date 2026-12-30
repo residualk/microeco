@@ -1,3 +1,8 @@
+## 2026-12-30 · PR #31 그래프 높이 및 생산자잉여
+- 합의한 대로 competitive-firm.html 네 탭 차트를 확대(1366×768에서 SVG 높이 318→393px)하고 핵심 질문을 머리글로 이동. ④ 양쪽 축은 Q 0~11, P 0~64. 탐색값은 ①~③에 보존하고 ④에는 양쪽 모두 최적량을 사용한다.
+- ④ 면적 기본값은 생산자잉여. 공급곡선 표시를 켜면 오른쪽은 40/3부터 현재 P까지 공급량을 적분한 영역으로 표시한다. 밑변은 선으로 잇지 않으며 40/3에서 Q=0과 6만 공급한다. 이윤·손실은 왼쪽에 표시하고 Q=0은 고정비용 손실을 숫자로 안내한다.
+- templates/tistory-posts.html, guides/competitive-firm-guide.html·PDF(2쪽), README, qa/verify_models.py 갱신. Chrome에서 6가격×3표시, 양쪽 SVG 면적 차이 0.001 미만, 129가격 독립 검산, 4탭 4크기, 공급점 클릭과 선택 보존, 760 iframe 높이 연동 확인. 전체 CI는 최신 커밋 기준 확인. 병합·공개는 별도 승인 대기.
+
 ## 2026-12-30 · 완전경쟁기업 직접 탐색
 - main de6caa44에서 feature/competitive-firm-exploration 분기. 기존 강의와 F2·임금 10·FC 100·가격 순서 유지. 합의한 ①~③ 공통 직접 탐색은 Q=3에서 시작하며 탭과 가격을 바꿔도 선택량을 보존한다. 가격 또는 Q 변경 시 풀이를 가린다. ④에서는 이론적 최적량만 기록하고 40/3에서 두 점을 유지한다. 제출·채점 없음.
 - competitive-firm.html의 고정축·이윤 확대·교점 비교·선택과 최적 비교, templates/tistory-posts.html의 DATA/PILOT_V12, guides/competitive-firm-guide.html 및 PDF(2쪽), qa/verify_models.py, README.md 변경.

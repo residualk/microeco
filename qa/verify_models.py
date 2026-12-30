@@ -321,6 +321,25 @@ def firm_case(page):
             page.locator('#show').check()
             assert page.locator('#history button').count()==6
             assert '0.00 또는 6.00' in page.locator('#result').inner_text()
+            for j, expected_ps in enumerate([0,0,44.67886,100,165.65706,302.72849]):
+                page.locator('#choices button').nth(j).click()
+                areas=page.evaluate("""() => {
+                    const r=document.querySelector('rect[data-area="ps"]');
+                    const p=[...(document.querySelector('polygon[data-area="ps"]')?.points||[])];
+                    const scale=11*64/(430*298);
+                    const sum=p.reduce((s,a,i)=>{
+                        const b=p[(i+1)%p.length];
+                        return s+a.x*b.y-a.y*b.x;
+                    },0);
+                    return [r?r.width.baseVal.value*r.height.baseVal.value*scale:0,Math.abs(sum)*scale/2];
+                }""")
+                assert all(abs(x-expected_ps)<.005 for x in areas), (j,areas)
+            page.locator('#shade').select_option('profit')
+            assert page.locator('rect[data-area="profit"]').count()==1
+            page.locator('#shade').select_option('none')
+            assert not page.locator('[data-area]').count()
+            page.locator('#shade').select_option('ps')
+            page.locator('#choices button').nth(1).click()
         for w,h in [(1366,768),(1440,900),(390,844),(760,850)]:
             page.set_viewport_size({'width':w,'height':h})
             page.wait_for_timeout(90)
