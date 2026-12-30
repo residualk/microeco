@@ -315,6 +315,14 @@ def firm_case(page):
             assert '0.00' in page.locator('#facts').inner_text()
         if k==1:assert page.locator('figure').last.locator('svg g rect').count()==1
         if k==2:assert '-55.32' in page.locator('#result').inner_text()
+        if k in (2,3):
+            page.locator('#choices button').nth(2).click()
+            for ps,profit_on in [(False,False),(False,True),(True,False),(True,True)]:
+                page.locator('#showPS').set_checked(ps)
+                page.locator('#showProfit').set_checked(profit_on)
+                assert page.locator('rect[data-area="ps"]').count()==int(ps)
+                assert page.locator('rect[data-area="profit"]').count()==int(profit_on)
+            if k==3:page.locator('#choices button').nth(1).click()
         if k==3:
             page.locator('#record').click()
             page.locator('#series').click()
@@ -326,7 +334,7 @@ def firm_case(page):
                 areas=page.evaluate("""() => {
                     const r=document.querySelector('rect[data-area="ps"]');
                     const p=[...(document.querySelector('polygon[data-area="ps"]')?.points||[])];
-                    const scale=11*64/(430*298);
+                    const scale=11*64/(430*360);
                     const sum=p.reduce((s,a,i)=>{
                         const b=p[(i+1)%p.length];
                         return s+a.x*b.y-a.y*b.x;
@@ -334,11 +342,7 @@ def firm_case(page):
                     return [r?r.width.baseVal.value*r.height.baseVal.value*scale:0,Math.abs(sum)*scale/2];
                 }""")
                 assert all(abs(x-expected_ps)<.005 for x in areas), (j,areas)
-            page.locator('#shade').select_option('profit')
-            assert page.locator('rect[data-area="profit"]').count()==1
-            page.locator('#shade').select_option('none')
-            assert not page.locator('[data-area]').count()
-            page.locator('#shade').select_option('ps')
+            assert page.locator('polygon[data-area="ps"]').count()==1
             page.locator('#choices button').nth(1).click()
         for w,h in [(1366,768),(1440,900),(390,844),(760,850)]:
             page.set_viewport_size({'width':w,'height':h})

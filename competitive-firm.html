@@ -48,11 +48,21 @@ footer b{color:#73e1d4}#message{margin:4px 0 0}
 #history button{padding:3px 7px;font-size:.95em}#history{margin-top:5px}
 details{margin:8px 0;color:#c2d4e4}summary{cursor:pointer}
 [hidden]{display:none!important}
-@media(min-width:1000px){html:not(.detail):not(.embed) figure svg{max-height:clamp(245px,calc(100vh - 375px),465px)}}
+@media(min-width:1000px){html:not(.detail):not(.embed) figure svg{max-height:clamp(245px,calc(100vh - 314px),555px)}}
 @media(max-width:999px){#choices,#facts{margin-left:0}figure{padding:7px}figcaption{min-height:48px}figcaption strong{width:100%}.lab{font-size:13px}nav button{padding:6px}}
 @media(max-width:719px){.pair{grid-template-columns:1fr;gap:0}nav button{flex:1 0 42%}.bar,.pick{padding:7px}input[type=range]{width:115px}.lab-header h1{font-size:16px}}
 .lab-large .lab{font-size:16px}
-#areaLabel select{font:inherit;color:#a4f3de;background:#122938;border:1px solid #46827c;border-radius:5px;padding:5px}
+#areaLabel{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding-inline:6px}
+#areaLabel label{cursor:pointer;gap:3px;color:#68e3d1}#areaLabel label:last-child{color:#ffd18a}
+#areaLabel input{accent-color:currentColor;color:inherit;width:15px;height:15px}
+#areaLabel label::after{content:"";width:16px;height:10px;background:#44d4bc55;border:1px solid #68e3d1}
+#areaLabel label:last-child::after{background:repeating-linear-gradient(135deg,transparent 0 3px,#ffd18a 3px 4px);border-color:#ffd18a}
+#areaLabel label:has(:not(:checked)){opacity:.7}
+@media(min-width:1230px) and (max-height:920px){
+ .lab-header{padding-block:4px}.lab-header button,.lab button,.lab input[type=number]{padding-block:3px}
+ .lab .bar,.lab .pick,.lab figure,.lab footer{padding-block:3px;margin-top:4px}
+ .lab details{margin-block:2px}.lab #message,.lab #history{margin-top:2px}
+}
 @media(min-width:1000px){.bar,.pick,figure,footer{padding:5px 10px;margin-top:5px}details{margin-top:3px}.lab{padding-block:6px}.pick{gap:5px}}
 @media(max-width:1220px){#question{order:3;width:100%;font-size:1em}}
 </style>
@@ -61,6 +71,9 @@ details{margin:8px 0;color:#c2d4e4}summary{cursor:pointer}
 <main class="lab">
 <nav aria-label="학습 단계"><button>1. 총수입과 총비용</button><button>2. MR과 MC</button><button>3. 조업중단과 손익분기</button><button>4. 단기공급곡선</button></nav>
 <div class="bar"><button id="trial" aria-pressed="false">직접 탐색</button><label>가격 P <input id="price" type="range" min="0" max="60" step="0.01"></label><input id="pn" aria-label="가격 직접 입력" type="number" min="0" max="60" step="any">
+<div id="areaLabel" role="group" aria-label="면적 표시" hidden>
+<label><input id="showPS" type="checkbox" checked>생산자잉여</label>
+<label><input id="showProfit" type="checkbox" checked>이윤·손실</label></div>
 <div id="choices"></div><button id="next">다음 가격 →</button></div>
 
 <div class="pick">
@@ -70,7 +83,7 @@ details{margin:8px 0;color:#c2d4e4}summary{cursor:pointer}
 <button id="keep" hidden>공급곡선에 기록</button>
 <button id="zoom" aria-pressed="false">이윤 확대</button>
 <button id="record" class="primary">현재 가격 기록</button><button id="series">여섯 가격 기록</button><button id="clear">기록 지우기</button>
-<label id="showLabel"><input type="checkbox" id="show">공급곡선 표시</label><label id="areaLabel" hidden>면적 <select id="shade"><option value="none">표시 안 함</option><option value="profit">이윤·손실</option><option value="ps" selected>생산자잉여</option></select></label><span id="facts"></span>
+<label id="showLabel"><input type="checkbox" id="show">공급곡선 표시</label><span id="facts"></span>
 </div>
 <div class="pair"><figure></figure><figure></figure></div>
 <footer><b id="result"></b><div id="message"></div><div id="history"></div></footer>
@@ -78,7 +91,7 @@ details{margin:8px 0;color:#c2d4e4}summary{cursor:pointer}
 <p>기업은 시장가격을 주어진 것으로 받아들입니다. 자본은 고정되어 있고 임금은 10, 단기적으로 회피할 수 없는 고정비용은 100입니다. 단기 생산비용 실험과 같은 생산기술을 사용합니다. C는 AVC 최저점, D는 ATC 최저점입니다. 가격은 0~60, 비교 생산량은 0~11입니다. Q=11에서 MC=80이므로 이 가격 범위에서 최적 생산량이 오른쪽 경계에 잘리지 않습니다.</p>
 <div id="solution"><p>TR = P×Q, TC = 100 + 10L, 이윤 π = TR − TC입니다. MR = P이고 MC = 10/MP입니다. 한계수입이 한계비용보다 높으면 생산을 조금 늘릴 때 이윤이 증가합니다. MC 하락부의 교점은 이윤의 국소 최솟값입니다. 상승부 교점에서도 조업중단 이윤 −100과 비교하세요.</p>
 <p>조업을 계속할 때와 중단할 때의 이윤 차이는 TR − TVC입니다. P = min AVC = 40/3에서 Q=0과 Q=6을 모두 선택할 수 있습니다. 두 점 사이의 양의 생산량은 최적이 아닙니다. 특수 가격 버튼은 반올림 전 수치를 사용합니다. 표시 범위 밖의 곡선은 생략합니다.</p>
-</div><p>직접 탐색에서는 가격을 바꿔도 선택량을 유지합니다. 교점 비교로 후보를 살피고 정답 확인 후 최적량을 기록할 수 있습니다. 4단계에서는 이론적 공급량이 공개됩니다. 이윤 확대는 현재 가격에서 이윤곡선의 세로축만 조정합니다.</p><p>1~3단계에서 그래프의 가로축 위치를 눌러 비교량을 선택합니다. 4단계에서는 가격을 바꾼 후 기록하고 점을 눌러 당시의 선택을 확인하세요. 면적은 현재 가격의 최적량에 대해서만 표시합니다. Q가 양수일 때 이윤은 (P − ATC) × Q, 생산자잉여는 (P − AVC) × Q = 이윤 + 100입니다. 공급곡선 표시를 켜면 40/3부터 현재 가격까지 각 가격의 공급량을 가로로 쌓은 면적도 볼 수 있습니다. 조업중단가격에서 왼쪽은 Q = 6을 기준으로 면적을 그리고 두 최적점을 모두 표시합니다. 개별 기업의 단기공급만 다룹니다.</p></details>
+</div><p>직접 탐색에서는 가격을 바꿔도 선택량을 유지합니다. 교점 비교로 후보를 살피고 정답 확인 후 최적량을 기록할 수 있습니다. 4단계에서는 이론적 공급량이 공개됩니다. 이윤 확대는 현재 가격에서 이윤곡선의 세로축만 조정합니다.</p><p>1~3단계에서 그래프의 가로축 위치를 눌러 비교량을 선택합니다. 4단계에서는 가격을 바꾼 후 기록하고 점을 눌러 당시의 선택을 확인하세요. 3단계는 선택량, 4단계는 최적량을 기준으로 두 면적을 따로 켜고 끕니다. 청록색은 생산자잉여, 금색 사선은 이윤, 붉은 사선은 손실입니다. 두 면적은 겹칠 수 있습니다. 가격이 AVC보다 낮으면 생산자잉여가 음수입니다. Q가 양수일 때 이윤은 (P − ATC) × Q, 생산자잉여는 (P − AVC) × Q = 이윤 + 100입니다. 공급곡선 표시를 켜면 40/3부터 현재 가격까지 각 가격의 공급량을 가로로 쌓은 면적도 볼 수 있습니다. 4단계의 조업중단가격에서 왼쪽은 Q = 6을 기준으로 면적을 그리고 두 최적점을 모두 표시합니다. 개별 기업의 단기공급만 다룹니다.</p></details>
 </main>
 <script>
 /* UI only; model is supplied by the individual page. */
@@ -151,24 +164,28 @@ function select(row){if(row){r=row;reveal=false;render()}}
 function save(price){if(!history.includes(price))history.push(price);history.sort((a,b)=>a-b)}
 function graph(index,title,keys,min,max,kind,row=tab===3?sol.best:r){
  const r=row;
- const mode=$('shade').value;
- const X=q=>48+430*q/11,Y=v=>320-298*(v-min)/(max-min),id='panel'+index;
+ const ps=$('showPS').checked,profitOn=$('showProfit').checked;
+ const X=q=>48+430*q/11,Y=v=>382-360*(v-min)/(max-min),id='panel'+index;
  const line=(a,b,c,d,col,dash='',width=0.9)=>'<path d="M'+X(a)+' '+Y(b)+'L'+X(c)+' '+Y(d)+'" stroke="'+col+'" stroke-dasharray="'+dash+'" stroke-width="'+width+'"/>';
  const dot=(x,y,col,size=5,fill=col)=>'<circle cx="'+X(x)+'" cy="'+Y(y)+'" r="'+size+'" fill="'+fill+'" stroke="'+col+'" stroke-width="2"/>';
  const tag=(x,y,text,col)=>'<text x="'+X(x)+'" y="'+Y(y)+'" fill="'+col+'">'+text+'</text>';
  const value=(k,z)=>k==='TR'?p*z.Q:k==='π'?profit(p,z):k==='P'?p:k==='S'?z.MC:z[k];
- let svg='<svg viewBox="0 0 510 358" role="img" aria-label="'+title+'" fill="#bdd1e1" font-size="'+(innerWidth<1000?17:14)+'"><defs><clipPath id="'+id+'"><rect x="39" y="14" width="449" height="315"/></clipPath></defs>';
+ let svg='<svg viewBox="0 0 510 420" role="img" aria-label="'+title+'" fill="#bdd1e1" font-size="'+(innerWidth<1000?17:14)+'"><defs><clipPath id="'+id+'"><rect x="39" y="14" width="449" height="377"/></clipPath></defs>';
  for(let j=0;j<=4;j++){
   const v=min+(max-min)*j/4;
   svg+=line(0,v,11,v,'#294053','',1)+'<text text-anchor="end" x="41" y="'+(Y(v)+5)+'">'+ +v.toFixed(1)+'</text>'
  }
- for(const x of [0,2,4,6,8,10,11])svg+='<text text-anchor="middle" x="'+X(x)+'" y="345">'+x+'</text>';
- svg+='<text x="493" y="345">Q</text><g clip-path="url(#'+id+')">'+line(0,0,11,0,'#6a8092')+line(0,min,0,max,'#6a8092');
- if(tab===3&&mode!=='none'&&r.Q>0){
-  const ps=mode==='ps',base=ps?r.AVC:r.ATC;
-  if(kind==='decision'&&Math.abs(p-base)>1e-9){
-   const ink=p>base?color.S:color.MC;
-   svg+='<rect data-area="'+mode+'" x="48" y="'+Y(Math.max(p,base))+'" width="'+(X(r.Q)-48)+'" height="'+Math.abs(Y(p)-Y(base))+'" fill="'+ink+'" fill-opacity=".24"/>'+line(0,base,r.Q,base,ink,'4 3');
+ for(const x of [0,2,4,6,8,10,11])svg+='<text text-anchor="middle" x="'+X(x)+'" y="407">'+x+'</text>';
+ svg+='<text x="493" y="407">Q</text><g clip-path="url(#'+id+')">'+line(0,0,11,0,'#6a8092')+line(0,min,0,max,'#6a8092');
+ if(tab>=2&&r.Q>0){
+  if(kind==='decision'){
+   for(const [key,base,enabled] of [['ps',r.AVC,ps],['profit',r.ATC,profitOn]]){
+    if(!enabled||Math.abs(p-base)<1e-9)continue;
+    const stripe=key==='profit',ink=stripe?(p>base?'#ffd18a':'#ff887b'):color.S;
+    const pattern='hatch'+index;
+    if(stripe)svg+='<defs><pattern id="'+pattern+'" patternUnits="userSpaceOnUse" width="7" height="7"><rect width="7" height="7" fill="'+ink+'" opacity=".09"/><path d="M-1 1L1 -1M0 7L7 0M6 8L8 6" stroke="'+ink+'" stroke-width="1.1" opacity=".63"/></pattern></defs>';
+    svg+='<rect data-area="'+key+'" x="48" y="'+Y(Math.max(p,base))+'" width="'+(X(r.Q)-48)+'" height="'+Math.abs(Y(p)-Y(base))+'" fill="'+(stripe?'url(#'+pattern+')':ink)+'" fill-opacity="'+(stripe?1:.27)+'"/>'+line(0,base,r.Q,base,ink,'4 3',1.2);
+   }
   }
   if(kind==='supply'&&ps&&$('show').checked&&p>floor){
    // Integrate Q(P) from shutdown to P. The closing edge is not a set of supply points.
@@ -232,8 +249,9 @@ function render(){
  tabs.forEach((b,j)=>b.setAttribute('aria-pressed',j===tab));
  [...$('choices').children].forEach((b,j)=>b.setAttribute('aria-pressed',current===j));
  for(const k of ['ql','qn','zero','lower','upper','best'])$(k).hidden=tab===3;
- for(const k of ['record','series','clear','showLabel','areaLabel','history'])$(k).hidden=tab!==3;
+ for(const k of ['record','series','clear','showLabel','history'])$(k).hidden=tab!==3;
  $('trial').hidden=tab===3;
+ $('areaLabel').hidden=tab<2;
  $('trial').setAttribute('aria-pressed',trial);
  $('trial').textContent=trial?'탐색 종료':'직접 탐색';
  $('solution').hidden=blind();
@@ -257,7 +275,7 @@ function render(){
  const yMin=!zoom?-400:Math.floor(Math.min(-100,11*p-370,sol.low?profit(p,sol.low):-100)/40)*40-40;
  const yMax=!zoom?400:Math.max(40,Math.ceil(sol.max/40)*40+40);
  if(tab===0)graph(0,'수직 거리와 TC 접선',['TR','TC'],0,700,'total');
- else if(tab===3)graph(0,({ps:'생산자잉여 (P − AVC) × Q',profit:'이윤 (P − ATC) × Q',none:'조업중단점과 손익분기점'})[$('shade').value],['P','MC','AVC','ATC'],0,64,'decision');
+ else if(tab===3)graph(0,'최적 공급량과 비용',['P','MC','AVC','ATC'],0,64,'decision');
  else graph(0,tab===1?'한계수입과 한계비용':'조업중단점과 손익분기점',tab===1?['P','MC']:['P','MC','AVC','ATC'],0,80,tab===1?'mc':'decision');
  if(tab===0||tab===2)graph(1,'이윤과 조업중단 이윤',['π'],yMin,yMax,'pi');
  if(tab===1)graph(1,'이윤·손실 면적',['P','MC','ATC'],0,80,'area');
@@ -272,12 +290,12 @@ function render(){
  ];
  $('message').textContent=info[tab];
  if(tab===3){
-   const mode=$('shade').value;
+   const ps=$('showPS').checked,profitOn=$('showProfit').checked;
    $('result').textContent=reason()+'　|　최적 Q = '+qstar+'　·　이윤 '+fmt(sol.max)+'　·　생산자잉여 '+fmt(sol.max+100)+'　·　고정비용 100';
    const note= p<floor?'Q = 0이면 생산자잉여는 0이고 고정비용 100만큼 손실이 납니다.':
     p===floor?'Q = 0과 6 모두 생산자잉여 0, 이윤 −100입니다. 중간 생산량은 최적이 아닙니다.':
-    mode==='ps'?($('show').checked?'두 음영의 면적은 같습니다. 40/3의 음영 밑변은 면적 계산용이며 공급점은 Q = 0과 6뿐입니다.':'공급곡선 표시를 켜고 왼쪽 직사각형과 오른쪽 면적을 비교하세요.'):
-    mode==='profit'?(p===even?'손익분기점에서는 P = ATC이므로 이윤 면적은 0입니다.':p<even?'P < ATC이므로 붉은 면적만큼 손실이 납니다.':'P > ATC이므로 청록색 면적만큼 이윤을 얻습니다.'):'';
+    ps?($('show').checked?'양쪽 청록색 면적은 같습니다. 40/3의 음영 밑변은 면적 계산용이며 공급점은 Q = 0과 6뿐입니다.':'공급곡선 표시를 켜고 왼쪽 직사각형과 오른쪽 면적을 비교하세요.'):
+    profitOn?(p===even?'손익분기점에서는 P = ATC이므로 이윤 면적은 0입니다.':p<even?'P < ATC이므로 붉은 사선 면적만큼 손실이 납니다.':'P > ATC이므로 금색 사선 면적만큼 이윤을 얻습니다.'):'';
    if(note)$('message').textContent='기록 '+history.length+'개 · 금색 고리 = 현재 선택　'+note;
  }
  if(trial&&tab!==3){
@@ -290,6 +308,12 @@ function render(){
    $('message').textContent=reveal?(tab===1?compare+'　|　조업중단 −100':info[tab]+'　|　조업중단 −100 · '+vs):[ 'TR 기울기 '+fmt(p)+' · TC 기울기 '+fmt(r.MC)+'　'+delta, 'MR − MC = '+fmt(p-r.MC)+'　'+delta+' 교점 전후의 이윤을 비교하세요.',info[2]][tab];
  }
 
+ if(tab===2){
+   const cut=r.Q>0&&$('showProfit').checked&&r.ATC>80;
+   $('message').textContent='선택 Q '+fmt(r.Q)+'　·　생산자잉여 '+fmt(gain)+'　·　이윤 '+fmt(pi)+'　|　'+
+    (!r.Q?'조업을 중단해도 고정비용 100은 지불합니다.':Math.abs(gain)<1e-8?'조업중단과 이윤이 같습니다.':'조업중단보다 이윤이 '+fmt(Math.abs(gain))+(gain>0?'만큼 큽니다.':'만큼 작습니다.'))+
+    (cut?' (ATC가 축을 넘어 손실 일부만 표시)':'');
+ }
  $('history').innerHTML=tab===3?history.map((h,i)=>'<button data-price="'+i+'">'+(h===floor?'40/3':fmt(h))+' → '+quantities(solve(h))+'</button>').join(''):'';
 }
 tabs.forEach((b,j)=>b.onclick=()=>{tab=j;if(tab===3&&!trial)r=sol.best;render()});
@@ -311,7 +335,7 @@ $('zoom').onclick=()=>{zoom=!zoom;render()};
 $('next').onclick=()=>choose(prices.find(v=>v>p+1e-8)||prices[0]);
 $('zero').onclick=()=>select(at(0));$('best').onclick=()=>select(sol.best);
 $('lower').onclick=()=>select(sol.low);$('upper').onclick=()=>select(sol.high);
-$('shade').onchange=$('show').onchange=render;
+$('showPS').onchange=$('showProfit').onchange=$('show').onchange=render;
 $('record').onclick=()=>{save(p);render()};
 $('series').onclick=()=>{prices.forEach(save);render()};
 $('clear').onclick=()=>{history=[];$('show').checked=false;render()};
@@ -322,10 +346,10 @@ figs.forEach(fig=>fig.onclick=e=>{
  const pt=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());
  if(tab!==3)select(byQ(Math.max(0,Math.min(11,11*(pt.x-48)/430))));
  else if(fig===figs[1]){
-  for(const h of history)for(const a of solve(h).opts)if(Math.hypot(pt.x-48-a.Q*430/11,pt.y-320+h*298/64)<12){choose(h);return}
+  for(const h of history)for(const a of solve(h).opts)if(Math.hypot(pt.x-48-a.Q*430/11,pt.y-382+h*360/64)<12){choose(h);return}
  }
 });
-document.addEventListener('lab-reset',()=>{trial=reveal=hint=zoom=false;$('shade').value='ps';tab=0;history=[];$('show').checked=false;choose(10)});
+document.addEventListener('lab-reset',()=>{trial=reveal=hint=zoom=false;$('showPS').checked=$('showProfit').checked=true;tab=0;history=[];$('show').checked=false;choose(10)});
 window.addEventListener('resize',render);
 render()
 })();
