@@ -985,6 +985,96 @@ def economy_convergence(page):
     assert abs(mrs-expected)<=.00051+expected*(.005/max(X-.005,.001)+.005/max(Y-.005,.001)),f"MRS {mrs}, exact midpoint {expected}"
     return {"initial_gap":initial,"final_gap":gap,"output":[X,Y],"MRT":mrt,"MRS":mrs,"exact_midpoint_MRS":expected}
 
+def insurance_contract_exploration(page):
+    cases = [(w,d,p,r) for w,d in [(6400,6000),(4000,3990),(8000,1000),(8000,7990)]
+             for p in (.05,.3,.5,.7,.95) for r in (.01,p,2/3,.9,.99)]
+    for inv,selector in [(False,'#sqrt'),(True,'#inv')]:
+        page.click(selector)
+        rows=page.evaluate("""cases=>cases.map(([w,d,p,r])=>{
+            const i=optimum(w,d,p,r)
+            return [i,evaluateContract(w,d,p,i,r*i),[0,d/2,d].map(j=>bounds(w,d,p,j))]
+        })""",cases)
+        for (w,d,p,r),(i,a,limits) in zip(cases,rows):
+            def ce(j,m):
+                x,y=w-m,w-d+j-m
+                return x*y/(p*x+(1-p)*y) if inv else ((1-p)*math.sqrt(x)+p*math.sqrt(y))**2
+            assert 0<=i<=d and abs(a['ce']-ce(i,r*i))<1e-7
+            assert abs(a['eu']-(-1/ce(i,r*i) if inv else math.sqrt(ce(i,r*i))))<1e-8
+            assert abs(a['E']-(w-p*d+(p-r)*i))<1e-7
+            assert abs(a['profit']-(r-p)*i)<1e-7
+            assert a['ce']+1e-7>=max(ce(d*k/2000,r*d*k/2000) for k in range(2001))
+            for j,(lo,hi) in zip((0,d/2,d),limits):
+                assert abs(lo-p*j)<1e-7 and abs(ce(j,hi)-ce(0,0))<1e-7
+    assert page.is_hidden('#opt') and not page.locator('#compare table').count()
+    assert page.get_attribute('#D','max')=='6390'
+    for key in ('W','D'):
+        assert page.get_attribute('#'+key+'Bar','step')=='10'
+        page.fill('#'+key,'5516')
+        page.press('#'+key,'Tab')
+        assert page.input_value('#'+key)=='5520'
+        page.click('#localReset')
+    page.click('#third')
+    def choose_x(height):
+        page.evaluate("""height=>{
+          const svg=document.querySelector('#plane')
+          const box=svg.querySelector('clipPath rect')
+          const point=new DOMPoint(64+box.width.baseVal.value*4800/8500,height)
+                       .matrixTransform(svg.getScreenCTM())
+          for(const type of ['pointermove','click']){
+            svg.dispatchEvent(new PointerEvent(type,{clientX:point.x,clientY:point.y}))
+          }
+        }""",height)
+        return int(page.input_value('#I'))
+    first=choose_x(70)
+    assert abs(first-2400)<30 and choose_x(285)==first
+    page.click('#localReset')
+    assert page.input_value('#I')=='3000' and page.input_value('#r')=='50'
+
+    page.click('#ceAnswer')
+    assert page.evaluate("""()=>{
+        const f=document.querySelector('#plane circle')
+        const m=document.querySelector('#plane .star').transform.baseVal[0].matrix
+        return Math.hypot(f.cx.baseVal.value-m.e,f.cy.baseVal.value-m.f)<.001
+    }""")
+    page.click('#third')
+    page.click('#both')
+    assert all(v in page.inner_text('#diff') for v in ('5,126.49','2,400'))
+    page.click('#pair')
+    for model,values in [('#inv',('6,000','5,126.49','4,333.33')),('#sqrt',('6,000','2,400','0'))]:
+        page.click(model)
+        for button,amount in zip(('fair','third','high'),values):
+            page.click('#'+button)
+            assert page.locator('#compare tr').nth(1).locator('td').last.inner_text()==amount
+    page.click('#showCurve')
+    page.click('#zoom')
+    page.click('[data-ui="reset"]')
+    page.click('#two')
+    page.click('#none')
+    page.click('#full')
+    assert page.input_value('#I')=='6000' and page.input_value('#M')=='3000'
+    page.click('#area')
+    assert not page.locator('#certainty,#certaintyB').count()
+    for key,ident,caption in [('consumer','certaintyB','CE(B)'),('current','certainty','CE(A)')]:
+        page.click('#'+key)
+        assert page.locator('#'+ident).get_attribute('fill')=='none'
+        assert caption in page.locator('#plane').text_content()
+    page.click('#reveal')
+    assert '5,647.06' in page.inner_text('#limits')
+    page.click('#sqrt')
+    assert '3,000' in page.inner_text('#limits') and '3,900' in page.inner_text('#limits')
+    for m,status in [(2999,'보험회사'),(3000,'양측'),(3300,'양측'),(3900,'양측'),(3901,'가입자')]:
+        page.fill('#M',str(m))
+        page.press('#M','Tab')
+        assert status in page.inner_text('#verdict')
+    page.click('#none')
+    assert '거래 없음' in page.inner_text('#verdict')
+    page.click('#localReset')
+    assert page.is_visible('#trade') and page.input_value('#M')=='1500'
+    assert not page.is_checked('#area') and not page.is_visible('#rangeBox')
+    page.click('[data-ui="reset"]')
+    assert page.input_value('#I')=='3000' and page.input_value('#r')=='50'
+
+
 def utility_maximization(page):
     # Independent budget-line enumeration, including both endpoints.
     cases = [{"k":k,"p":p,"q":q,"m":m,"a":a,"b":b}
@@ -1378,6 +1468,15 @@ try:
                 for level in [4,8,12]:
                     check(file,f"h={h}, level={level}",lambda mode=mode,h=h,A=A,level=level:surface_case(page,file,mode,h,A,level))
             check(file,"browser errors",lambda: assert_no_errors(errors))
+            page.close()
+        file="insurance-contract-exploration.html"
+        if wanted(file):
+            page=browser.new_page(viewport={"width":1366,"height":768})
+            errors=[]
+            page.on("pageerror",lambda e:errors.append(str(e)))
+            page.goto(URL+"/"+file)
+            check(file,"insurance choices and acceptance",lambda:insurance_contract_exploration(page))
+            check(file,"browser errors",lambda:assert_no_errors(errors))
             page.close()
         file="utility-maximization.html"
         if wanted(file):
