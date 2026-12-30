@@ -986,23 +986,27 @@ def economy_convergence(page):
     return {"initial_gap":initial,"final_gap":gap,"output":[X,Y],"MRT":mrt,"MRS":mrs,"exact_midpoint_MRS":expected}
 
 def insurance_contract_exploration(page):
-    cases = [(w,d,p,r) for w,d in [(6400,6000),(4000,4000),(10000,1000)]
+    cases = [(w,d,p,r) for w,d in [(6400,6000),(4000,3990),(8000,1000),(8000,7990)]
              for p in (.05,.3,.5,.7,.95) for r in (.01,p,2/3,.9,.99)]
-    rows=page.evaluate("""cases=>cases.map(([w,d,p,r])=>{
-        const i=optimum(w,d,p,r)
-        return [i,evaluateContract(w,d,p,i,r*i),bounds(w,d,p,d/2)]
-    })""",cases)
-    for (w,d,p,r),(i,a,(lo,hi)) in zip(cases,rows):
-        def utility(j,m):
-            return (1-p)*math.sqrt(w-m)+p*math.sqrt(w-d+j-m)
-        assert 0<=i<=d
-        eu=utility(i,r*i)
-        assert abs(a['eu']-eu)<1e-8 and abs(a['ce']-eu**2)<1e-7
-        assert abs(a['E']-(w-p*d+(p-r)*i))<1e-7
-        assert abs(a['profit']-(r-p)*i)<1e-7
-        assert eu+1e-9>=max(utility(d*k/2000,r*d*k/2000) for k in range(2001))
-        assert abs(lo-p*d/2)<1e-7 and abs(utility(d/2,hi)-utility(0,0))<1e-7
-    assert not page.locator('#compare table').count()
+    for inv,selector in [(False,'#sqrt'),(True,'#inv')]:
+        page.click(selector)
+        rows=page.evaluate("""cases=>cases.map(([w,d,p,r])=>{
+            const i=optimum(w,d,p,r)
+            return [i,evaluateContract(w,d,p,i,r*i),[0,d/2,d].map(j=>bounds(w,d,p,j))]
+        })""",cases)
+        for (w,d,p,r),(i,a,limits) in zip(cases,rows):
+            def ce(j,m):
+                x,y=w-m,w-d+j-m
+                return x*y/(p*x+(1-p)*y) if inv else ((1-p)*math.sqrt(x)+p*math.sqrt(y))**2
+            assert 0<=i<=d and abs(a['ce']-ce(i,r*i))<1e-7
+            assert abs(a['eu']-(-1/ce(i,r*i) if inv else math.sqrt(ce(i,r*i))))<1e-8
+            assert abs(a['E']-(w-p*d+(p-r)*i))<1e-7
+            assert abs(a['profit']-(r-p)*i)<1e-7
+            assert a['ce']+1e-7>=max(ce(d*k/2000,r*d*k/2000) for k in range(2001))
+            for j,(lo,hi) in zip((0,d/2,d),limits):
+                assert abs(lo-p*j)<1e-7 and abs(ce(j,hi)-ce(0,0))<1e-7
+    assert page.is_hidden('#opt') and not page.locator('#compare table').count()
+    assert page.get_attribute('#D','max')=='6390'
     for key in ('W','D'):
         assert page.get_attribute('#'+key+'Bar','step')=='10'
         page.fill('#'+key,'5516')
@@ -1014,7 +1018,7 @@ def insurance_contract_exploration(page):
         page.evaluate("""height=>{
           const svg=document.querySelector('#plane')
           const box=svg.querySelector('clipPath rect')
-          const point=new DOMPoint(64+box.width.baseVal.value*4800/6784,height)
+          const point=new DOMPoint(64+box.width.baseVal.value*4800/8500,height)
                        .matrixTransform(svg.getScreenCTM())
           for(const type of ['pointermove','click']){
             svg.dispatchEvent(new PointerEvent(type,{clientX:point.x,clientY:point.y}))
@@ -1025,17 +1029,38 @@ def insurance_contract_exploration(page):
     assert abs(first-2400)<30 and choose_x(285)==first
     page.click('#localReset')
     assert page.input_value('#I')=='3000' and page.input_value('#r')=='50'
-    for button,amount in [('fair',6000),('third',2400),('high',0)]:
-        page.click('#'+button)
-        if button=='fair':
-            page.click('#answer')
-        assert page.locator('#compare tr').nth(1).locator('td').last.inner_text()==f'{amount:,}'
+
+    page.click('#ceAnswer')
+    assert page.evaluate("""()=>{
+        const f=document.querySelector('#plane circle')
+        const m=document.querySelector('#plane .star').transform.baseVal[0].matrix
+        return Math.hypot(f.cx.baseVal.value-m.e,f.cy.baseVal.value-m.f)<.001
+    }""")
+    page.click('#third')
+    page.click('#both')
+    assert all(v in page.inner_text('#diff') for v in ('5,126.49','2,400'))
+    page.click('#pair')
+    for model,values in [('#inv',('6,000','5,126.49','4,333.33')),('#sqrt',('6,000','2,400','0'))]:
+        page.click(model)
+        for button,amount in zip(('fair','third','high'),values):
+            page.click('#'+button)
+            assert page.locator('#compare tr').nth(1).locator('td').last.inner_text()==amount
     page.click('#showCurve')
     page.click('#zoom')
+    page.click('[data-ui="reset"]')
     page.click('#two')
+    page.click('#none')
     page.click('#full')
+    assert page.input_value('#I')=='6000' and page.input_value('#M')=='3000'
     page.click('#area')
+    assert not page.locator('#certainty,#certaintyB').count()
+    for key,ident,caption in [('consumer','certaintyB','CE(B)'),('current','certainty','CE(A)')]:
+        page.click('#'+key)
+        assert page.locator('#'+ident).get_attribute('fill')=='none'
+        assert caption in page.locator('#plane').text_content()
     page.click('#reveal')
+    assert '5,647.06' in page.inner_text('#limits')
+    page.click('#sqrt')
     assert '3,000' in page.inner_text('#limits') and '3,900' in page.inner_text('#limits')
     for m,status in [(2999,'보험회사'),(3000,'양측'),(3300,'양측'),(3900,'양측'),(3901,'가입자')]:
         page.fill('#M',str(m))

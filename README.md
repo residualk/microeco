@@ -43,7 +43,7 @@
 
 ## 보험계약의 탐색과 선택
 
-[학생 실습](insurance-contract-exploration.html) · [조작 매뉴얼](guides/insurance-contract-exploration-guide.pdf) · [인쇄용 HTML](guides/insurance-contract-exploration-guide.html). 단일 위험유형에서 보험료율에 따른 최적 보험금과 양측의 수용 범위를 탐색한다. 정답과 그래프 보조선은 선택 사항이다. 종합 강의와의 연결은 목차와 티스토리 안내에서 제공한다.
+[학생 실습](insurance-contract-exploration.html) · [조작 매뉴얼](guides/insurance-contract-exploration-guide.pdf) · [인쇄용 HTML](guides/insurance-contract-exploration-guide.html). 단일 위험유형에서 역수 효용(기본)과 제곱근 효용의 최적 보험금을 비교하고, 계약 A와 무보험 B의 확실성등가 및 회사 기대이윤으로 양측의 수용 조건을 탐색한다. 소득 평면이 기본이며 CE 그래프를 선택할 수 있다. 정답과 그래프 보조선은 선택 사항이다. 종합 강의와의 연결은 목차와 티스토리 안내에서 제공한다.
 
 ## 보험시장의 경제학 · A-3
 
