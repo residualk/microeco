@@ -333,6 +333,29 @@ def firm_case(page):
     assert not page.locator('#history button').count()
     page.locator('[data-ui=reset]').click()
     assert page.locator('#price').input_value()=='10'
+    page.locator('#trial').click()
+    page.locator('#choices button').nth(2).click()
+    page.locator('#qn').fill('6')
+    page.locator('#qn').press('Enter')
+    for i in range(3):
+        page.locator('nav button').nth(i).click()
+        assert page.locator('#qn').input_value()=='6'
+        assert page.locator('#solution').is_hidden()
+        assert '7.27' not in page.locator('body').inner_text()
+        assert '40.00' in page.locator('#result').inner_text()
+    page.locator('#answer').click()
+    assert '7.27' in page.locator('#result').inner_text()
+    page.locator('#keep').click()
+    page.locator('nav button').nth(3).click()
+    assert '7.27' in page.locator('#history').inner_text()
+    page.locator('nav button').nth(1).click()
+    page.locator('#choices button').nth(1).click()
+    assert page.locator('#qn').input_value()=='6'
+    assert page.locator('#keep').is_hidden()
+    page.locator('#answer').click()
+    assert '0.00 또는 6.00' in page.locator('#result').inner_text()
+    page.locator('[data-ui=reset]').click()
+    assert page.locator('#best').is_visible()
     return {'prices':len(observed),'layouts':16,'presets':observed[:6]}
 
 
