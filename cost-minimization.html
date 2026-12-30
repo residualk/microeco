@@ -129,7 +129,7 @@ function sample(a,b,fn){return Array.from({length:401},(_,i)=>{const x=a+(b-a)*i
 function render(){
  const {w,r,l,tech:t,max}=s,third=tab===2,four=tab===3,last=tab===4,trial=s.trial,sol=!trial||s.reveal;
  const q=max?s.u:s.q,h=q/4,z=h*h,k=z/l,c=third?w*l+r*k:four?optimum(q,w,r,t).c:max?8:s.c;
- const best=optimum(max?8:q,w,r,t),m=k/l,ratio=w/r,delta=c-best.c;
+ const best=optimum(max?8:q,w,r,t),m=k/l,ratio=w/r,delta=c-(max?optimum(q,w,r,t).c:best.c);
  const eq=Math.abs(delta)<1e-8,low=delta< -1e-8,xy=(a,b)=>'('+fmt(a)+', '+fmt(b)+')';
  const target=best.many?'선분 전체':'E '+xy(best.l,best.k);
  const result='최소비용 '+fmt(best.c)+' · '+target;

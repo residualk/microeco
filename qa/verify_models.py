@@ -1132,6 +1132,8 @@ def cost_minimization(page):
                     assert L*K == 0
     tab(5)
     page.click("#max")
+    set_num("u", 7.9)
+    assert "더 높일" in page.inner_text("#feedback")
     set_num("u", 8)
     assert "접합니다" in page.inner_text("#feedback")
     set_num("u", 8.1)
