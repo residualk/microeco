@@ -1075,6 +1075,72 @@ def insurance_contract_exploration(page):
     assert page.input_value('#I')=='3000' and page.input_value('#r')=='50'
 
 
+def cost_minimization(page):
+    def tab(n):
+        page.locator("nav button").nth(n-1).click()
+
+    def set_num(key, value):
+        field = page.locator("#"+key+"N")
+        field.fill(str(value))
+        field.press("Enter")
+
+    def stats():
+        return page.locator("#stats output").all_text_contents()
+
+    tab(2)
+    page.click("#try")
+    for cost, possible in [(7.99, "불가능"), (8, "가능"), (10, "가능")]:
+        set_num("c", cost)
+        assert stats()[-1] == possible
+        assert "최소비용" not in page.inner_text("#feedback")
+        page.click("#answer")
+        assert "E (1, 4)" in page.inner_text("#feedback")
+        assert float(stats()[2]) == cost
+
+    tab(3)
+    page.click("#try")
+    for x in [.5, .8, 1, 1.6, 2, 4]:
+        set_num("l", x)
+        coords, _, cost, slopes = stats()
+        L, K = map(float, coords.strip("()").split(","))
+        close(L, x, 4, "labor")
+        close(K, 4/x, 4, "isoquant")
+        close(float(cost), 4*x+4/x, 4, "cost")
+        close(float(slopes.split("·")[0]), 4/x**2, 4, "MRTS")
+        page.click("#answer")
+        assert coords == stats()[0]
+    tab(4)
+    for t in range(3):
+        page.select_option("#tech", index=t)
+        for w in range(1,5):
+            set_num("w", w)
+            for r in range(1,5):
+                set_num("r", r)
+                _, _, cost, point = stats()
+                expected = [4*math.sqrt(w*r),4*min(w,r),2*(w+r)][t]
+                close(float(cost), expected, 4, "cost envelope")
+                if t == 1 and w == r:
+                    assert "전체" in point
+                    continue
+                L, K = map(float, point.split("(")[1].strip(")").split(","))
+                assert abs(w*L+r*K-expected) < .0005
+                output = [4*math.sqrt(L*K),2*(L+K),4*min(L,K)][t]
+                assert abs(output-8) < .001
+                if t == 0:
+                    assert abs(K/L-w/r) < .001
+                if t == 1:
+                    assert L*K == 0
+    tab(5)
+    page.click("#max")
+    set_num("u", 8)
+    assert "접합니다" in page.inner_text("#feedback")
+    set_num("u", 8.1)
+    assert stats()[-1] == "불가능"
+    page.click("[data-ui=reset]")
+    assert stats()[2] == "10"
+    return {"price_technology_cases":48, "isoquant_points":6}
+
+
 def utility_maximization(page):
     # Independent budget-line enumeration, including both endpoints.
     cases = [{"k":k,"p":p,"q":q,"m":m,"a":a,"b":b}
@@ -1476,6 +1542,15 @@ try:
             page.on("pageerror",lambda e:errors.append(str(e)))
             page.goto(URL+"/"+file)
             check(file,"insurance choices and acceptance",lambda:insurance_contract_exploration(page))
+            check(file,"browser errors",lambda:assert_no_errors(errors))
+            page.close()
+        file="cost-minimization.html"
+        if wanted(file):
+            page=browser.new_page(viewport={"width":1366,"height":768})
+            errors=[]
+            page.on("pageerror",lambda e:errors.append(str(e)))
+            page.goto(URL+"/"+file)
+            check(file,"isoquant, tangency, boundaries and duality",lambda:cost_minimization(page))
             check(file,"browser errors",lambda:assert_no_errors(errors))
             page.close()
         file="utility-maximization.html"

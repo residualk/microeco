@@ -1,6 +1,12 @@
 # microeco
 미시경제학 시각화 템플릿
 
+## 생산요소 선택
+
+[비용최소화와 생산요소 선택](cost-minimization.html) · [조작 매뉴얼](guides/cost-minimization-guide.pdf) · [인쇄용 HTML](guides/cost-minimization-guide.html)
+
+[생산곡면](production-surface.html)에서 도출한 Q = 4√(LK)를 사용한다. 등비용선 이동과 등량곡선 위 조합 선택을 각각 실험하고 세 가지 기술의 최적해와 생산량 극대화를 비교한다. 공통 UI를 내장한 독립 HTML이며 다음 주제는 [확장경로](expansion-path-cobb-douglas.html)이다.
+
 ## 단기 생산과 공급
 
 - [단기 생산함수와 비용곡선](short-run-cost.html) · 노동투입량에서 평균·한계비용까지 다섯 단계로 확인한다. 기존 비용식 실험도 포함한다.

@@ -1,0 +1,210 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>비용최소화와 생산요소 선택</title><style>/* Interactive Lab UI v1.0 — standalone responsive starter */
+:root{color-scheme:light;--bg:#f2f5f5;--card:#fff;--ink:#153b45;--muted:#52666d;--line:#d2dcdc;--accent:#087d80;--secondary:#b76849;font:13px/1.45 system-ui,"Malgun Gothic",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink)}button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.lab-header{background:#153b45;color:white;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;flex-wrap:wrap}.lab-header h1{font-size:19px;margin:0}.lab-actions{display:flex;gap:6px;flex-wrap:wrap}.lab-actions button{background:#28515a;color:#fff;border:1px solid #78969d;border-radius:4px;padding:5px 9px}
+.lab{max-width:1600px;margin:auto;padding:8px 12px}.lab-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:8px}.lab-kpis>div,.lab-panel{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px;min-width:0}.lab-kpis output{display:block;font-size:21px;font-weight:700;color:var(--accent)}.lab-grid{display:grid;grid-template-columns:240px minmax(0,1fr) 280px;gap:8px;align-items:start}.lab-panel h2{font-size:15px;margin:0 0 8px}.lab-panel p{margin:5px 0}.lab-input{display:grid;grid-template-columns:minmax(0,1fr) 72px;gap:5px;align-items:center;margin-bottom:9px}.lab-input label{grid-column:1/-1}.lab-input input{width:100%;min-width:0;accent-color:var(--accent)}.lab-panel svg,.lab-panel canvas{display:block;max-width:100%;height:auto;margin:auto}.lab-chart svg{width:100%;max-height:calc(100vh - 195px);min-height:150px}.lab-chart-pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}.lab-panel table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}.lab-panel td,.lab-panel th{padding:4px;border-bottom:1px solid var(--line);text-align:right}.lab-panel td:first-child,.lab-panel th:first-child{text-align:left}.lab-note{color:var(--muted);font-size:12px}.lab-details{margin-top:8px}.lab-large{font-size:15px}.lab-large .lab-panel h2{font-size:17px}
+@media(min-width:1000px){html:not(.embed):not(.detail) .lab-panel{max-height:calc(100dvh - 145px);overflow:auto}html:not(.detail) .lab-details:not([open]){display:block}}
+html.detail .lab-grid{grid-template-columns:240px minmax(0,1fr)}html.detail .lab-results{grid-column:2}html.detail .lab-chart svg{max-height:none}
+@media(max-width:999px){.lab-grid,html.detail .lab-grid{grid-template-columns:minmax(0,1fr)}html.detail .lab-results{grid-column:auto}.lab-chart svg{max-height:420px}.lab-panel{max-height:none;overflow:visible}}
+@media(max-width:599px){.lab-chart-pair{grid-template-columns:1fr}.lab-header h1{font-size:16px}.lab{padding:6px}.lab-input{grid-template-columns:minmax(0,1fr) 80px}}
+html.embed .lab-panel{max-height:none;overflow:visible}html.embed .lab-chart svg{max-height:440px}
+@media print{.lab-actions,.lab-controls{display:none}.lab-grid,html.detail .lab-grid{display:block}.lab-panel{break-inside:avoid;max-height:none!important;overflow:visible!important}}
+
+/* Embedded tablet: preserve readable charts and controls without stacking all panels. */
+@media screen and (min-width:680px) and (max-width:999px){
+  html.embed .lab-header{padding:6px 10px}
+  html.embed .lab-header h1{font-size:17px}
+  html.embed .lab{padding:8px 10px}
+  html.embed:not(.detail) .lab-grid{grid-template-columns:220px minmax(0,1fr)}
+  html.embed:not(.detail) .lab-results{grid-column:1/-1}
+  html.embed:not(.detail) .lab-chart svg{max-height:385px}
+  html.embed.detail .lab-grid{grid-template-columns:minmax(0,1fr)}
+  html.embed.detail .lab-chart svg{max-height:none}
+}
+
+body{word-break:keep-all}button,select{border:1px solid #bdced2;border-radius:6px;padding:7px;background:white;color:inherit;font-weight:600}button:hover{background:#e4f3f1}button[aria-pressed=true],.primary{background:#076e71;color:white}.primary:hover{background:#09565b}
+nav,.row{display:flex;gap:5px;flex-wrap:wrap}nav button,.row button{flex:auto}nav{margin-bottom:8px}
+#prompt{font-size:1.18rem;font-weight:700;margin:9px 2px}
+.layout{display:grid;grid-template-columns:232px minmax(0,1fr);gap:8px;align-items:start}
+.lab-panel{padding:12px}aside>*{margin-bottom:10px}aside button,select{width:100%}.row button{width:auto}
+[hidden]{display:none!important}
+.lab-input label{font-weight:650}input[type=number]{border:1px solid #b9cdd1;padding:4px;border-radius:4px}
+#formula,.note{background:#eff7f6;padding:9px;border-radius:5px}#formula{font-size:1.08rem;font-weight:650}
+#plots{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}#plots.pair{grid-template-columns:repeat(2,minmax(0,1fr))}
+.plot{min-width:0}svg{width:100%}svg.pick{cursor:crosshair;touch-action:pan-y}
+#key{display:flex;justify-content:center;gap:4px 16px;flex-wrap:wrap;font-weight:600}
+#key i{display:inline-block;width:21px;vertical-align:middle;border-top:2px solid;margin-right:5px}
+.lab-kpis{grid-template-columns:repeat(4,1fr)}.lab-kpis>div{padding:6px 12px}.lab-kpis output{font-size:1.32rem}
+#feedback{margin-top:8px;border-left:3px solid #148382;line-height:1.6}
+details{background:white;border:1px solid var(--line);padding:8px 12px;border-radius:6px}summary{cursor:pointer;font-weight:bold}
+html:not(.embed):not(.detail) .lab-panel{max-height:none}
+@media(max-width:999px){.layout{grid-template-columns:200px minmax(0,1fr)}#plots.pair{grid-template-columns:1fr}.lab-panel{padding:8px}nav button{padding:6px;font-size:.95rem}}
+@media(max-width:679px){.layout{grid-template-columns:1fr}.lab-kpis{grid-template-columns:1fr 1fr}aside.lab-panel{display:grid;grid-template-columns:1fr 1fr;gap:7px;align-items:center}aside>*{margin:0;grid-column:1/-1}aside .lab-input{grid-column:auto;grid-template-columns:1fr 60px;margin:0}nav button{flex:1 1 30%}.lab-kpis>div{padding:4px 8px}}
+</style>
+<header class="lab-header"><h1>비용최소화와 생산요소 선택</h1><div class="lab-actions"><button data-ui="detail">상세 보기</button><button data-ui="large">큰 글자</button><button data-ui="reset">초기화</button><button data-ui="full">전체 화면</button></div></header>
+<main class="lab"><nav aria-label="실험 선택"></nav><div id="prompt"></div><div class="lab-kpis" id="stats"></div>
+<div class="layout"><aside class="lab-panel">
+<div id="mode" class="row"><button id="demo">설명 보기</button><button id="try">직접 탐색</button></div>
+<select id="tech" aria-label="생산기술"><option>콥-더글라스</option><option>완전대체</option><option>완전보완</option></select>
+<div id="dual" class="row"><button id="min">비용 최소</button><button id="max">생산량 최대</button></div>
+<div id="formula"></div><div id="fixed"></div>
+<div id="controls" style="display:contents"></div>
+<div id="starts" class="row"><button id="a">A에서 출발</button><button id="d">D에서 출발</button></div>
+<label id="shade"><input type="checkbox" id="fill" checked> 두 제약의 공통 영역</label>
+<div id="tip" class="lab-note"></div>
+<button id="answer" class="primary">정답 확인</button>
+</aside>
+<section class="lab-panel"><div id="plots"><div class="plot"><h2 id="title"></h2><svg id="left" role="img" aria-label="노동과 자본 평면"></svg></div><div class="plot" id="second"><h2>노동투입량에 따른 총비용 · Q = 8</h2><svg id="right" class="pick" role="img" aria-label="생산량 8을 유지하는 비용"></svg></div></div><div id="key"></div>
+<div id="feedback" class="note" aria-live="polite"></div></section></div>
+<details class="lab-details"><summary>계산 과정과 해석</summary><div id="math"></div></details></main>
+<script>/* UI only; model is supplied by the individual page. */
+(()=>{const root=document.documentElement,bar=document.querySelector('.lab-actions');let last=0;
+if(parent!==window)root.classList.add('embed');
+function report(force=false){if(parent===window)return;const h=Math.ceil(document.body.getBoundingClientRect().height);if(force||Math.abs(h-last)>2){last=h;parent.postMessage({type:'econviz-height',h},'*');}}
+bar?.addEventListener('click',e=>{const b=e.target.closest('button[data-ui]');if(!b)return;switch(b.dataset.ui){case 'detail':{const on=root.classList.toggle('detail');b.textContent=on?'한 화면 보기':'상세 보기';b.setAttribute('aria-pressed',String(on));document.querySelectorAll('.lab-details').forEach(d=>{if(on){d.dataset.wasOpen=String(d.open);d.open=true;}else{d.open=d.dataset.wasOpen==='true';delete d.dataset.wasOpen;}});break;}case 'large':{const on=root.classList.toggle('lab-large');b.setAttribute('aria-pressed',String(on));break;}case 'reset':document.dispatchEvent(new Event('lab-reset'));break;case 'full':if(document.fullscreenElement)document.exitFullscreen?.();else root.requestFullscreen?.().catch(()=>{});break;}requestAnimationFrame(()=>report());});
+if(window.ResizeObserver)new ResizeObserver(()=>report()).observe(document.body);
+window.addEventListener('resize',()=>report());window.addEventListener('message',e=>{if(e.source===parent&&e.data?.type==='econviz-ping')report(true);});document.fonts?.ready.then(()=>report());report(true);
+window.bindLabNumber=(range,number,render)=>{const a=document.getElementById(range),b=document.getElementById(number);function sync(source){let v=Number(source.value);if(!Number.isFinite(v)||source.value===''){b.value=a.value;return;}v=Math.max(+a.min,Math.min(+a.max,v));a.value=String(v);b.value=a.value;render();}a.addEventListener('input',()=>sync(a));b.addEventListener('change',()=>sync(b));return ()=>sync(a);};
+})();</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), fmt=x=>String(+x.toFixed(4)), press=(id,v)=>$(id).setAttribute('aria-pressed',v), show=(id,v)=>$(id).hidden=!v;
+const names=['① 등량곡선과 등비용선','② 최소비용 찾기','③ MRTS와 요소상대가격','④ 생산기술과 최적해','⑤ 비용최소화와 생산량 극대화'];
+const questions=['생산량과 비용 조건을 동시에 만족하는 조합은 어디에 있을까?','목표 생산량을 유지하며 비용을 어디까지 낮출 수 있을까?','노동을 더 쓰면 같은 생산량을 더 적은 비용으로 만들 수 있을까?','생산기술이 달라져도 두 선이 접하는 곳에서 비용이 최소가 될까?','생산량을 고정할 때와 비용을 고정할 때 무엇이 달라질까?'];
+const specs={q:['목표 생산량 Q',4,8,4,8],w:['임금 w',1,4,1,4],r:['자본임대료 r',1,4,1,1],c:['총비용 C',0,16,.01,10],l:['노동 L',.5,4,.01,.5],u:['비교 생산량 Q',4,16,.1,12]};
+let tab=0,s,states;
+function reset(){
+ states=names.map(()=>({q:8,w:4,r:1,c:10,l:.5,u:12,trial:false,reveal:false,tech:0,max:false,fill:true}));
+ switchTab(0);
+}
+function switchTab(i){
+ tab=i;s=states[i];$('tech').selectedIndex=s.tech;$('fill').checked=s.fill;
+ document.querySelectorAll('nav button').forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
+ for(const id in specs)$(id).value=$(id+'N').value=s[id];
+ render();
+}
+names.forEach((name,i)=>{const b=document.createElement('button');b.textContent=name;b.onclick=()=>switchTab(i);document.querySelector('nav').append(b)});
+for(const [id,[label,min,max,step,val]] of Object.entries(specs)){
+ $('controls').insertAdjacentHTML('beforeend','<div class="lab-input" id="'+id+'Box"><label for="'+id+'">'+label+' <small>('+min+'–'+max+')</small></label><input type="range" id="'+id+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+val+'"><input type="number" id="'+id+'N" aria-label="'+label+' 입력" min="'+min+'" max="'+max+'" step="'+step+'"></div>');
+ bindLabNumber(id,id+'N',()=>{s[id]=+$(id).value;s.reveal=false;render()});
+}
+function change(v){Object.assign(s,v);switchTab(tab)}
+$('try').onclick=()=>change({trial:true,reveal:false});$('demo').onclick=()=>change({trial:false,reveal:false});
+$('answer').onclick=()=>change({reveal:!s.reveal});
+$('a').onclick=()=>change({l:.5,reveal:false});$('d').onclick=()=>change({l:2,reveal:false});
+$('min').onclick=()=>change({max:false});$('max').onclick=()=>change({max:true});
+$('tech').onchange=()=>change({tech:$('tech').selectedIndex});$('fill').onchange=()=>change({fill:$('fill').checked});
+document.addEventListener('lab-reset',reset);
+function optimum(q,w,r,t){
+ const h=q/4;
+ let l=h*Math.sqrt(r/w),k=h*Math.sqrt(w/r);
+ if(t===1){l=w<=r?2*h:0;k=w<=r?0:2*h}
+ if(t===2)l=k=h;
+ return {l,k,c:w*l+r*k,many:t===1&&w===r};
+}
+const blue='#245ac5',ink='#193450',purple='#9d318a',green='#087947',orange='#bf530b',grey='#82909f';
+function chart(id,xm,ym,yname){
+ const svg=$(id),W=Math.max(265,Math.floor(svg.parentElement.clientWidth)),H=W>680?Math.min(430,Math.max(305,(parent===window?innerHeight:760)-398)):Math.min(375,W*.82+34);
+ const X=x=>43+(W-64)*x/xm,Y=y=>H-34-(H-57)*y/ym;
+ svg.setAttribute('viewBox',[0,0,W,H].join(' '));svg.scaleX=xm/(W-64);
+ let g='<defs><clipPath id="clip'+id+'"><rect x="43" y="23" width="'+(W-64)+'" height="'+(H-57)+'"/></clipPath></defs>',dots='';
+ const path=(pts,col,width=1.6,dash='',fill='none')=>{
+ g+='<path clip-path="url(#clip'+id+')" d="M'+pts.map(([x,y])=>X(x).toFixed(2)+' '+Y(y).toFixed(2)).join('L')+'" stroke="'+col+'" stroke-width="'+width+'" stroke-dasharray="'+dash+'" fill="'+fill+'"/>'};
+ function label(x,y,str,col,anchor='middle'){return '<text x="'+x+'" y="'+y+'" fill="'+col+'" text-anchor="'+anchor+'" style="font-size:1rem;paint-order:stroke;stroke:white;stroke-width:3px">'+str+'</text>'}
+ for(let i=0;i<=4;i++){
+ const x=i*xm/4,y=i*ym/4;
+ path([[x,0],[x,ym]],i?'#dbe3e8':ink,i?1:2);path([[0,y],[xm,y]],i?'#dbe3e8':ink,i?1:2);
+ g+=label(X(x),H-15,fmt(x),grey);if(i)g+=label(35,Y(y)+4,fmt(y),grey,'end')
+ }
+ g+=label(9,14,yname,ink,'start')+label(W-3,H-2,'노동 L',ink,'end');
+ function dot(x,y,c,name,offset=1){
+ if(x>xm+1e-7||y>ym+1e-7)return;
+ const a=X(x),b=Y(y),dx=a>W-60?-10:10;
+ dots+='<circle cx="'+a+'" cy="'+b+'" r="'+(c===green?6:4.6)+'" fill="'+(c===green?'white':c)+'" stroke="'+(c===green?c:'white')+'" stroke-width="2"/>'+label(a+dx,b+(offset<0?18:b<38?8:-9),name,c,dx<0?'end':'start')
+ }
+ return {path,dot,end:()=>svg.innerHTML=g+dots};
+}
+function sample(a,b,fn){return Array.from({length:401},(_,i)=>{const x=a+(b-a)*i/400;return [x,fn(x)]})}
+function render(){
+ const {w,r,l,tech:t,max}=s,third=tab===2,four=tab===3,last=tab===4,trial=s.trial,sol=!trial||s.reveal;
+ const q=max?s.u:s.q,h=q/4,z=h*h,k=z/l,c=third?w*l+r*k:four?optimum(q,w,r,t).c:max?8:s.c;
+ const best=optimum(max?8:q,w,r,t),m=k/l,ratio=w/r,delta=c-best.c;
+ const eq=Math.abs(delta)<1e-8,low=delta< -1e-8,xy=(a,b)=>'('+fmt(a)+', '+fmt(b)+')';
+ const target=best.many?'선분 전체':'E '+xy(best.l,best.k);
+ const result='최소비용 '+fmt(best.c)+' · '+target;
+ $('prompt').textContent=questions[tab];
+ const inputs=[['q','w','r','c'],['q','w','r','c'],['l'],['w','r'],[max?'u':'c']][tab];
+ for(const id in specs)show(id+'Box',inputs.includes(id));
+ show('mode',tab===1||third);show('answer',trial);show('starts',third);show('shade',!tab);show('dual',last);show('tech',four);show('second',third);
+ press('try',trial);press('demo',!trial);press('min',!max);press('max',max);
+ $('answer').textContent=s.reveal?'다시 탐색':'정답 확인';
+ $('plots').classList.toggle('pair',third);$('left').classList.toggle('pick',third);
+ $('formula').innerHTML=['Q = 4√(LK)','Q = 2L + 2K','Q = min{4L, 4K}'][t]+'<br>C = '+w+'L + '+r+'K';
+ $('fixed').textContent=third?'Q = 8 고정 · w = 4, r = 1':four?'Q = 8 고정':last?(max?'C = 8':'Q = 8')+' 고정 · w = 4, r = 1':'';
+ $('tip').textContent=['Q는 생산량의 하한, C는 비용의 상한입니다. 색칠한 영역에서 두 조건을 확인하세요.','Q, w, r을 정한 뒤 C만 낮추세요. 숫자는 Enter로 적용합니다. 최소비용이 0.01 단위 사이에 있으면 달성 가능한 가장 가까운 값을 찾으세요.','양쪽 그래프에서 원하는 노동량을 클릭하거나 슬라이더를 움직이세요. A와 D에서는 모두 C = 10입니다.','임금과 자본임대료를 같게 한 뒤 생산기술을 바꿔 보세요.',max?'등비용선을 고정하고 생산량을 높여 보세요.':'등량곡선을 고정하고 비용을 낮춰 보세요.'][tab];
+ const stats=third?[['선택 T (L, K)',xy(l,k)],['노동비용 + 자본비용',fmt(w*l)+' + '+fmt(r*k)],['총비용 C',fmt(c)],['MRTS · w/r',fmt(m)+' · '+fmt(ratio)]]:[['생산량 Q',q],['요소가격비 w/r',fmt(ratio)],[four?'최소비용':'총비용 C',fmt(c)],[four?'최적 조합':'목표 달성',four?target:low?'불가능':'가능']];
+ $('stats').innerHTML=stats.map(([a,b])=>'<div>'+a+'<output>'+b+'</output></div>').join('');
+ $('title').textContent=third?'등량곡선 위의 선택 · LK = 4':four?'생산기술별 비용최소화':max?'비용 8로 달성 가능한 생산량':'생산량 Q ≥ '+q+' · 비용 C ≤ '+fmt(c);
+ const xm=third?4:8,ym=8,plot=chart('left',xm,ym,'자본 K'),{path,dot}=plot;
+ const iso=t===1?[[0,2*h],[2*h,0]]:t===2?[[h,ym],[h,h],[xm,h]]:sample(z/ym,xm,x=>z/x);
+ const line=C=>[[0,C/r],[xm,(C-w*xm)/r]];
+ let roots=[],key=[],msg='',math='';
+ const legend=(name,col,dash=false)=>key.push('<span style="color:'+col+'"><i style="border-top-style:'+(dash?'dashed':'solid')+'"></i>'+name+'</span>');
+ if(!t&&!low){
+ const b=(c+Math.sqrt(Math.max(0,c*c-4*w*r*z)))/(2*w),a=z*r/(w*b);
+ roots=eq?[a]:[a,b];
+ if(!tab&&s.fill&&!eq){const left=Math.max(z/ym,a),right=Math.min(xm,b);
+ if(left<right)path([...sample(left,right,x=>z/x),...sample(left,right,x=>Math.min(ym,(c-w*x)/r)).reverse()],'none',0,'','#c4eee5')}
+ }
+ if(third){path(line(10),grey,1.2,'4 4');legend('최초 비용 10',grey,true)}
+ if(last&&max){path(sample(4/ym,xm,x=>4/x),green,1.5,'5 4');legend('최대 Q = 8',green,true)}
+ if((tab===1||third||last&&!max)&&sol){path(line(best.c),green,1.5,'6 4');legend('최소비용선',green,true)}
+ path(iso,blue,1.9);legend('등량곡선',blue);
+ path(line(c),ink,1.7);legend('등비용선',ink);
+ if((!tab||tab===1)&&!(eq&&tab&&sol))roots.forEach((x,i)=>dot(x,z/x,purple,eq?'':i?'B':'A'));
+ if(third){
+ const b=chart('right',xm,20,'총비용 C');
+ b.path(sample(.21,xm,x=>4*x+4/x),blue,1.9);
+ b.path([[0,10],[xm,10]],grey,1.1,'4 4');
+ for(const [x,n] of [[.5,'A'],[2,'D']]){if(Math.abs(l-x)>.14){dot(x,4/x,grey,n);b.dot(x,10,grey,n)}}
+ path([[Math.max(0,l-1.3),k+m*Math.min(l,1.3)],[l+1.3,k-m*1.3]],orange,1.8,'6 4');legend('T의 접선',orange,true);
+ if(sol){b.path([[0,8],[1,8],[1,0]],green,1.1,'3 4');b.dot(1,8,green,'E')}
+ path([[0,k],[l,k],[l,0]],grey,1,'3 4');b.path([[0,c],[l,c],[l,0]],grey,1,'3 4');
+ const tn=l===.5?'A = T':l===2?'D = T':'T';b.dot(l,c,purple,tn,-1);dot(l,k,purple,tn,-1);b.end();
+ }
+ if(tab&&sol){
+ if(best.many){path(iso,green,2,'6 3');dot(0,4,green,'');dot(4,0,green,'');legend('선분 전체 최적',green,true)}
+ else dot(best.l,best.k,green,'E')
+ }
+ plot.end();$('key').innerHTML=key.join('');
+ const compare=tab===1&&!eq&&!low&&delta<.01?'입력 단위에서 가능한 최저 비용입니다.':low?'목표 달성에 '+fmt(-delta)+'만큼 부족합니다.':eq?'최소비용과 일치합니다.':fmt(delta)+'만큼 더 줄일 수 있습니다.';
+ if(!tab||tab===1){
+ msg=low?'현재 비용으로 목표 생산량을 달성할 수 없습니다.':eq?'한 점에서 만납니다.':'두 교점 '+roots.map((x,i)=>(i?'B ':'A ')+xy(x,z/x)).join(' · ')+'. 같은 생산량을 더 낮은 비용으로 만들 수 있습니다.';
+ if(roots.some(x=>x>xm||z/x>ym))msg+=' 축 범위 밖 교점은 좌표로만 표시합니다.';
+ if(tab&&sol)msg+='<br><b>'+result+'</b> · '+compare;
+ math='등량곡선 K = '+z+'/L 위에서는 Q = '+q+'입니다. 그 위쪽은 더 많이 생산할 수 있습니다. 등비용선 K = '+fmt(c/r)+' − '+fmt(ratio)+'L 아래쪽에서는 비용이 예산보다 작습니다.';
+ if(tab&&sol)math+=' 접점에서는 K/L = w/r이므로 L* = (Q/4)√(r/w), K* = (Q/4)√(w/r), C* = (Q/2)√(wr)입니다.';
+ }else if(third){
+ msg='T에서 노동을 조금 늘릴 때 노동 한 단위당 추가 지출은 '+w+', 절약되는 자본비용은 '+fmt(r*m)+'입니다. ';
+ msg+=eq?'두 값이 같습니다.':m>ratio?'노동을 조금 늘리고 자본을 줄이면 비용이 감소합니다.':'노동을 조금 줄이고 자본을 늘리면 비용이 감소합니다.';
+ if(sol)msg+='<br><b>'+result+'</b> · '+compare;
+ math='MRTS = MP<sub>L</sub>/MP<sub>K</sub> = K/L은 등량곡선 기울기의 절댓값입니다. 등비용선 기울기는 −w/r입니다. Q = 8에서 C(L) = 4L + 4/L이므로 dC/dL = w − r·MRTS = '+fmt(w-r*m)+'입니다. 오른쪽 가로축은 생산량이 아니라 노동량입니다.';
+ }else if(four){
+ msg=['MRTS = w/r인 접점에서 두 요소를 모두 사용합니다.',best.many?'단위생산비가 같아 두 선이 겹칩니다. 양 끝점을 포함한 선분 전체가 최적입니다.':'단위생산비가 낮은 '+(w<r?'노동':'자본')+'만 사용하는 코너해입니다.','두 요소가 모두 필요한 꺾인 점입니다. 미분 가능한 접점도, 한 요소만 쓰는 코너해도 아닙니다.'][t];
+ math='콥-더글라스에서는 K/L = w/r, LK = 4입니다. 완전대체에서는 노동과 자본의 단위생산비 w/2 = '+fmt(w/2)+', r/2 = '+fmt(r/2)+'를 비교합니다. 완전보완에서는 L ≥ 2, K ≥ 2가 필요하므로 양의 가격에서 각각 2만 투입합니다.';
+ }else{
+ msg=(max?'비용 8에서 최대 생산량은 8입니다. ':'생산량 8에서 최소비용은 8입니다. ')+(low?'현재 두 조건을 함께 만족할 수 없습니다.':eq?'두 선이 E에서 접합니다.':max?'생산량을 더 높일 수 있습니다.':'비용을 더 낮출 수 있습니다.')+' 대응하는 두 문제의 해는 모두 E (1, 4)입니다.';
+ math='예산을 고정하는 효용극대화처럼 생산량 극대화에서는 비용을 고정합니다. 지출최소화처럼 비용최소화에서는 목표 수준을 고정합니다. 여기서는 C*(Q) = Q입니다. 목표 생산량별로 E를 연결하면 어떤 경로가 될까요? <a target="_blank" rel="noopener" href="https://residualk.github.io/microeco/expansion-path-cobb-douglas.html">확장경로 실험 열기 ↗</a>';
+ }
+ $('feedback').innerHTML=msg;$('math').innerHTML=math;
+}
+for(const id of ['left','right'])$(id).onclick=e=>{
+ if(tab!==2)return;
+ const svg=$(id),x=(e.clientX-svg.getBoundingClientRect().left)*svg.viewBox.baseVal.width/svg.getBoundingClientRect().width;
+ change({l:Math.max(.5,Math.min(4,Math.round((x-43)*svg.scaleX*100)/100)),reveal:false});
+};
+reset();window.addEventListener('resize',render);
+new ResizeObserver(()=>render()).observe($('plots').parentElement);
+document.querySelector('.lab-actions').addEventListener('click',()=>requestAnimationFrame(render));
+</script></html>
