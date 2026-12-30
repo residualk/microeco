@@ -315,12 +315,35 @@ def firm_case(page):
             assert '0.00' in page.locator('#facts').inner_text()
         if k==1:assert page.locator('figure').last.locator('svg g rect').count()==1
         if k==2:assert '-55.32' in page.locator('#result').inner_text()
+        if k in (2,3):
+            page.locator('#choices button').nth(2).click()
+            for ps,profit_on in [(False,False),(False,True),(True,False),(True,True)]:
+                page.locator('#showPS').set_checked(ps)
+                page.locator('#showProfit').set_checked(profit_on)
+                assert page.locator('rect[data-area="ps"]').count()==int(ps)
+                assert page.locator('rect[data-area="profit"]').count()==int(profit_on)
+            if k==3:page.locator('#choices button').nth(1).click()
         if k==3:
             page.locator('#record').click()
             page.locator('#series').click()
             page.locator('#show').check()
             assert page.locator('#history button').count()==6
             assert '0.00 또는 6.00' in page.locator('#result').inner_text()
+            for j, expected_ps in enumerate([0,0,44.67886,100,165.65706,302.72849]):
+                page.locator('#choices button').nth(j).click()
+                areas=page.evaluate("""() => {
+                    const r=document.querySelector('rect[data-area="ps"]');
+                    const p=[...(document.querySelector('polygon[data-area="ps"]')?.points||[])];
+                    const scale=11*64/(430*360);
+                    const sum=p.reduce((s,a,i)=>{
+                        const b=p[(i+1)%p.length];
+                        return s+a.x*b.y-a.y*b.x;
+                    },0);
+                    return [r?r.width.baseVal.value*r.height.baseVal.value*scale:0,Math.abs(sum)*scale/2];
+                }""")
+                assert all(abs(x-expected_ps)<.005 for x in areas), (j,areas)
+            assert page.locator('polygon[data-area="ps"]').count()==1
+            page.locator('#choices button').nth(1).click()
         for w,h in [(1366,768),(1440,900),(390,844),(760,850)]:
             page.set_viewport_size({'width':w,'height':h})
             page.wait_for_timeout(90)
@@ -333,6 +356,29 @@ def firm_case(page):
     assert not page.locator('#history button').count()
     page.locator('[data-ui=reset]').click()
     assert page.locator('#price').input_value()=='10'
+    page.locator('#trial').click()
+    page.locator('#choices button').nth(2).click()
+    page.locator('#qn').fill('6')
+    page.locator('#qn').press('Enter')
+    for i in range(3):
+        page.locator('nav button').nth(i).click()
+        assert page.locator('#qn').input_value()=='6'
+        assert page.locator('#solution').is_hidden()
+        assert '7.27' not in page.locator('body').inner_text()
+        assert '40.00' in page.locator('#result').inner_text()
+    page.locator('#answer').click()
+    assert '7.27' in page.locator('#result').inner_text()
+    page.locator('#keep').click()
+    page.locator('nav button').nth(3).click()
+    assert '7.27' in page.locator('#history').inner_text()
+    page.locator('nav button').nth(1).click()
+    page.locator('#choices button').nth(1).click()
+    assert page.locator('#qn').input_value()=='6'
+    assert page.locator('#keep').is_hidden()
+    page.locator('#answer').click()
+    assert '0.00 또는 6.00' in page.locator('#result').inner_text()
+    page.locator('[data-ui=reset]').click()
+    assert page.locator('#best').is_visible()
     return {'prices':len(observed),'layouts':16,'presets':observed[:6]}
 
 
