@@ -1003,6 +1003,28 @@ def insurance_contract_exploration(page):
         assert eu+1e-9>=max(utility(d*k/2000,r*d*k/2000) for k in range(2001))
         assert abs(lo-p*d/2)<1e-7 and abs(utility(d/2,hi)-utility(0,0))<1e-7
     assert not page.locator('#compare table').count()
+    for key in ('W','D'):
+        assert page.get_attribute('#'+key+'Bar','step')=='10'
+        page.fill('#'+key,'5516')
+        page.press('#'+key,'Tab')
+        assert page.input_value('#'+key)=='5520'
+        page.click('#localReset')
+    page.click('#third')
+    def choose_x(height):
+        page.evaluate("""height=>{
+          const svg=document.querySelector('#plane')
+          const box=svg.querySelector('clipPath rect')
+          const point=new DOMPoint(64+box.width.baseVal.value*4800/6784,height)
+                       .matrixTransform(svg.getScreenCTM())
+          for(const type of ['pointermove','click']){
+            svg.dispatchEvent(new PointerEvent(type,{clientX:point.x,clientY:point.y}))
+          }
+        }""",height)
+        return int(page.input_value('#I'))
+    first=choose_x(70)
+    assert abs(first-2400)<30 and choose_x(285)==first
+    page.click('#localReset')
+    assert page.input_value('#I')=='3000' and page.input_value('#r')=='50'
     for button,amount in [('fair',6000),('third',2400),('high',0)]:
         page.click('#'+button)
         if button=='fair':
@@ -1021,6 +1043,9 @@ def insurance_contract_exploration(page):
         assert status in page.inner_text('#verdict')
     page.click('#none')
     assert '거래 없음' in page.inner_text('#verdict')
+    page.click('#localReset')
+    assert page.is_visible('#trade') and page.input_value('#M')=='1500'
+    assert not page.is_checked('#area') and not page.is_visible('#rangeBox')
     page.click('[data-ui="reset"]')
     assert page.input_value('#I')=='3000' and page.input_value('#r')=='50'
 

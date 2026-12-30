@@ -31,7 +31,7 @@ main button:hover{border-color:#087d80}
 main button[aria-pressed=true]{background:#096c70;color:white;border-color:#096c70}
 .lab-kpis{grid-template-columns:repeat(6,1fr)}.lab-kpis>div{padding:7px 12px}
 .lab-kpis output{font-size:1.38rem}
-.layout{display:grid;grid-template-columns:245px minmax(0,1.16fr) minmax(0,1fr);gap:9px}
+.layout{display:grid;grid-template-columns:240px minmax(0,1.65fr) minmax(350px,1fr);gap:9px}
 .layout .lab-panel{padding:12px;max-height:none!important}
 .lab-input{grid-template-columns:minmax(0,1fr) 83px;gap:2px;margin:7px 0}
 input[type=number]{border:1px solid #bfced1;border-radius:4px;padding:3px;text-align:right}
@@ -84,11 +84,24 @@ hr{margin:5px 0}.hint{margin-top:5px;padding:5px}.lab-input input{padding:1px}
 .lab-controls .lab-note:empty{display:none}
 #curve,.embed #curve{height:192px}
 }
-</style></head><body><header class="lab-header"><h1>미시경제학 · 보험계약의 탐색과 선택</h1><div class="lab-actions"><button data-ui="detail" aria-pressed="false">상세 보기</button><button data-ui="large" aria-pressed="false">큰 글자</button><button data-ui="reset">초기화</button><button data-ui="full">전체 화면</button></div></header><main class="lab">
+#localReset{padding:3px 6px;font-size:12px;color:#08666b;background:#eff9f8}
+.lab-controls h2:first-child{display:flex;align-items:center;justify-content:space-between}
+.layout .lab-chart{padding-inline:5px}
+.lab-chart h2,#help,.toggles{padding-inline:5px}
+#help{min-height:1.45em;color:#31556a}
+@media(min-width:1000px){
+#plane,.embed #plane{height:clamp(330px,calc(100dvh - 360px),560px);max-height:none}
+.embed #plane{height:435px}
+#curve,.embed #curve{height:clamp(240px,40vh,405px)}
+#trade section{padding:8px 0}
+}
+@media(min-width:681px) and (max-width:999px){#plane,.embed #plane{height:294px}}
+@media(max-width:680px){#plane,.embed #plane{height:300px}}
+</style></head><body><header class="lab-header"><h1>미시경제학 · 보험계약의 탐색과 선택</h1><div class="lab-actions"><button data-ui="detail" aria-pressed="false">상세 보기</button><button data-ui="large" aria-pressed="false">큰 글자</button><button data-ui="reset">전체 초기화</button><button data-ui="full">전체 화면</button></div></header><main class="lab">
 <nav><button id="one">① 최적 보험계약</button><button id="two">② 계약의 성립 조건</button><span id="question"></span></nav>
 <section class="lab-kpis" id="kpis"></section>
 <div class="layout">
-<section class="lab-panel lab-controls"><h2>실험 조건 <small>· 금액은 만 원</small></h2>
+<section class="lab-panel lab-controls"><h2><span>조건 <small>· 만 원</small></span><button id="localReset">이 탭 초기화</button></h2>
 <div id="risk"></div><div class="buttons"><button data-p="30">30%</button><button data-p="50">50%</button><button data-p="70">70%</button></div>
 <hr><h2 id="product"></h2><div id="price"></div>
 <div class="buttons" id="rates"><button id="fair">공정가격</button><button id="third">66⅔%</button><button id="high">90%</button></div>
@@ -113,7 +126,8 @@ hr{margin:5px 0}.hint{margin-top:5px;padding:5px}.lab-input input{padding:1px}
 <p>사고확률 p에서 기대소득은 (1−p)x + py입니다. 기대효용 EU = (1−p)√x + p√y이고, 이 효용을 확실하게 얻는 소득 CE는 EU²입니다. 무차별곡선의 기울기는 −(1−p)√(y/x) / p입니다(x &gt; 0).</p>
 <p>① 보험료율 r은 보험금 1원당 가격입니다. M = rI이고 기대소득은 W − pD + (p−r)I입니다. 보험예산선 위에서 CE가 가장 큰 점을 찾습니다. 내부해에서 y/x = [p(1−r)/((1−p)r)]²입니다. 양 끝점도 비교합니다.</p>
 <p>② 보험회사는 위험중립적이며 운영비용이 없습니다. M = pI인 손익분기선은 B를 지나는 등기대소득선입니다. 그 아래에서는 회사가 이익을 얻습니다. B의 무차별곡선보다 위에서는 가입자가 이득을 얻습니다. 대각선 위의 과잉보장은 제외합니다. 경계에서는 해당 당사자가 무차별합니다.</p>
-<p>숫자는 반올림하여 표시하며 판정은 반올림 전 값을 따릅니다. 조건과 보험금은 탭 간 공유하며 각 탭의 보험료율 또는 보험료는 별도로 유지합니다. 초기화는 첫 실험의 기본값으로 돌아갑니다.</p></details></main>
+<p>숫자는 반올림하여 표시하며 판정은 반올림 전 값을 따릅니다. 조건과 보험금은 탭 간 공유하며 각 탭의 보험료율 또는 보험료는 별도로 유지합니다. 이 탭 초기화는 공통 조건과 현재 탭의 선택을 복원합니다. 전체 초기화는 두 탭을 초기화하고 ①로 돌아갑니다.</p>
+<p>①에서는 건강 시 소득 x를 고르면 보험료 M = W − x, 보험금 I = M / r로 정해집니다. 보험금은 만 원 단위로 반올림합니다. B와 F 사이의 보험예산선은 공정가격(r = p)에서만 등기대소득선과 겹칩니다. F는 완전보장입니다.</p></details></main>
 <script>/* UI only; model is supplied by the individual page. */
 (()=>{const root=document.documentElement,bar=document.querySelector('.lab-actions');let last=0;
 if(parent!==window)root.classList.add('embed');
@@ -144,9 +158,15 @@ function bounds(W,D,p,I){
  return [p*I,lo]
 }
 let s,trade,flags,axis
+const defaults=()=>({W:6400,D:6000,p:50,r:50,I:3000,M:1500})
 function reset(){
- s={W:6400,D:6000,p:50,r:50,I:3000,M:1500}
+ s=defaults()
  select(false)
+}
+$('localReset').onclick=()=>{
+ const saved=trade?'r':'M'
+ s={...defaults(),[saved]:s[saved]}
+ select(trade)
 }
 function field(id,k,label,min,max,step=1){
  $(id).insertAdjacentHTML('beforeend','<div class="lab-input"><label for="'+k+'">'+label+'</label><input type="range" id="'+k+'Bar" aria-label="'+label+' 조정"><input type="number" id="'+k+'"></div>')
@@ -157,15 +177,16 @@ function field(id,k,label,min,max,step=1){
 }
 function change(k,v){
  const e=$(k),t=clamp(v,+e.min,+e.max)
- s[k]=k==='r'?Math.round(t*100)/100:Math.round(t)
- draw(t!==v?'허용 범위의 끝값으로 조정했습니다.':'')
+ s[k]=k==='r'?Math.round(t*100)/100:Math.round(t/e.step)*e.step
+ draw(t!==v?'허용 범위의 끝값으로 조정했습니다.':s[k]!==t?'10만 원 단위로 반올림했습니다.':'')
 }
 function select(mode){
  trade=mode
+ $('plane').style.cursor="crosshair"
  flags={coord:true,current:!mode,tangent:false,consumer:false,company:false,area:false,zoom:false,curve:false,answer:false,range:false}
  for(const id of ['risk','price','amount','options'])$(id).replaceChildren()
- field('risk','W','초기소득 W',4000,10000)
- field('risk','D','손실액 D',1000,s.W)
+ field('risk','W','초기소득 W',4000,10000,10)
+ field('risk','D','손실액 D',1000,s.W,10)
  field('risk','p','사고확률 p (%)',5,95)
  if(mode)field('price','M','보험료 M',0,s.W-s.D+s.I)
  else field('price','r','보험료율 r (%)',1,99,.01)
@@ -174,7 +195,7 @@ function select(mode){
  $('trade').hidden=!mode;$('opt').hidden=$('rates').hidden=mode
  $('question').textContent=mode?'어떤 보험료라면 양측이 모두 동의할까요?':'보험금을 늘릴 때 확실성등가는 어디까지 커질까요?'
  $('product').textContent=mode?'보험상품 직접 설계':'보험료율과 보장 선택'
- $('help').textContent=mode?'평면을 눌러 계약을 정하세요. 대각선은 완전보장입니다.':'평면을 누르면 보험예산선에서 가장 가까운 점을 선택합니다. F는 완전보장입니다.'
+ $('help').textContent=mode?'평면을 눌러 계약을 정하세요. 대각선은 완전보장입니다.':'건강 시 소득 x를 B와 F 사이에서 고르세요. 세로 안내선과 보험예산선이 만나는 곳이 A입니다.'
  for(const [k,name] of Object.entries({...mode?{consumer:'가입자 수용',company:'회사 수용',area:'양측 수용 영역'}:{},current:'A 무차별곡선',tangent:'A 접선',coord:'좌표'})){
   const l=document.createElement('label'),c=document.createElement('input')
   c.type='checkbox';c.id=k;c.checked=flags[k];c.onchange=()=>{flags[k]=c.checked;draw()}
@@ -184,7 +205,7 @@ function select(mode){
 }
 function draw(msg=''){
  s.D=Math.min(s.W,s.D);s.I=Math.min(s.I,s.D)
- if(s.M>s.W-s.D+s.I){s.M=s.W-s.D+s.I;if(trade)msg='사고 시 소득이 0이 되도록 보험료를 낮췄습니다.'}
+ if(trade&&s.M>s.W-s.D+s.I){s.M=s.W-s.D+s.I;if(trade)msg='사고 시 소득이 0이 되도록 보험료를 낮췄습니다.'}
  const {W,D,I}=s,p=s.p/100,r=s.r/100,M=trade?s.M:r*I,a=evaluateContract(W,D,p,I,M)
  for(const k of ['W','D','p','I',trade?'M':'r']){
   for(const el of [$(k),$(k+'Bar')]){
@@ -222,12 +243,13 @@ const label=(x,y,v,c=grey,anchor='middle')=>'<text x="'+x+'" y="'+y+'" text-anch
 const dot=(x,y,c)=>'<circle cx="'+x+'" cy="'+y+'" r="5" fill="'+c+'" stroke="white" stroke-width="1.5"/>'
 const series=(n,f)=>Array.from({length:n+1},(_,j)=>f(j/n))
 function chart(maxX,maxY,xTitle,yTitle,id,xmarks=[],ymarks=[],minY=0){
- const X=x=>64+350*x/maxX,Y=y=>326-294*(y-minY)/(maxY-minY)
+ const right=id==='income'?planeWidth-23:414
+ const X=x=>64+(right-64)*x/maxX,Y=y=>326-294*(y-minY)/(maxY-minY)
  let grid='',ticks='',layers='',points=''
  if(id==='income'){
   const spacing=maxX>8500?2500:maxX<5400?1000:2000
-  for(let v=spacing;v<maxX;v+=spacing)grid+=line(X(v),32,X(v),326,'#e2e9eb')+line(64,Y(v),414,Y(v),'#e2e9eb')
- }else for(let j=1;j<=4;j++)grid+=line(X(j*maxX/5),32,X(j*maxX/5),326,'#e2e9eb')+line(64,Y(minY+j*(maxY-minY)/5),414,Y(minY+j*(maxY-minY)/5),'#e2e9eb')
+  for(let v=spacing;v<maxX;v+=spacing)grid+=line(X(v),32,X(v),326,'#e2e9eb')+line(64,Y(v),right,Y(v),'#e2e9eb')
+ }else for(let j=1;j<=4;j++)grid+=line(X(j*maxX/5),32,X(j*maxX/5),326,'#e2e9eb')+line(64,Y(minY+j*(maxY-minY)/5),right,Y(minY+j*(maxY-minY)/5),'#e2e9eb')
  function marks(list,hor,max,step){
   const f=hor?X:Y,seen=[]
   const ticksAt=[]
@@ -236,16 +258,20 @@ function chart(maxX,maxY,xTitle,yTitle,id,xmarks=[],ymarks=[],minY=0){
    if(seen.some(z=>Math.abs(z-f(v))<(hor?39:17)))continue
    seen.push(f(v))
    ticks+=hor?label(X(v),346,fmt(v,0),c):label(57,Y(v)+5,fmt(v,0),c,'end')
-   if(c!==grey)grid+=hor?line(X(v),326,X(v),32,'#afbbc0',.85,'3 4'):line(64,Y(v),414,Y(v),'#afbbc0',.85,'3 4')
+   if(c!==grey)grid+=hor?line(X(v),326,X(v),32,'#afbbc0',.85,'3 4'):line(64,Y(v),right,Y(v),'#afbbc0',.85,'3 4')
   }
  }
  marks(xmarks,true,maxX,maxX<3000?500:1000);marks(ymarks,false,maxY,minY?Math.ceil((maxY-minY)/500)*100:maxY>10000?2000:1000)
  const path=(pairs,c,w=1.5,d='',fill='none')=>{layers+='<path d="M'+pairs.map(([x,y])=>X(x).toFixed(2)+','+Y(y).toFixed(2)).join('L')+(fill==='none'?'':'Z')+'" stroke="'+c+'" stroke-width="'+w+'" stroke-dasharray="'+d+'" fill="'+fill+'"/>'}
- const point=(x,y,name,c,dy=-9)=>{points+=dot(X(x),Y(y),c)+label(X(x)+(X(x)>385?-13:13),Y(y)+dy,name,c)}
- const output=()=>'<defs><clipPath id="'+id+'"><rect x="64" y="32" width="350" height="294"/></clipPath></defs>'+grid+line(64,326,414,326,grey)+line(64,32,64,326,grey)+'<g clip-path="url(#'+id+')">'+layers+'</g>'+ticks+points+label(64,18,yTitle,'#234850','start')+label(414,370,xTitle,'#234850','end')
+ const point=(x,y,name,c,dy=-9)=>{points+=dot(X(x),Y(y),c)+label(X(x)+(X(x)>right-30?-13:13),Y(y)+dy,name,c)}
+ const output=()=>'<defs><clipPath id="'+id+'"><rect x="64" y="32" width="'+(right-64)+'" height="294"/></clipPath></defs>'+grid+line(64,326,right,326,grey)+line(64,32,64,326,grey)+'<g clip-path="url(#'+id+')">'+layers+'</g>'+ticks+points+label(64,18,yTitle,'#234850','start')+label(right,370,xTitle,'#234850','end')
  return {path,point,output,X,Y}
 }
+let planeWidth=440
 function plane(W,D,p,r,a,b){
+ const svg=$('plane')
+ planeWidth=Math.max(330,Math.round(376*svg.clientWidth/(svg.clientHeight||376)))
+ svg.setAttribute('viewBox','0 0 '+planeWidth+' 376')
  const max=W*1.06,F=W-r*D,C=flags.coord
  axis=max
  const {path,point,output}=chart(max,max,'건강 시 소득 x','사고 시 소득 y','income',C?[[a.x,purple],[W,blue]]:[],C?[[a.y,purple],[W-D,blue],...trade?[]:[[F,teal]]]:[])
@@ -280,7 +306,7 @@ function plane(W,D,p,r,a,b){
  point(W,W-D,'B',blue,a.y<W-D+W*.06&&a.x>W*.94?-25:-9)
  if(!trade&&flags.answer)point(b.x,b.y,'★',teal,b.y>W*.91?19:b.x>W*.94&&b.y<W-D+W*.06?-42:-25)
  point(a.x,a.y,'A',purple)
- $('plane').innerHTML=output();$('legend').innerHTML=keys.join('')
+ $('plane').innerHTML=output()+'<g id="preview" pointer-events="none"></g>';$('legend').innerHTML=keys.join('')
 }
 function ceGraph(W,D,p,r,a,b,best){
  const low=Math.min(a.base,W-r*D),pad=Math.max(40,(b.ce-low)*.14)
@@ -291,15 +317,39 @@ function ceGraph(W,D,p,r,a,b,best){
  point(s.I,a.ce,'A',purple)
  $('curve').innerHTML=output()
 }
-$('plane').onclick=e=>{
- const pt=new DOMPoint(e.clientX,e.clientY).matrixTransform($('plane').getScreenCTM().inverse())
- const x=(pt.x-64)*axis/350,y=(326-pt.y)*axis/294,{W,D}=s,r=s.r/100
+function pick(e){
+ const pt=new DOMPoint(trade?e.clientX:Math.floor(e.clientX),e.clientY).matrixTransform($('plane').getScreenCTM().inverse())
+ const x=(pt.x-64)*axis/(planeWidth-87),y=(326-pt.y)*axis/294
  if(x<0||y<0||x>axis||y>axis)return
+ const {W,D}=s,r=s.r/100,F=W-r*D
+ const tolerance=axis*3/(planeWidth-87)
+ const valid=x>=F-tolerance&&x<=W+tolerance
+ const i=clamp(Math.round((W-x)/r),0,D)
+ return {x,y,i,valid,pt}
+}
+$('plane').onpointermove=e=>{
+ if(trade||e.pointerType==='touch')return
+ const z=pick(e),g=$('preview')
+ g.replaceChildren()
+ if(!z||!z.valid){$('plane').style.cursor='default';return}
+ $('plane').style.cursor='crosshair'
+ const r=s.r/100,x=s.W-r*z.i,y=x-s.D+z.i
+ const u=64+(planeWidth-87)*x/axis,v=326-294*y/axis
+ g.innerHTML=line(u,32,u,326,blue,1.25,'4 3')+'<circle cx="'+u+'" cy="'+v+'" r="7" fill="white" stroke="'+purple+'" stroke-width="2"/>'+label(clamp(u,135,planeWidth-95),v<85?v+28:v-15,'보험금 '+fmt(z.i),purple)
+}
+$('plane').onpointerleave=()=>$('preview').replaceChildren()
+$('plane').onclick=e=>{
+ const z=pick(e)
+ if(!z)return
+ const {x,y,i,valid}=z,{W,D}=s
  if(trade){
-  const m=Math.round(W-x),i=Math.abs(y-x)<axis*.009?D:Math.round(D+y-x)
-  if(m<0||i<0||i>D||m>W-D+i){$('notice').textContent='계약 범위 밖입니다. 대각선 아래에서 보험금 0~손실액을 선택하세요.';return}
-  s.M=m;s.I=i
- }else s.I=clamp(Math.round(((W-x)*r+(y-W+D)*(1-r))/(r*r+(1-r)**2)),0,D)
+  const m=Math.round(W-x),amount=Math.abs(y-x)<axis*.009?D:Math.round(D+y-x)
+  if(m<0||amount<0||amount>D||m>W-D+amount){$('notice').textContent='계약 범위 밖입니다. 대각선 아래에서 보험금 0~손실액을 선택하세요.';return}
+  s.M=m;s.I=amount
+ }else{
+  if(!valid){$('notice').textContent='건강 시 소득 '+fmt(W-s.r*D/100)+'~'+fmt(W)+' 사이를 누르세요.';return}
+  s.I=i
+ }
  draw()
 }
 $('one').onclick=()=>select(false);$('two').onclick=()=>select(true)
@@ -312,4 +362,5 @@ document.querySelectorAll('[data-p]').forEach(el=>el.onclick=()=>change('p',+el.
 for(const [id,k] of [['zoom','zoom'],['answer','answer'],['showCurve','curve'],['reveal','range']])$(id).onclick=()=>{flags[k]=!flags[k];draw()}
 document.addEventListener('lab-reset',reset)
 reset()
+new ResizeObserver(()=>{const e=$('plane');if(e.clientHeight&&Math.max(330,Math.round(e.clientWidth*376/e.clientHeight))!==planeWidth)draw()}).observe($('plane'))
 </script></body></html>

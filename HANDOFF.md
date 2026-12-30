@@ -1,3 +1,10 @@
+## 2026-12-30 · PR #29 보험계약 직접 탐색 조작 개선
+
+- 91e560eb의 전체 CI 통과 후 학생 실습만 수정. 상단 전체 초기화와 이 탭 초기화를 구분했다. 이 탭 초기화도 탭 간 공유하는 소득·손실액·확률·보험금을 복원한다. 초기소득과 손실액은 10만 원 간격이다.
+- ①의 최근접점 투영을 건강 시 소득 x 기준으로 변경했다. B~F 범위의 x에서 I=(W−x)/r을 만 원 단위로 반올림한다. 세로선과 선택 예정점을 마우스로 미리 본다. ②는 두 좌표로 계약을 정한다. 제곱근 모형과 단일 위험유형, 기존 종합 보험시장 HTML을 유지했다.
+- 1366 화면에서 가운데 그래프 가로축 약 329→568px. 오른쪽 패널 축소, 화면 폭에 맞춘 소득 평면 적용. 변경 파일은 insurance-contract-exploration.html, templates/tistory-posts.html, guides/insurance-contract-exploration-guide.html, guides/insurance-contract-exploration-guide.pdf, qa/verify_models.py, HANDOFF.md.
+- 로컬 Chrome 1366·1440·760·390에서 같은 x의 상하 클릭과 미리보기 일치, 두 초기화 및 금액 단위, 정답·영역 확인. 760 iframe 첫 높이 818px, PDF 2쪽. 기존 120조합 독립 검산 통과. 최종 CI는 PR 최신 HEAD 참조. 병합과 공개는 별도 승인 후 진행한다.
+
 ## 2026-12-30 · 보험계약의 탐색과 선택
 
 - main c770cdd5에서 feature/insurance-contract-exploration 분기. insurance-contract-exploration.html은 독립 실행형이다. √소득, 만 원, 단일 위험유형, 6,400·6,000·50% 기본값. 실험 ① 보험금 조정 후 CE 곡선과 정답을 각각 공개한다. ② 보험료와 보험금을 직접 설계하고 양측 수용 영역 및 보험료 구간을 선택 표시한다. 제출·채점 없음.
