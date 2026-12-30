@@ -1075,6 +1075,91 @@ def insurance_contract_exploration(page):
     assert page.input_value('#I')=='3000' and page.input_value('#r')=='50'
 
 
+def cost_minimization(page):
+    def tab(n):
+        page.locator("nav button").nth(n-1).click()
+
+    def set_num(key, value):
+        field = page.locator("#"+key+"N")
+        field.fill(str(value))
+        field.press("Enter")
+
+    def outputs():
+        return page.locator("#stats b").all_text_contents()
+
+    assert page.locator("nav button").count() == 7
+    tab(3)
+    for i, x in enumerate([5, 5, 5, 10, 25, 25, 20, 15]):
+        page.locator(".steps button").nth(i).click()
+        close(float(outputs()[1]), 4*math.sqrt(x*(60-2*x)), 3, f"stage {i}")
+    page.select_option("#pair", "10")
+    page.locator(".steps button").nth(3).click()
+    close(float(outputs()[1]), 4*math.sqrt(11*38), 3, "narrow pair")
+    tab(4)
+    page.click("#try")
+    page.click("#area")
+    set_num("x", 3)
+    set_num("y", 7)
+    before = outputs()[0]
+    page.click("#answer")
+    assert outputs()[0] == before and "(3, 7)" in before
+    for k in range(5):
+        tab(4)
+        page.select_option("#model", str(k))
+        for w,r in [(4,2),(1,6),(6,1),(1,1)]:
+            set_num("p",w)
+            set_num("q",r)
+            L,K,Q = map(float,page.locator("#result tr").last.locator("td").all_text_contents()[1:])
+            assert abs(w*L+r*K-120) < .006, (k,w,r,L,K)
+            def production(labor):
+                capital = max(0,(120-w*labor)/r)
+                return [4*math.sqrt(labor*capital), (math.sqrt(labor)+math.sqrt(capital))**2,
+                        8*labor*capital/(labor+capital), 3*labor+capital, min(labor,capital)][k]
+            assert max(production(120*i/(1000*w)) for i in range(1001)) <= Q+.00051, (k,w,r,Q)
+            if k < 3:
+                ratio = (w/r)**[1,2,.5][k]
+                close(L,120/(w+r*ratio),3,"interior labor")
+            if k == 4:
+                close(K,120/(w+r),3,"kink")
+        page.click("#bridge")
+        assert "최소비용 120" in page.inner_text("#result")
+        page.click("#along")
+        assert "NaN" not in page.inner_html("#plot")
+    tab(5)
+    page.click("#try")
+    for cash, possible in [(7.99, False), (8, True), (10, True)]:
+        set_num("cash",cash)
+        assert ("목표 달성 가능" in outputs()[-1]) == possible, outputs()
+        assert "최소비용 8" not in page.inner_text("#result")
+        page.click("#answer")
+        assert "E (1, 4)" in page.inner_text("#result")
+        assert float(outputs()[1]) == cash
+    page.click("#along")
+    page.check("#costChart")
+    for x in [.5,.8,1,1.6,2,4]:
+        set_num("pos",x)
+        vals = outputs()
+        close(float(vals[2]),4*x+4/x,3,"isoquant cost")
+        page.click("#answer")
+        assert outputs() == vals and page.locator("#costExtra svg").is_visible()
+    tab(6)
+    set_num("p",3)
+    set_num("q",1)
+    assert "선분 전체" in page.inner_text("#result")
+    set_num("p",4)
+    assert "자본만" in page.inner_text("#result")
+    set_num("p",2)
+    assert "노동만" in page.inner_text("#result")
+    tab(7)
+    assert page.locator("#traits tr").count() == 5
+    page.select_option("#probe","0.25")
+    page.click('#traits button[data-k="2"]')
+    assert page.input_value("#model") == "2" and float(page.input_value("#y")) == 2.5
+    page.click("[data-ui=reset]")
+    assert page.input_value("#model") == "0"
+    return {"models":5,"price_cases":20,"isoquant_points":6,"stages":8}
+
+
 def utility_maximization(page):
     # Independent budget-line enumeration, including both endpoints.
     cases = [{"k":k,"p":p,"q":q,"m":m,"a":a,"b":b}
@@ -1476,6 +1561,15 @@ try:
             page.on("pageerror",lambda e:errors.append(str(e)))
             page.goto(URL+"/"+file)
             check(file,"insurance choices and acceptance",lambda:insurance_contract_exploration(page))
+            check(file,"browser errors",lambda:assert_no_errors(errors))
+            page.close()
+        file="cost-minimization.html"
+        if wanted(file):
+            page=browser.new_page(viewport={"width":1366,"height":768})
+            errors=[]
+            page.on("pageerror",lambda e:errors.append(str(e)))
+            page.goto(URL+"/"+file)
+            check(file,"isoquant, tangency, boundaries and duality",lambda:cost_minimization(page))
             check(file,"browser errors",lambda:assert_no_errors(errors))
             page.close()
         file="utility-maximization.html"
